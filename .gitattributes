@@ -1,5 +1,2 @@
-# 統一行尾，讓 Windows runner 上 `moon fmt` 後 `git diff` 不會因 CRLF 而全檔不同
+# 以 LF 儲存，避免 Windows runner 上 moon fmt 造成假差異
 * text=auto eol=lf
-
-# 二進位／產物
-docs/*.md linguist-documentation
