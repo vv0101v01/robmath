@@ -1,0 +1,892 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vv0101v01/robmath/mbt"
+
+import {
+  "moonbitlang/core/debug",
+  "vv0101v01/rob/src/rt",
+}
+
+// Values
+pub fn affine_step(@rt.Mat, @rt.Mat, Array[Double], Array[Double], Double) -> Result[Array[Double], String]
+
+pub fn atan2_approx(Double, Double) -> Double
+
+pub fn b4_theorem_suite() -> Array[Cert]
+
+pub fn b4_vote(Array[B4]) -> B4
+
+pub fn bb1() -> TM
+
+pub fn bb2() -> TM
+
+pub fn bb3() -> TM
+
+pub fn bb4() -> TM
+
+pub fn bb5() -> TM
+
+pub fn binary_entropy(Double) -> Double
+
+pub fn bkwd_reach_bs(@rt.RegFile16, Array[Array[UInt64]], UInt64, Int32) -> Result[Array[UInt64], String]
+
+pub fn cegar_loop(Hybrid, Double, Double, Int32) -> (Bool, Int32, Int32)
+
+pub fn ceil_log2(Int32) -> Int32
+
+pub fn cert_and(Cert, Cert) -> Cert
+
+pub fn cert_row(String, Cert) -> Array[String]
+
+pub fn chain_cert(@rt.RegFile16, @rt.JointDist) -> ChainCert
+
+pub fn clamp(Double, Double, Double) -> Double
+
+pub fn clf_closed_loop(@rt.RegFile16, @rt.Mat, @rt.Mat, @rt.Mat, Array[Double], Double, Int32) -> Result[(Array[Double], Double), String]
+
+pub fn clf_decompose(@rt.RegFile16, @rt.Mat, Array[Double], Array[Double], @rt.Mat) -> Result[(Double, Double, Array[Double]), String]
+
+pub fn clf_sontag_control(@rt.RegFile16, @rt.Mat, Array[Double], Array[Double], @rt.Mat, Double) -> Result[(Array[Double], Double, Double), String]
+
+pub fn concrete_counterexample(Hybrid, Double, Double, Double, Double) -> Double
+
+pub fn cond_entropy_xy(@rt.RegFile16, @rt.JointDist) -> Double
+
+pub fn cond_entropy_yx(@rt.RegFile16, @rt.JointDist) -> Double
+
+pub fn conditional_coverage(@rt.RegFile16, Array[Int32], Int32, Array[Double], Array[Double], Array[Double], Double) -> Result[(Double, Double, Double), String]
+
+pub fn controllability_matrix(@rt.Mat, @rt.Mat) -> Result[@rt.Mat, String]
+
+pub fn controlled_invariant_kernel(GridGame, Array[Bool], Int32) -> (Array[Bool], Int32, Bool)
+
+pub fn counter_doubler() -> Minsky
+
+pub fn cross_check_rt(@rt.RegFile16) -> Cert
+
+pub fn cross_check_rt_luka(@rt.RegFile16) -> Cert
+
+pub fn ctl_sat(@rt.RegFile16, Kripke, Ctl) -> UInt64
+
+pub fn ctl_sat_forall(@rt.RegFile16, Kripke, Ctl) -> UInt64
+
+pub fn dbg_verdict(RunVerdict) -> String
+
+pub fn decode_machine(Int32, Int32) -> Result[TM, String]
+
+pub fn design_pareto(Int32) -> Array[Array[Double]]
+
+pub fn dfz_family(Double) -> Result[SumEv, String]
+
+pub fn diff_chain_cert(@rt.Mat) -> Result[DiffChainCert, String]
+
+pub fn dominates(Array[Double], Array[Double]) -> Bool
+
+pub fn double_integrator_cbf(Double) -> CbfSystem
+
+pub fn doubling_map(Double) -> Double
+
+pub fn entropy_theorem_suite(@rt.RegFile16) -> Array[Cert]
+
+pub let eps : Double
+
+pub let eps_abs : Double
+
+pub fn extension_theorems(@rt.RegFile16) -> Array[(String, Cert)]
+
+pub fn extension_theorems3(@rt.RegFile16) -> Array[(String, Cert)]
+
+pub fn farkas_search(Array[Array[Double]], Array[Double]) -> FarkasCert
+
+pub fn fmt_b4(B4) -> String
+
+pub fn fmt_fixed(Double, Int32) -> String
+
+pub fn fmt_k3(K3) -> String
+
+pub fn forward_reach_linear(@rt.RegFile16, @rt.Mat, @rt.Zonotope, @rt.Zonotope, Int32) -> Result[Array[@rt.Zonotope], String]
+
+pub fn forward_reach_nonlinear(DynSys, Box, Double, Int32, Double) -> Result[Array[Box], String]
+
+pub fn gaussian_entropy(Int32, @rt.Mat) -> Result[Double, String]
+
+pub fn global_lipschitz(@rt.RegFile16, (Array[Double]) -> @rt.Mat, Array[Array[Double]], Int32) -> Result[Double, String]
+
+pub fn graph_co_reach(@rt.RegFile16, @rt.BitGraph, UInt64, Int32) -> (UInt64, Int32)
+
+pub fn graph_new(@rt.RegFile16, Kripke) -> UInt64
+
+pub fn graph_pre_mask(Kripke, UInt64) -> UInt64
+
+pub fn graph_pre_universal(@rt.BitGraph, UInt64) -> UInt64
+
+pub fn graph_pre_universal_mask(Kripke, UInt64) -> UInt64
+
+pub fn graph_reach_lfp(@rt.RegFile16, @rt.BitGraph, UInt64, Int32) -> (UInt64, Int32)
+
+pub fn halting_theorem_suite(@rt.RegFile16) -> Array[Cert]
+
+pub fn hj_profile((Double) -> Double, Double, Double, Double, Int32) -> Array[Double]
+
+pub fn hj_reach_1d((Double) -> Double, Double, Double, Double, Double, Double, Int32) -> (Double, Double)
+
+pub fn hj_stats(Array[Double], Int32, Double, Double) -> (Double, Double)
+
+pub fn hocbf_u_max(Double, Double, Double, Double, Double, Double) -> (Double, Double)
+
+pub fn hybrid_theorem_suite(@rt.RegFile16) -> Array[Cert]
+
+pub fn inductive_invariant_holds(@rt.RegFile16, Array[Array[Double]], (Array[Double]) -> Bool, (Array[Double]) -> Array[Double]) -> Result[Int32, Int32]
+
+pub fn int_pow(Int32, Int32) -> Int32
+
+pub fn interval_cover(Double, Double, Double) -> Bool
+
+pub fn is_finite(Double) -> Bool
+
+pub fn is_nan(Double) -> Bool
+
+pub fn iterate_map((Double) -> Double, Double, Int32) -> Array[Double]
+
+pub fn joint_transpose(@rt.JointDist) -> @rt.JointDist
+
+pub fn k3_fold(@rt.QuantKind, Array[K3]) -> K3
+
+pub fn k3_gate(K3, Double, Double, Double) -> Result[Double, String]
+
+pub fn k3_theorem_suite(@rt.RegFile16) -> Array[Cert]
+
+pub fn kernel_stats(Array[Bool], Array[Bool]) -> (Int32, Int32)
+
+pub fn kl_vs_mi(@rt.RegFile16, @rt.JointDist) -> Result[(Double, Double, Double), String]
+
+pub fn kripke_trace(Kripke, Int32, Int32) -> Array[Int32]
+
+pub fn l2_interconnect_gain(@rt.RegFile16, Double, Double, Int32) -> (Double, Double, Double)
+
+pub fn l3_truth_table() -> L3TruthTable
+
+pub fn ln_positive(Double) -> Double
+
+pub fn local_lipschitz(@rt.RegFile16, (Array[Double]) -> @rt.Mat, Array[Double], Double, Int32, Int32) -> Result[Double, String]
+
+pub fn loop_transform_shift(@rt.Mat, Double) -> Result[(Double, Double, Double), String]
+
+pub fn ltl_eval(Ltl, Array[Int32], Array[UInt64], Int32) -> Bool
+
+pub fn ltl_eval_at(Ltl, Array[Int32], Array[UInt64], Int32, Int32) -> Bool
+
+pub fn luka_and_min(Double, Double) -> Result[Double, String]
+
+pub fn luka_iff(Double, Double) -> Result[Double, String]
+
+pub fn luka_implies(Double, Double) -> Result[Double, String]
+
+pub fn luka_not(Double) -> Result[Double, String]
+
+pub fn luka_or(Double, Double) -> Result[Double, String]
+
+pub fn luka_theorem_suite(@rt.RegFile16) -> Array[Cert]
+
+pub fn luka_tnorm(Double, Double) -> Result[Double, String]
+
+pub fn lyap_residual(@rt.Mat, @rt.Mat, @rt.Mat) -> Result[Double, String]
+
+pub fn lyap_solve_ct(@rt.Mat, @rt.Mat) -> Result[@rt.Mat, String]
+
+pub fn lyapunov_estimate((Double) -> Double, Double, Int32, Double) -> Double
+
+pub fn marginal_coverage(@rt.RegFile16, Array[Double], Array[Double], Array[Double], Double) -> Result[(Double, Double), String]
+
+pub fn mat_det_1(@rt.Mat) -> Result[Double, String]
+
+pub fn mat_exp(@rt.Mat) -> Result[@rt.Mat, String]
+
+pub fn mat_scale(@rt.Mat, Double) -> @rt.Mat
+
+pub fn mat_vec(@rt.Mat, Array[Double]) -> Array[Double]
+
+pub fn minsky_cycle_witness(Minsky, Int32) -> Result[Int32, String]
+
+pub fn nagumo_check(@rt.RegFile16, @rt.Polytope, Array[Double], Array[Double], Double) -> Result[Unit, Int32]
+
+pub fn near(Double, Double, Double) -> Bool
+
+pub fn now_ms() -> Int64
+
+pub fn of_bool(Bool) -> K3
+
+pub fn of_rt(@rt.Trit) -> K3
+
+pub fn omega_lower_bound(Int32) -> Array[(Int32, Double, Double)]
+
+pub fn one_sided_lipschitz(Array[(Array[Double], Array[Double])], (Array[Double]) -> Array[Double]) -> Double
+
+pub fn opt_theorem_suite(@rt.RegFile16) -> Array[Cert]
+
+pub fn pad(String, Int32) -> String
+
+pub fn pad_left(String, Int32) -> String
+
+pub fn pareto_front(Array[Array[Double]]) -> Array[Array[Double]]
+
+pub fn pocs_project(@rt.RegFile16, @rt.Polytope, Array[Double], Int32) -> (Bool, Double, Int32)
+
+pub fn popcount(UInt64) -> Int32
+
+pub fn rank_numeric(@rt.Mat, Double) -> Int32
+
+pub fn reach_theorem_suite(@rt.RegFile16) -> Array[Cert]
+
+pub fn region_min_score(Int32) -> (Double, Double)
+
+pub fn region_probe(SumEv) -> RegionProbe
+
+pub fn region_scan(Int32) -> Array[(Double, Double)]
+
+pub fn render_plain(Array[String], Array[Array[String]]) -> String
+
+pub fn render_report() -> String
+
+pub fn requirements() -> Array[Array[String]]
+
+pub fn rice_bridge(@rt.RegFile16) -> Cert
+
+pub fn safe_log2(Double) -> Double
+
+pub fn scalar_one_sided((Double) -> Double, Double, Double, Int32) -> Double
+
+pub fn scalarization_scan(Array[Array[Double]], Int32) -> ScalarizationReport
+
+pub fn schur_complement_2x2(Array[Double], Array[Double], Array[Double]) -> Result[Array[Double], String]
+
+pub fn selective_risk_bound(@rt.RegFile16, Array[Double], Array[Double], Double, Double) -> Result[(Double, Double, Double), String]
+
+pub fn semi_halt_decide(@rt.RegFile16, TM, Int32) -> RunVerdict
+
+pub fn small_h_u(Double, Double, Double, Double, Double, Double) -> Double
+
+pub fn sorted_copy(Array[Double]) -> Array[Double]
+
+pub fn stl_tolerance(@rt.RegFile16, @rt.StlFormula, Array[Double]) -> Result[(Double, Double), String]
+
+pub fn stratum_coverage(Array[Int32], Int32, Array[Double], Array[Double], Double) -> (Double, Double, Double)
+
+pub fn strictly_dominates(Array[Double], Array[Double]) -> Bool
+
+pub fn suite_stats(@rt.RegFile16) -> (Int32, Int32)
+
+pub fn support_box(Box, Array[Double]) -> Double
+
+pub fn support_polytope(@rt.RegFile16, @rt.Polytope, Array[Double]) -> Result[Double, String]
+
+pub fn support_zono(@rt.Zonotope, Array[Double]) -> Double
+
+pub fn switch_control_law(Int32, Int32, Int32, Int32) -> (Int32, Int32)
+
+pub fn table_busy_beaver() -> MdTable
+
+pub fn table_entropy_scan(Int32) -> MdTable
+
+pub fn table_extension(@rt.RegFile16) -> MdTable
+
+pub fn table_extension3(@rt.RegFile16) -> MdTable
+
+pub fn table_extension_fn(Array[(String, Cert)]) -> MdTable
+
+pub fn table_feasibility(@rt.RegFile16) -> MdTable
+
+pub fn table_kernel() -> MdTable
+
+pub fn table_logic(@rt.RegFile16) -> MdTable
+
+pub fn table_pareto(Int32) -> MdTable
+
+pub fn table_reach_accuracy(@rt.RegFile16, Int32) -> MdTable
+
+pub fn table_requirements() -> MdTable
+
+pub fn table_theorems(@rt.RegFile16) -> Array[Array[String]]
+
+pub fn tank_invariance(@rt.RegFile16, WaterTank) -> Cert
+
+pub fn theorem_accumulation_converges() -> Cert
+
+pub fn theorem_barrier_invariance(@rt.RegFile16) -> Cert
+
+pub fn theorem_bb5() -> Cert
+
+pub fn theorem_bb_implies_halt_decider() -> Cert
+
+pub fn theorem_bb_strictly_increasing() -> Cert
+
+pub fn theorem_bounded_decider_fails() -> Cert
+
+pub fn theorem_bounded_horizon_gap(Int32) -> Cert
+
+pub fn theorem_bounded_or_escape() -> Cert
+
+pub fn theorem_busy_beaver() -> Array[Cert]
+
+pub fn theorem_cegar_terminates() -> Cert
+
+pub fn theorem_chain_length() -> Cert
+
+pub fn theorem_chain_rule(@rt.RegFile16) -> Cert
+
+pub fn theorem_chaos_vs_contraction() -> Cert
+
+pub fn theorem_classical_embedding() -> Cert
+
+pub fn theorem_clf(@rt.RegFile16) -> Cert
+
+pub fn theorem_clf_sampled(@rt.RegFile16) -> Cert
+
+pub fn theorem_closure_domain(@rt.RegFile16) -> Cert
+
+pub fn theorem_cmi_identities(Int32) -> Cert
+
+pub fn theorem_cond_entropy_nonneg(@rt.RegFile16) -> Cert
+
+pub fn theorem_cond_entropy_symmetry(@rt.RegFile16) -> Cert
+
+pub fn theorem_conditioning_reduces(@rt.RegFile16) -> Cert
+
+pub fn theorem_control_invariant(@rt.RegFile16) -> Cert
+
+pub fn theorem_controllability(@rt.RegFile16) -> Cert
+
+pub fn theorem_counter_doubler() -> Cert
+
+pub fn theorem_de_morgan() -> Cert
+
+pub fn theorem_de_morgan_b4() -> Cert
+
+pub fn theorem_decidable_fragment() -> Cert
+
+pub fn theorem_diff_chain() -> Cert
+
+pub fn theorem_diff_entropy_negative() -> Cert
+
+pub fn theorem_discrete_overshoot() -> Cert
+
+pub fn theorem_discretization_closed(Int32) -> Cert
+
+pub fn theorem_distributive() -> Cert
+
+pub fn theorem_dominance_partial_order() -> Cert
+
+pub fn theorem_double_negation() -> Cert
+
+pub fn theorem_dpi(@rt.RegFile16) -> Cert
+
+pub fn theorem_dwell_bounded_switching() -> Cert
+
+pub fn theorem_ecbf(@rt.RegFile16) -> Cert
+
+pub fn theorem_entropy_metric() -> Cert
+
+pub fn theorem_entropy_region_convex() -> Cert
+
+pub fn theorem_excluded_middle() -> Cert
+
+pub fn theorem_excluded_middle_degree() -> Cert
+
+pub fn theorem_farkas() -> Cert
+
+pub fn theorem_feasible_convex(@rt.RegFile16, Int32) -> Cert
+
+pub fn theorem_fischer() -> Cert
+
+pub fn theorem_flow_semigroup() -> Cert
+
+pub fn theorem_fold_split() -> Cert
+
+pub fn theorem_forward_backward(@rt.RegFile16) -> Cert
+
+pub fn theorem_forward_invariant(@rt.RegFile16) -> Cert
+
+pub fn theorem_from_bits_equivalence() -> Cert
+
+pub fn theorem_galois_adjunction(@rt.RegFile16) -> Cert
+
+pub fn theorem_hinf(@rt.RegFile16) -> Cert
+
+pub fn theorem_hj(@rt.RegFile16) -> Cert
+
+pub fn theorem_hocbf(@rt.RegFile16) -> Cert
+
+pub fn theorem_iff_consistency() -> Cert
+
+pub fn theorem_inductive_invariant(@rt.RegFile16) -> Cert
+
+pub fn theorem_ingleton_not_shannon() -> Cert
+
+pub fn theorem_interaction_info() -> Cert
+
+pub fn theorem_interlacing() -> Cert
+
+pub fn theorem_interval_soundness(Int32) -> Cert
+
+pub fn theorem_involution() -> Cert
+
+pub fn theorem_k3_sublattice() -> Cert
+
+pub fn theorem_k3_vs_l3() -> Cert
+
+pub fn theorem_kernel_matches_tank() -> Cert
+
+pub fn theorem_kkt(@rt.RegFile16) -> Cert
+
+pub fn theorem_kl_properties(@rt.RegFile16) -> Cert
+
+pub fn theorem_kleene_fixpoint(@rt.RegFile16) -> Cert
+
+pub fn theorem_knowledge_lattice() -> Cert
+
+pub fn theorem_linear_transform_shift() -> Cert
+
+pub fn theorem_lipschitz(@rt.RegFile16) -> Cert
+
+pub fn theorem_loop_transform(@rt.RegFile16) -> Cert
+
+pub fn theorem_ltl_ctl(@rt.RegFile16) -> Cert
+
+pub fn theorem_maximality() -> Cert
+
+pub fn theorem_minsky_cycle() -> Cert
+
+pub fn theorem_mlf(@rt.RegFile16) -> Cert
+
+pub fn theorem_monotone() -> Cert
+
+pub fn theorem_omega_monotone() -> Cert
+
+pub fn theorem_pareto_disconnected() -> Cert
+
+pub fn theorem_pareto_monotone() -> Cert
+
+pub fn theorem_pareto_tradeoff() -> Cert
+
+pub fn theorem_pocs(@rt.RegFile16) -> Cert
+
+pub fn theorem_projection() -> Cert
+
+pub fn theorem_reach_not_monotone() -> Cert
+
+pub fn theorem_residuation() -> Cert
+
+pub fn theorem_risk_coverage(@rt.RegFile16) -> Cert
+
+pub fn theorem_safety_equivalence() -> Cert
+
+pub fn theorem_sampling_incomplete(Double) -> Cert
+
+pub fn theorem_scaling_commutes() -> Cert
+
+pub fn theorem_small_gain(@rt.RegFile16) -> Cert
+
+pub fn theorem_stl(@rt.RegFile16) -> Cert
+
+pub fn theorem_stl_tolerance(@rt.RegFile16) -> Cert
+
+pub fn theorem_support_function(@rt.RegFile16) -> Cert
+
+pub fn theorem_switching_partition() -> Cert
+
+pub fn theorem_tarski_kernel() -> Cert
+
+pub fn theorem_tnorm_monoid() -> Cert
+
+pub fn theorem_triple_interaction_negative() -> Cert
+
+pub fn theorem_truth_lattice() -> Cert
+
+pub fn theorem_vlf(@rt.RegFile16) -> Cert
+
+pub fn theorem_vote_monotone() -> Cert
+
+pub fn theorem_weighted_sum_gap() -> Cert
+
+pub fn theorem_zocbf(@rt.RegFile16) -> Cert
+
+pub fn theorem_zonotope(@rt.RegFile16) -> Cert
+
+pub fn timer_machine(Int32) -> Result[TM, String]
+
+pub fn verify_lipschitz_pairs(@rt.RegFile16, Array[(Array[Double], Array[Double])], (Array[Double]) -> Array[Double], Double) -> Result[(Double, Bool), String]
+
+pub fn viability_kernel(@rt.RegFile16, Int32, (Int32, Int32) -> (Int32, Int32), UInt64, Int32) -> Result[(UInt64, Int32), String]
+
+pub fn vlf_comparison_bound(@rt.Mat, Array[Double], Double) -> Result[(Array[Double], Double), String]
+
+pub fn zocbf_filter(@rt.RegFile16, Double, Double, Double, Double) -> Result[(Double, Double), String]
+
+pub fn zono_area_2d(@rt.Zonotope) -> Double
+
+pub fn zono_from_box(@rt.RegFile16, Box) -> Result[@rt.Zonotope, String]
+
+pub fn zono_to_box(@rt.Zonotope) -> Result[Box, String]
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) struct AffineMode {
+  a : Double
+  b : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum B4 {
+  T
+  F
+  U
+  B
+}
+pub fn B4::decode(Int32) -> Self
+pub fn B4::encode(Self) -> Int32
+pub fn B4::info_rank(Self) -> Int32
+pub fn B4::kand(Self, Self) -> Self
+pub fn B4::kimplies(Self, Self) -> Self
+pub fn B4::knot(Self) -> Self
+pub fn B4::kor(Self, Self) -> Self
+pub fn B4::le_k(Self, Self) -> Bool
+pub fn B4::le_t(Self, Self) -> Bool
+pub fn B4::neg(Self) -> Int32
+pub fn B4::new(@rt.RegFile16, Self) -> Self
+pub fn B4::oplus(Self, Self) -> Self
+pub fn B4::otimes(Self, Self) -> Self
+pub fn B4::pos(Self) -> Int32
+pub fn B4::to_k3(Self) -> K3
+
+pub struct Box {
+  lo : Array[Double]
+  hi : Array[Double]
+}
+pub fn Box::center(Self) -> Array[Double]
+pub fn Box::contains(Self, Array[Double]) -> Bool
+pub fn Box::new(Array[Double], Array[Double]) -> Result[Self, String]
+pub fn Box::radii(Self) -> Array[Double]
+pub fn Box::volume(Self) -> Double
+
+pub struct CbfSystem {
+  h : (Array[Double]) -> Double
+  lf_h : (Array[Double]) -> Double
+  lf2_h : (Array[Double]) -> Double
+  lg_h : (Array[Double]) -> Double
+  lglf_h : (Array[Double]) -> Double
+  f : (Array[Double]) -> Array[Double]
+  g : @rt.Mat
+  rel_deg : Int32
+}
+pub fn CbfSystem::new((Array[Double]) -> Double, (Array[Double]) -> Double, (Array[Double]) -> Double, (Array[Double]) -> Double, (Array[Double]) -> Double, (Array[Double]) -> Array[Double], @rt.Mat, Int32) -> Result[Self, String]
+
+#derive(@debug.Debug)
+pub(all) struct Cert {
+  holds : Bool
+  slack : Double
+  note : String
+  witness : Array[Double]
+}
+pub fn Cert::fail(String, Array[Double]) -> Self
+pub fn Cert::line(Self) -> String
+pub fn Cert::ok(String) -> Self
+pub fn Cert::with_slack(Double, String) -> Self
+
+#derive(@debug.Debug)
+pub(all) struct ChainCert {
+  h_xy : Double
+  h_x : Double
+  h_y : Double
+  h_x_given_y : Double
+  h_y_given_x : Double
+  chain_res_x : Double
+  chain_res_y : Double
+  symmetry_gap : Double
+  mutual_info : Double
+}
+
+pub(all) enum Ctl {
+  CAtom(Int32)
+  CNot(Ctl)
+  CAnd(Ctl, Ctl)
+  COr(Ctl, Ctl)
+  CExists(Ctl)
+  CForall(Ctl)
+  CNext(Ctl)
+  CFinal(Ctl)
+  CGlob(Ctl)
+  CUntil(Ctl, Ctl)
+}
+
+#derive(@debug.Debug)
+pub(all) struct DiffChainCert {
+  h_joint : Double
+  h_x : Double
+  h_y : Double
+  h_x_given_y : Double
+  chain_residual : Double
+  conditioning_gain : Double
+  cond_is_negative : Bool
+}
+
+pub struct DynSys {
+  n : Int32
+  m : Int32
+  f : (Array[Double]) -> Array[Double]
+  g : (Array[Double]) -> @rt.Mat
+  jac : (Array[Double]) -> @rt.Mat
+}
+pub fn DynSys::linear(@rt.Mat, @rt.Mat) -> Result[Self, String]
+pub fn DynSys::new(Int32, Int32, (Array[Double]) -> Array[Double], (Array[Double]) -> @rt.Mat, (Array[Double]) -> @rt.Mat) -> Result[Self, String]
+
+#derive(@debug.Debug)
+pub(all) struct FarkasCert {
+  found : Bool
+  y : Array[Double]
+  lhs_norm : Double
+  rhs : Double
+}
+
+#derive(@debug.Debug)
+pub(all) struct GridGame {
+  w : Int32
+  h : Int32
+  xmin : Double
+  xmax : Double
+  ymin : Double
+  ymax : Double
+  axx : Double
+  axy : Double
+  ayx : Double
+  ayy : Double
+  bx : Double
+  by : Double
+  actions : Array[Double]
+}
+pub fn GridGame::center_x(Self, Int32) -> Double
+pub fn GridGame::center_y(Self, Int32) -> Double
+pub fn GridGame::new(Int32, Int32, Double, Double, Double, Double, Array[Double], Array[Double], Array[Double]) -> Result[Self, String]
+pub fn GridGame::next_cell(Self, Int32, Int32, Double) -> Int32
+
+#derive(@debug.Debug)
+pub(all) struct Hybrid {
+  modes : Array[AffineMode]
+  guards : Array[Double]
+  dt : Double
+}
+pub fn Hybrid::analyze(Self, Double, Int32) -> OrbitReport
+pub fn Hybrid::flow_step(Self, Double, Int32) -> Double
+pub fn Hybrid::hybrid_post_interval(Self, Double, Double) -> (Double, Double)
+pub fn Hybrid::hybrid_reach_hull(Self, Double, Double, Int32) -> (Double, Double, Int32, Bool)
+pub fn Hybrid::mode_of(Self, Double) -> Int32
+pub fn Hybrid::new(Array[AffineMode], Array[Double], Double) -> Result[Self, String]
+pub fn Hybrid::simulate(Self, Double, Int32) -> Array[(Double, Int32)]
+pub fn Hybrid::step(Self, Double) -> (Double, Int32, Bool)
+
+#derive(Eq, @debug.Debug)
+pub(all) enum K3 {
+  B
+  F
+  T
+  U
+}
+pub fn K3::decode(Int32) -> Self
+pub fn K3::encode(Self) -> Int32
+pub fn K3::kand(Self, Self) -> Self
+pub fn K3::kiff(Self, Self) -> Self
+pub fn K3::kimplies(Self, Self) -> Self
+pub fn K3::knot(Self) -> Self
+pub fn K3::kor(Self, Self) -> Self
+pub fn K3::le(Self, Self) -> Bool
+pub fn K3::new(@rt.RegFile16, Self) -> Self
+pub fn K3::to_b4(Self) -> B4
+pub fn K3::to_bool(Self) -> Bool?
+pub fn K3::to_rt(Self) -> @rt.Trit
+
+pub(all) struct Kripke {
+  n : Int32
+  trans : Array[UInt64]
+  labels : Array[UInt64]
+}
+pub fn Kripke::new(Array[UInt64], Array[UInt64]) -> Result[Self, String]
+
+#derive(@debug.Debug)
+pub(all) struct L3 {
+  v : Double
+}
+pub fn L3::f() -> Self
+pub fn L3::of(Double) -> Result[Self, String]
+pub fn L3::of_k3(K3) -> Result[Self, String]
+pub fn L3::t() -> Self
+pub fn L3::to_k3(Self) -> K3
+pub fn L3::u() -> Self
+
+#derive(@debug.Debug)
+pub(all) struct L3TruthTable {
+  and_min : Array[Array[Double]]
+  and_tnorm : Array[Array[Double]]
+  or_max : Array[Array[Double]]
+  implies : Array[Array[Double]]
+}
+
+pub(all) enum Ltl {
+  Atom(Int32)
+  LNot(Ltl)
+  LAnd(Ltl, Ltl)
+  LOr(Ltl, Ltl)
+  LNext(Ltl)
+  LUntil(Ltl, Ltl)
+  LFinally(Ltl)
+  LGlobally(Ltl)
+}
+
+pub(all) struct MdTable {
+  headers : Array[String]
+  rows : Array[Array[String]]
+}
+pub fn MdTable::add(Self, Array[String]) -> Unit
+pub fn MdTable::new(Array[String]) -> Self
+pub fn MdTable::render(Self) -> String
+
+#derive(@debug.Debug)
+pub(all) struct Minsky {
+  prog : Array[MinskyIns]
+}
+pub fn Minsky::new(Array[MinskyIns]) -> Result[Self, String]
+pub fn Minsky::run(Self, Int32) -> (Int32, Int32, Int32, Bool, Int32)
+pub fn Minsky::run_from(Self, Int32, Int32, Int32) -> (Int32, Int32, Int32, Bool, Int32)
+pub fn Minsky::step(Self, Int32, Int32, Int32) -> (Int32, Int32, Int32, Bool)
+
+#derive(@debug.Debug)
+pub(all) enum MinskyIns {
+  Inc(Int32)
+  DecJz(Int32, Int32)
+  Goto(Int32)
+  Halt
+}
+
+pub(all) struct MultiObjective {
+  obj : Array[(Array[Double]) -> Double]
+  names : Array[String]
+}
+pub fn MultiObjective::eval(Self, Array[Double]) -> Array[Double]
+
+#derive(@debug.Debug)
+pub(all) struct OrbitReport {
+  min_val : Double
+  max_val : Double
+  final_val : Double
+  switches : Int32
+  settled : Bool
+  max_growth : Double
+}
+
+#derive(@debug.Debug)
+pub(all) struct RegionProbe {
+  min_monotone_slack : Double
+  min_submodular_slack : Double
+  ingleton_diff : Double
+  ingleton_score : Double
+  zhang_yeung_slack : Double
+  classified_non_shannon : Bool
+}
+
+#derive(@debug.Debug)
+pub(all) struct Rng {
+  mut state : UInt64
+}
+pub fn Rng::new(UInt64) -> Self
+pub fn Rng::next_double(Self) -> Double
+pub fn Rng::next_u64(Self) -> UInt64
+pub fn Rng::normal(Self) -> Double
+pub fn Rng::rand_int(Self, Int32) -> Int32
+pub fn Rng::uniform(Self, Double, Double) -> Double
+
+#derive(@debug.Debug)
+pub(all) enum RunVerdict {
+  Halts(Int32, Int32)
+  NonHaltingCycle(Int32, Int32)
+  Exhausted(Int32)
+}
+pub fn RunVerdict::to_k3(Self) -> K3
+
+#derive(@debug.Debug)
+pub(all) struct ScalarizationReport {
+  supported : Array[Array[Double]]
+  unsupported : Array[Array[Double]]
+  weight_samples : Int32
+}
+
+#derive(@debug.Debug)
+pub(all) struct SumEv {
+  n : Int32
+  h : Array[Double]
+}
+pub fn SumEv::chain_residual(Self, Int32, Int32) -> Double
+pub fn SumEv::chain_residual3(Self, Int32, Int32, Int32) -> Double
+pub fn SumEv::cond_entropy(Self, Int32, Int32) -> Double
+pub fn SumEv::cond_mutual_info(Self, Int32, Int32, Int32) -> Double
+pub fn SumEv::convex_mix(Self, Self, Double) -> Self
+pub fn SumEv::dist_l1(Self, Self) -> Double
+pub fn SumEv::entropy(Self, Int32) -> Double
+pub fn SumEv::from_atoms(Int32, Array[Int32], Array[Double]) -> Result[Self, String]
+pub fn SumEv::from_bits(Array[(Array[Bool], Double)]) -> Result[Self, String]
+pub fn SumEv::ingleton_diff(Self, Int32, Int32, Int32, Int32) -> Double
+pub fn SumEv::ingleton_score(Self, Int32, Int32, Int32, Int32) -> Double
+pub fn SumEv::interaction_greedy_select(Self, Int32) -> (Array[Int32], Double)
+pub fn SumEv::lin_form(Self, Array[Double]) -> Double
+pub fn SumEv::multivar_interaction(Self, Array[Int32]) -> Double
+pub fn SumEv::multivar_interaction_cond(Self, Array[Int32], Int32) -> Double
+pub fn SumEv::mutual_info(Self, Int32, Int32) -> Double
+pub fn SumEv::pairwise_interaction_avg(Self, Array[Int32]) -> Double
+pub fn SumEv::total_correlation(Self, Array[Int32]) -> Double
+pub fn SumEv::triple_mi(Self, Int32, Int32, Int32) -> Double
+pub fn SumEv::zhang_yeung_slack(Self, Int32, Int32, Int32, Int32) -> Double
+
+pub struct SwitchedLyap {
+  modes : Array[@rt.Mat]
+  mats : Array[@rt.Mat]
+}
+pub fn SwitchedLyap::new(Array[@rt.Mat], Array[@rt.Mat]) -> Result[Self, String]
+pub fn SwitchedLyap::simulate(Self, @rt.RegFile16, Array[Double], Double, Int32) -> Result[(Array[Double], Int32, Double), String]
+pub fn SwitchedLyap::values(Self, @rt.RegFile16, Array[Double]) -> Result[(Array[Double], Array[Double]), String]
+
+#derive(@debug.Debug)
+pub(all) struct TM {
+  nstates : Int32
+  delta : Array[(Int32, Int32, Int32)]
+}
+pub fn TM::config_hash(Self, Tape, Int32) -> UInt64
+pub fn TM::from_tuples(Int32, Array[(Int32, Int32, Int32, Int32, Int32)]) -> Result[Self, String]
+pub fn TM::new(Int32, Array[(Int32, Int32, Int32)]) -> Result[Self, String]
+pub fn TM::run_bounded(Self, Int32) -> RunVerdict
+pub fn TM::run_with_cycle(Self, Int32) -> RunVerdict
+
+#derive(@debug.Debug)
+pub(all) struct Tape {
+  mut cells : Array[Int32]
+  mut head : Int32
+  mut lo : Int32
+}
+pub fn Tape::at(Self, Int32) -> Int32
+pub fn Tape::blank() -> Self
+pub fn Tape::grow(Self) -> Unit
+pub fn Tape::ones(Self) -> Int32
+pub fn Tape::write_head(Self, Int32) -> Unit
+
+#derive(@debug.Debug)
+pub(all) struct WaterTank {
+  low : Double
+  high : Double
+  inflow : Double
+  outflow : Double
+  dt : Double
+}
+pub fn WaterTank::control(Self, Double, Bool) -> (Bool, Double)
+pub fn WaterTank::new(Double, Double, Double, Double, Double) -> Result[Self, String]
+pub fn WaterTank::simulate(Self, Double, Int32) -> Array[Double]
+
+// Type aliases
+
+// Traits
