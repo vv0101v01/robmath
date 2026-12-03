@@ -5,10 +5,14 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
 
 jobs:
   check:
     name: check (${{ matrix.os }})
+    # macOS runner 常要排隊很久（實測曾排 >30 分鐘才被取消），
+    # 拉長 timeout，避免綠燈前被平台砍掉。
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
