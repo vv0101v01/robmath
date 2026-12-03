@@ -44,9 +44,11 @@ jobs:
       - name: format diff
         shell: bash
         run: |
-          # .gitattributes 已固定 eol=lf；Windows runner 也不會因 CRLF 造成假差異
+          # 只檢查本模組的格式；RoB submodule 由 RoB 自己的 CI 負責，
+          # 且 Windows 上 moon fmt 會把 submodule 內檔案改寫成「-dirty」，
+          # 那是 workspace 的副產物、不是本 repo 的格式漂移。
           moon fmt
-          git diff --exit-code
+          git diff --exit-code -- . ':(exclude)RoB'
 
       - name: moon test
         run: |
