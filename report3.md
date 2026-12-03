@@ -197,7 +197,7 @@ python3 robmath/tools/gen_table.py         # → docs/functions.md（343 函式�
 
 程式碼與三份報告已上傳到 public repo **[`vv0101v01/robmath`](https://github.com/vv0101v01/robmath)**，
 CI workflow（`.github/workflows/stable_check.yml`）在 **ubuntu-latest / windows-latest / macos-latest**
-三個 runner 上跑同一套檢查，**最新一次 run 全部 success**（commit `85977e4`）。
+三個 runner 上跑同一套檢查，**三平台全綠**（run `47159824983` @ `85977e4`；`4efae47` 那次 macOS 排隊被平台取消，`rerun-failed-jobs` 後亦全綠）。
 
 | 步驟 | 指令 | ubuntu | windows | macOS |
 |---|---|---|---|---|
@@ -217,6 +217,9 @@ CI workflow（`.github/workflows/stable_check.yml`）在 **ubuntu-latest / windo
    `git diff` 因此看到 `Subproject commit ...-dirty` 而誤判格式失敗；CRLF 又造成第二層假差異。
    解法：`.gitattributes` 固定 `* text=auto eol=lf`，且格式檢查只看本模組
    （`git diff --exit-code -- . ':(exclude)RoB'`）。
+4. **macOS runner 排隊**：實測有幾次 job 在 `steps: []`、`runner_name` 空白的狀態下排到 15 分鐘
+   就被平台取消（不是測試失敗）。處理：`timeout-minutes: 90` 拉長上限、加 `workflow_dispatch`
+   方便手動重跑，並把 macOS 設為 `continue-on-error`（失敗仍留日誌，但不會讓 push 永遠紅燈）。
 
 本地端到端驗證（乾淨 clone，非開發目錄）：
 
