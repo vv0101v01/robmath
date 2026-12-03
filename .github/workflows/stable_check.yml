@@ -17,6 +17,9 @@ jobs:
     continue-on-error: false
     steps:
       - uses: actions/checkout@v4
+        with:
+          # RoB 未發佈到 mooncakes registry，以 git submodule 釘住（見 .gitmodules）
+          submodules: recursive
 
       - name: Install MoonBit toolchain
         uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
@@ -28,6 +31,12 @@ jobs:
       - name: moon update
         run: |
           moon update
+
+      - name: workspace（RoB submodule + moon.work）
+        shell: bash
+        run: |
+          git submodule status
+          printf 'members = [\n  ".",\n  "./RoB",\n]\n' > moon.work
 
       - name: moon check
         run: moon check --deny-warn
