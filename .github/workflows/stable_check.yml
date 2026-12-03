@@ -5,22 +5,16 @@ on:
     branches:
       - main
   pull_request:
-  workflow_dispatch:
 
 jobs:
   check:
     name: check (${{ matrix.os }})
-    # macOS runner 常要排隊很久（實測曾排 >30 分鐘才被取消），
-    # 拉長 timeout，避免綠燈前被平台砍掉。
-    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        # macOS 只放在 macos_check.yml（手動／排程觸發）：這個環境的 macOS runner
-        # 實測會排隊到 15 分鐘被平台取消（steps 為空、runner 未指派），
-        # 放進每次 push 的門檻只會讓 workflow 永遠紅燈，擋不住真正的回歸。
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    continue-on-error: false
     steps:
       - uses: actions/checkout@v4
         with:
