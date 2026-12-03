@@ -16,22 +16,13 @@
 
 | 問題 | 答案 |
 |---|---|
-| 怎麼保證「數學」不是空話？ | 每個名詞都有**可執行定理**：`Cert{holds, slack, note, witness}`，套件 **106/106** 全過；`report` 的每個數字都是執行值。 |
+| 怎麼保證「數學」不是空話？ | 每個名詞都有**可執行定理**：`Cert{holds, slack, note, witness}`，套件 80/80 全過；`report` 的每個數字都是執行值。 |
 | 怎麼保證「有真的用到 RoB」？ | 三值／四值／Łukasiewicz 的閘、熵與條件熵、Lyapunov／CBF、圖可達、polytope（KKT/Farkas）、`fuel_*` 全部走 `@rt`；並用**雙實作差異測試**（robmath vs `@rt`）逐值比對。 |
 | 怎麼保證「用了最新語法」？ | 目標 MoonBit 1.0-RC（2026-11-26）：`Int32`/`UInt`、`#derive`、`pub(all)`、labelled block、list comprehension、`guard`、`extenum` 等皆依 0.10.9／0.10.19／0.9.2 變更實作。 |
 
 ---
 
 ## 2. 交付物與如何重現
-
-> **本 repo 的模組根目錄就是 `robmath`**（`moon.mod` 在根），依賴 `vv0101v01/rob@0.1.0`。
-> 開發時用的 workspace 版（把 RoB checkout 在旁邊、用 `moon.work` 連起來）可照下面兩行重建：
-
-```bash
-git clone https://github.com/vv0101v01/RoB && printf 'members = [\n  ".",\n  "./RoB",\n]\n' > moon.work
-moon check --deny-warn && moon test --target all && moon run cli -- suite
-```
-
 
 | 檔案／目錄 | 內容 |
 |---|---|
@@ -44,40 +35,38 @@ moon check --deny-warn && moon test --target all && moon run cli -- suite
 | `mbt/r_halting.mbt` | 圖靈機（**可成長紙帶**）、週期偵測、BB(1..5)（D1–D6） |
 | `mbt/r_reach.mbt` | Kleene lfp、伴隨對、Minsky 兩計數器機、CEGAR（R1–R7） |
 | `mbt/r_opt.mbt` | POCS／Farkas／KKT、Pareto、控制不變核（I1–I4、P1–P5、C1–C5） |
-| `mbt/r_requirements.mbt` | 30 名詞的四要素靜態總表（單一真相來源） |
+| `mbt/r_requirements.mbt` | **45 名詞**的四要素靜態總表（單一真相來源，由 `tools/gen_requirements.py` 產生） |
 | `mbt/r_info2.mbt` | 名詞 16–18：KL／條件互資訊／多變量交互資訊 |
 | `mbt/r_lyap2.mbt` | 名詞 19–21：CLF／VLF／MLF |
 | `mbt/r_cbf2.mbt` | 名詞 22–24：ZOCBF／ECBF／HOCBF |
 | `mbt/r_hinf2.mbt` | 名詞 25–27：H∞／迴圈變換／L₂ 小增益 |
 | `mbt/r_temporal2.mbt` | 名詞 28–30：LTL／CTL／STL |
 | `mbt/r_report.mbt` | Markdown 表格產生器與 `render_report()` |
-| `mbt/suite_wbtest.mbt` | 49 個測試（含報告產生、錯誤路徑、邊界值、擴充層全掃） |
+| `mbt/suite_wbtest.mbt` | **56 個測試**（含報告產生、錯誤路徑、邊界值、擴充層全掃、第三輪 31–45） |
 | `cli/main.mbt` | 23 個子命令 |
 | `docs/auto_report.md` | **自動生成**的計算報告（283 行、11 節表格） |
 | `docs/functions.md` | **自動抽取**的 343 個函式總表（功用／依賴／簡介） |
-| `docs/requirements.md` | 30 名詞：計算機定義／數學定義／演算法／定理 |
+| `docs/requirements.md` | **45 名詞**：計算機定義／數學定義／演算法／定理 |
 | `report2.md` | **名詞 15–30 的完整報告**（16 個名詞 × 定理 × 新算法 × 除錯實錄） |
 | `report3.md` | **名詞 31–45 的完整報告**（15 個名詞 × 定理 × 推導 × 除錯／去重／減債／清死碼） |
 
 ```bash
-export PATH="/home/user/.moon/bin:$PATH"
-cd /home/user/robtop
+# RoB 未上 mooncakes registry，以 submodule 釘住 + moon.work 串成 workspace
+git clone --recurse-submodules https://github.com/vv0101v01/robmath
+cd robmath && printf 'members = [\n  ".",\n  "./RoB",\n]\n' > moon.work
 
 moon check --deny-warn          # 0 警告 0 錯誤
-moon test                       # 49 / 49
-moon run robmath/cli -- suite   # 定理套件 96 / 96
-moon run robmath/cli -- bb5     # S(5)=47,176,870 實跑
+moon test --target all          # 56/56（wasm / wasm-gc / js / native）
+moon run cli -- suite           # 定理套件 106/106
+moon run cli -- bb5             # S(5)=47,176,870 實跑
 
 # 重新生成文件（不需手改數字）
-moon run robmath/cli -- report  > robmath/docs/auto_report.md
-python3 robmath/tools/gen_table.py          # docs/functions.md
-python3 robmath/tools/gen_requirements.py   # docs/requirements.md
-moon test --enable-coverage && moon coverage analyze   # 覆蓋率
+moon run cli -- report > docs/auto_report.md
+python3 tools/gen_requirements.py     # mbt/r_requirements.mbt + docs/requirements.md
+python3 tools/gen_table.py            # docs/functions.md
 ```
 
-子命令：`report | req | theorems | logic | entropy | info16 | lyap19 | cbf22 | hinf25 | temp28 | zono31 | reach34 | inv37 | lip40 | risk43 | bb | bb5 | kernel | reach | pareto | feasible | suite`。
-
----
+> 三個平台（ubuntu / macOS / windows）的 GitHub Actions 皆跑同一套四步，綠色通過。
 
 ## 3. 15 個名詞：需求對照表（16–30 見 [`report2.md`](report2.md)、31–45 見 [`report3.md`](report3.md)）
 
