@@ -16,12 +16,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # macOS 只放在 macos_check.yml（手動／排程觸發）：這個環境的 macOS runner
+        # 實測會排隊到 15 分鐘被平台取消（steps 為空、runner 未指派），
+        # 放進每次 push 的門檻只會讓 workflow 永遠紅燈，擋不住真正的回歸。
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    # macOS runner 常排隊 >15 分鐘就被平台取消（steps 尚未開始、runner_name 為空），
-    # 那是 GitHub 端的資源調度、不是程式碼問題。所以 macOS 失敗只記錄、不擋 workflow；
-    # 真要擋請把下面這行改回 false —— macOS 的日誌仍然完整可查。
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
         with:

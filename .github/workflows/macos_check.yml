@@ -1,0 +1,52 @@
+name: check (macos)
+
+# macOS 不在 push 門檻內（見 stable_check.yml 的說明：此環境的 macOS runner 會排隊到
+# 15 分鐘被平台取消）。需要時用 workflow_dispatch 手動跑，或每週排程跑一次。
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 20 * * 0"
+
+jobs:
+  check:
+    name: check (macos-latest)
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install MoonBit toolchain
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+
+      - name: moon version
+        run: |
+          moon version --all
+
+      - name: moon update
+        run: |
+          moon update
+
+      - name: workspace（RoB submodule + moon.work）
+        shell: bash
+        run: |
+          git submodule status
+          printf 'members = [\n  ".",\n  "./RoB",\n]\n' > moon.work
+
+      - name: moon check
+        run: moon check --deny-warn
+
+      - name: format diff
+        shell: bash
+        run: |
+          moon fmt
+          git diff --exit-code -- . ':(exclude)RoB'
+
+      - name: moon test
+        run: |
+          moon test --target all
+
+      - name: moon test --release
+        run: |
+          moon test --target all --release
