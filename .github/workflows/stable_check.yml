@@ -42,7 +42,9 @@ jobs:
         run: moon check --deny-warn
 
       - name: format diff
+        shell: bash
         run: |
+          # .gitattributes 已固定 eol=lf；Windows runner 也不會因 CRLF 造成假差異
           moon fmt
           git diff --exit-code
 
