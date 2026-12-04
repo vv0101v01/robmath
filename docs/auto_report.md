@@ -3,27 +3,27 @@
 > 本檔由 `moon run robmath/cli -- report` 產生，**所有數字皆為執行結果**，無硬編碼數值。
 > 名詞定義（計算機／數學／演算法）見 `docs/requirements.md`，函式總表見 `docs/functions.md`。
 
-## 1. 四十五個數學名詞（計算機定義／數學定義／演算法／定理）
+## 1. 一百零二個數學名詞（計算機定義／數學定義／演算法／定理）
 
-| # | 名詞 | 計算機定義 | 數學定義 | 演算法 | 核心定理 |
+| # | 數學名詞 | 計算機表示 | 數學定義 | 演算法實現 | 衍生定理及驗證結果 |
 |---|---|---|---|---|---|
 | 01 | Kleene 三值邏輯 | `K3` 列舉（位元平面編碼）＋ `K3::kand/kor/knot` | 真值集 D={U,T,F}，U≤T≤F，x∧y=min、x∨y=max、¬x=F−x（Kleene 強邏輯 K₃） | 以雙位元平面（is_T, is_F）編碼三值，逐位元做 and/or；真值表 3×3 全枚舉 | K3.10 K₃ 與 `@rt.Trit` 於 {U,T,F} 上 27 組全等 |
 | 02 | Łukasiewicz 三值邏輯 | `L3{v}`＋`luka_tnorm/luka_implies`（`@rt.trit_luka`） | Ł₃=({0,½,1}, ⊙=max(0,x+y−1), →=min(1,1−x+y), ¬x=1−x) | 343 組 (x,y,z) 枚舉驗伴隨律；49 組與 `@rt` 逐值比對 | L1 x⊙y≤z ⟺ y≤(x→z)（殘餘格 ⇒ 可做真值度推理） |
 | 03 | Belnap 四值邏輯 | `B4::kand/kor/oplus/otimes`（雙格位元運算） | B₄={N,F,T,B} 上並存真值序 ≤_t 與知識序 ≤_k 的雙格（bilattice） | 4×4=64 組全枚舉檢分配律／De Morgan／交錯性 | B4.1a (B₄,∧,∨) 為分配格（64 組） |
 | 04 | 連續流演化 | `Hybrid::flow_step`（仿射流 φ_t） | ẋ=ax+b ⇒ φ_t(x)=e^{at}x+(b/a)(e^{at}−1)，{φ_t} 為單參數么半群 | 解析解一步到位；另以 k 次小步合成比對（零模擬誤差驗證） | H1 φ_{t+s}=φ_t∘φ_s（err=0） |
-| 05 | 離散跳變映射 | `Hybrid::step` / `doubling_map` / `contraction_map` | 離散映射 x_{n+1}=f(x_n)；Lyapunov 指數 λ=lim (1/n)Σ ln|f′(x_i)| | 迭代 200 步估 λ（doubling 得 ln2、contraction 得 −ln2） | H10 λ(doubling)=ln2、λ(contraction)=−ln2 |
+| 05 | 離散跳變映射 | `Hybrid::step` / `doubling_map` / `contraction_map` | 離散映射 x_{n+1}=f(x_n)；Lyapunov 指數 λ=lim (1/n)Σ ln&#124;f′(x_i)&#124; | 迭代 200 步估 λ（doubling 得 ln2、contraction 得 −ln2） | H10 λ(doubling)=ln2、λ(contraction)=−ln2 |
 | 06 | 切換信號控制律 | `switch_control_law` / `WaterTank::control`（三層優先序） | 切換訊號 σ:[0,T]→Q 滿足駐留時間 σ 在每段 ≥ d_min | 模擬水位系統 400 步，計數切換次數並與 ⌈T/d_min⌉+1 比較 | H3 切換次數 ≤ ⌈T/d_min⌉+1 |
-| 07 | 條件 Shannon 熵 H(X|Y) | `cond_entropy_xy`（轉置聯合分布 + `@rt` 熵） | H(X|Y)=−Σ_{x,y} p(x,y) log₂ p(x|y)=H(X,Y)−H(Y) | 建 3×3 聯合分布，分別算 H(XY)、H(Y)、H(X) 後取差 | E1 H(X|Y)≥0；E2 H(X,Y)=H(Y)+H(X|Y) |
-| 08 | 熵鏈式法則 | `chain_residual` / `chain_cert` | H(X₁,…,X_n)=Σ_i H(X_i|X_1…X_{i−1})（歸納即得；差異熵同理） | 計算三元殘差 H(A,B,C)−[H(A)+H(B|A)+H(C|A,B)]，取絕對值 | E2 鏈式法則殘差 = 0（浮點 1e−15 級） |
-| 09 | 條件差分熵 h(X|Y) | `diff_chain_cert`（Schur 補 + `@rt` 協方差） | h(X|Y)=½ln((2πe)^k det Σ_{X|Y})，Σ_{X|Y}=Σ_XX−Σ_XYΣ_YY⁻¹Σ_YX | 以高斯行列式公式算 h(X)、h(X,Y)，再與 h(Y)+h(X|Y) 比對 | E6 h(X)≥h(X|Y)（Fischer 不等式） |
-| 10 | 停機問題 | `TM::run_with_cycle` / `semi_halt_decide` / `theorem_bb5` | HALT={⟨M,x⟩ | M 在 x 上停機} 為 Σ⁰₁-完全，非遞迴（Turing 1936） | 可成長紙帶 + 配置雜湊週期偵測 + 有界燃料半判定；BB(5) 實跑 47,176,870 步 | D3 對任意有界判定器都有反例（∀B≤24: decide_B 判 U 而真值 T） |
-| 11 | 非線性混成可達性 | `graph_reach_lfp` / `graph_co_reach` / `minsky_step` / `cegar_loop` | Hybrid 自動機可達集 Reach = lfp(X ↦ X₀∪Post(X))；含兩計數器機器時不可判定 | Kleene 不動點迭代至收斂（≤|S| 步）；CEGAR 細分守衛並找具體反例 | R1 Kleene lfp 收斂；R7 CEGAR 終止且結論健全 |
+| 07 | 條件 Shannon 熵 H(X&#124;Y) | `cond_entropy_xy`（轉置聯合分布 + `@rt` 熵） | H(X&#124;Y)=−Σ_{x,y} p(x,y) log₂ p(x&#124;y)=H(X,Y)−H(Y) | 建 3×3 聯合分布，分別算 H(XY)、H(Y)、H(X) 後取差 | E1 H(X&#124;Y)≥0；E2 H(X,Y)=H(Y)+H(X&#124;Y) |
+| 08 | 熵鏈式法則 | `chain_residual` / `chain_cert` | H(X₁,…,X_n)=Σ_i H(X_i&#124;X_1…X_{i−1})（歸納即得；差異熵同理） | 計算三元殘差 H(A,B,C)−[H(A)+H(B&#124;A)+H(C&#124;A,B)]，取絕對值 | E2 鏈式法則殘差 = 0（浮點 1e−15 級） |
+| 09 | 條件差分熵 h(X&#124;Y) | `diff_chain_cert`（Schur 補 + `@rt` 協方差） | h(X&#124;Y)=½ln((2πe)^k det Σ_{X&#124;Y})，Σ_{X&#124;Y}=Σ_XX−Σ_XYΣ_YY⁻¹Σ_YX | 高斯以 Schur 補／行列式；非高斯以 kNN 估計 h(X,Y) 與 h(Y) 後相減 | E6 h(X)≥h(X&#124;Y)；R1-02 非高斯條件熵亦由 kNN 落地 |
+| 10 | 停機問題 | `TM::run_with_cycle` / `semi_halt_decide` / `theorem_bb5` | HALT={⟨M,x⟩ &#124; M 在 x 上停機} 為 Σ⁰₁-完全，非遞迴（Turing 1936） | 可成長紙帶 + 配置雜湊週期偵測 + 有界燃料半判定；BB(5) 實跑 47,176,870 步 | D3 對任意有界判定器都有反例（∀B≤24: decide_B 判 U 而真值 T） |
+| 11 | 非線性混成可達性 | `graph_reach_lfp` / `graph_co_reach` / `minsky_step` / `cegar_loop` | Hybrid 自動機可達集 Reach = lfp(X ↦ X₀∪Post(X))；含兩計數器機器時不可判定 | Kleene 不動點迭代至收斂（≤&#124;S&#124; 步）；CEGAR 細分守衛並找具體反例 | R1 Kleene lfp 收斂；R7 CEGAR 終止且結論健全 |
 | 12 | 高維熵域不等式 | `region_scan` / `region_probe` / `ingleton_diff` / `zy_slack` | Γ*_n={h∈ℝ^{2ⁿ−1}} 之閉包為凸錐；n≥4 非多面體 ⇒ 無有限線性不等式刻畫（Matúš 2007） | 隨機分布族取樣，對每個 h 計算 Ingleton 差與 Zhang–Yeung 線性形式 | E9 Ingleton 差 <0 的分布存在（DFZ4：−0.1681，score −0.0894） |
-| 13 | 約束可行集 | `pocs_project` / `farkas_search` / `kkt_check` | Farkas 引理：{x | Ax≤b}≠∅ ⟺ ∄y≥0 使 yᵀA=0 且 yᵀb<0 | 交替投影（POCS）求解 + 對偶變數搜尋產生不可行憑證 y | I3 不可行 ⇔ 存在 y≥0 憑證（yᵀb=3>0、yᵀA=0） |
+| 13 | 約束可行集 | `pocs_project` / `farkas_search` / `kkt_check` | Farkas 引理：{x &#124; Ax≤b}≠∅ ⟺ ∄y≥0 使 yᵀA=0 且 yᵀb<0 | 交替投影（POCS）求解 + 對偶變數搜尋產生不可行憑證 y | I3 不可行 ⇔ 存在 y≥0 憑證（yᵀb=3>0、yᵀA=0） |
 | 14 | 帕累托最優集 | `pareto_front` / `scalarization_scan` / `design_pareto` | x* 為 Pareto 最優 ⟺ ∄x 使 f(x)≤f(x*) 且至少一項嚴格；非凸前緣的「非支撐點」無法由加權和取得 | O(n²) 支配排序求前緣；權重掃描求加權和解集並比對 | P1 加權和漏掉非支撐 Pareto 點 ⇒ 純純量化的間隙 |
 | 15 | 控制不變核 | `controlled_invariant_kernel` / `WaterTank::safe_control`（CBF） | 最大受控不變集 K=最大 X⊆S 使 ∀x∈X ∃u: Post(x,u)⊆X；為單調算子之最大不動點（Tarski） | 由外而內逐點剔除的 lfp/gfp 迭代，直至穩定 | C1 核大小穩定、迭代 1 步收斂且極大（加任一格即被剔除） |
 | 16 | KL 散度互資訊 | `@rt.kl_divergence` / `kl_vs_mi` | D_KL(P‖Q)=Σ_x p(x)log₂(p(x)/q(x))≥0；特別地 D_KL(P_XY‖P_X⊗P_Y)=I(X;Y) | 由聯合分布攤平成 Dist、以邊際外積造乘積分布，呼叫 RoB KL；再與 RoB mutual_info 逐值比對 | KL1 D_KL(P_XY‖P_X⊗P_Y)=I(X;Y)（差 2e−16）；KL 非對稱、不滿足三角不等式 |
-| 17 | 條件互資訊 I(X;Y|Z) | `@rt.cond_mutual_info` / `SumEv::cond_mutual_info` | I(X;Y|Z)=H(X|Z)−H(X|YZ)=Σ_z p(z)·I(X;Y|Z=z) | RoB 逐 z 切片正規化後加權求 MI；另以子集熵向量遮罩加減獨立重算並比對 | CMI1 I(X;Y|Z)=I(X;YZ)−I(X;Z)（鏈式）且 ≥0；但可大於或小於 I(X;Y) ⇒ 無固定序 |
+| 17 | 條件互資訊 I(X;Y&#124;Z) | `@rt.cond_mutual_info` / `SumEv::cond_mutual_info` | I(X;Y&#124;Z)=H(X&#124;Z)−H(X&#124;YZ)=Σ_z p(z)·I(X;Y&#124;Z=z) | RoB 逐 z 切片正規化後加權求 MI；另以子集熵向量遮罩加減獨立重算並比對 | CMI1 I(X;Y&#124;Z)=I(X;YZ)−I(X;Z)（鏈式）且 ≥0；但可大於或小於 I(X;Y) ⇒ 無固定序 |
 | 18 | 多變量交互資訊 | `SumEv::multivar_interaction` / `multivar_interaction_cond` | I(X₁;…;Xₙ)=Σ_i H(X_i)−H(X₁…X_n)（Watanabe 總相關 − 交互資訊，McGill 1954） | 以子集熵向量的遮罩 OR 求聯合熵，O(n) 次查表；另以 6 種排列驗對稱性 | MIX1 XOR 分布 ⇒ I=−1 bit（可為負）；MIX2 獨立 ⇒ I=0；MIX3 排列對稱；MIX4 ΣH=H+I |
 | 19 | 控制李雅普諾夫函數（CLF） | `clf_decompose` / `clf_sontag_control` / `@rt.lyap_quad` | V 連續可微、V(0)=0、V(x)>0 (x≠0)、‖x‖→∞⇒V→∞，且 inf_u [L_f V + L_g V·u] < 0 | 分解出 (V, L_f V, L_g V)，以 Sontag 公式 u=−(a+√(a²+‖b‖⁴))/‖b‖²·b 閉式求控制器 | CLF1 V̇=−λV−√(a²+‖b‖⁴)（恆等式，60 組殘差 0）⇒ 全域漸近穩定 |
 | 20 | 向量李雅普諾夫函數（VLF） | `vlf_comparison_bound` / `mat_exp` / `theorem_vlf` | V:ℝⁿ→ℝ^k₊，比較矩陣 W 為 Metzler 且 Hurwitz，V̇ ≤_i (WV)_i ⇒ V_i(t) ≤ (e^{Wt}V₀)_i | 以縮放平方法算 e^{Wt}（Taylor 12 階 + k 次平方），逐分量比較 100 條隨機軌跡 | VLF1 Metzler ⇒ e^{Wt}≥0；VLF2 比較界不被擾動破壞；VLF3 任一 c≥0 的加權和仍衰減 |
@@ -31,27 +31,84 @@
 | 22 | 零級控制屏障函數（ZOCBF） | `@rt.cbf_eval_ball/lie_f/lie_g/class_k/qp_project` / `zocbf_filter` | h 連續可微且 h(x)≥0 為安全集；條件 sup_u [L_f h + L_g h·u + α(h)] ≥ 0（α 為 class-K） | 以 CBF-QP 的最小範數閉式投影求 u_safe；2000 組隨機檢查 ψ 是否恰被推到 0 | ZOCBF1 min ψ=0（永不越界）且不干預名義控制（1053 例）；ZOCBF2 α↑ ⇒ 干預↓（單調） |
 | 23 | 指數控制屏障函數（ECBF） | `hocbf_u_max`（ECBF 線性版）/ `theorem_ecbf` | 相對階 m 的 ψ 滿足 ψ^{(m)}+Σk_iψ^{(i)} ≥ 0 ⇒ h 指數不變（收斂率 = 多項式主根） | 把約束化為線性不等式 u ≤ −k₁x₂+k₂h，閉環解析解 h(t)=(h₀+(ḣ₀+ωh₀)t)e^{−ωt} | ECBF1 數值 vs 解析最大偏差 7.9e−5（5 個時刻）⇒ 指數界的「精確性」 |
 | 24 | 高階控制屏障函數（HOCBF） | `hocbf_u_max` / `theorem_hocbf` | ψ₁=ψ̇+α₁(ψ)、ψ_{i+1}=ψ̇_i+α_i(ψ_i)，要求 ψ_m ≥ 0（α_i 為 class-K） | 遞推展開 admissible 控制上界 u ≤ −α₁'(h)x₂ + α₂(ψ₁)；線性 α 時與 ECBF 逐點比對 | HOCBF1 線性 α ⇒ HOCBF ≡ ECBF(k₁+k₂,k₁k₂)（差 3e−9）；HOCBF2 k₃↑ ⇒ h(T)↑（貼邊可調） |
-| 25 | H∞ 次優控制 | `@rt.hinf_norm_sweep` / `solve_dare` / `theorem_hinf` | 求 γ 使 ‖T_zw‖∞ = sup_ω σ_max(G(jω)) < γ；等價於 BRL：∃P≻0，AᵀP+PA+γ⁻²PBBᵀP+CᵀC ≺ 0 | 頻率網格掃描最大奇異值（RoB 用實數同構 + 幂迭代）；另以 1 階解析 Riccati 解掃 γ 找可行下界 | H∞1 掃頻 ‖G‖∞=2.000000 與解析 |cb|/a 一致；H∞2 可行域 = [‖G‖∞,∞)；H∞3 時域能量比一致 |
+| 25 | H∞ 次優控制 | `@rt.hinf_norm_sweep` / `solve_dare` / `theorem_hinf` | 求 γ 使 ‖T_zw‖∞ = sup_ω σ_max(G(jω)) < γ；等價於 BRL：∃P≻0，AᵀP+PA+γ⁻²PBBᵀP+CᵀC ≺ 0 | 頻率網格掃描最大奇異值（RoB 用實數同構 + 幂迭代）；另以 1 階解析 Riccati 解掃 γ 找可行下界 | H∞1 掃頻 ‖G‖∞=2.000000 與解析 &#124;cb&#124;/a 一致；H∞2 可行域 = [‖G‖∞,∞)；H∞3 時域能量比一致 |
 | 26 | 迴圈變換 | `loop_transform_shift` / `theorem_loop_transform` | w̃=γ⁻¹w、z̃=γz（S=γI 的相似變換）⇒ 特徵值放大 γ 倍但穩定結構不變 | 以 Frobenius 範數比例驗 ρ(γM)=γρ(M)，並檢查 ρ<1 判定在所有 γ 下一致 | LOOP1 6 矩陣 × 5 個 γ：‖γM‖_F/‖M‖_F − γ 最大偏差 1e−15；LOOP2 穩定性判定不變 |
 | 27 | 非線性 L₂ 小增益 | `@rt.small_gain_verify` / `l2_interconnect_gain` | 互連 w=d+Δ(Gw)，若 ‖G‖₂≤γ₁、‖Δ‖₂≤γ₂ 且 γ₁γ₂<1 ⇒ 互連 L₂ 增益 ≤ γ₁/(1−γ₁γ₂) | 對非線性 Δ(x)=γ₂(x+0.05x³) 做 400 次定點迭代求互連訊號，量測能量比並與理論界比對 | SG1 γ₁γ₂<1 ⇒ 壓縮映射（實測 ≤ 界，殘差→0）；SG2 γ₁γ₂>1 ⇒ 發散 ⇒ 「小於 1」是臨界條件 |
-| 28 | 線性時態邏輯（LTL） | `Ltl`（列舉）/ `ltl_eval_at` | φ ::= p | ¬φ | φ∧φ | Xφ | φUψ | Fφ | Gφ；語義為單一（線性）軌跡上的位置滿足關係 | 有界視域（fuel）下的遞迴求值；U/F/G 以掃描實作，軌跡耗盡採最後狀態自環語義 | LTL1 與 CTL 全稱片段在 4 公式 × 3 起始狀態上一致 12/12 |
+| 28 | 線性時態邏輯（LTL） | `Ltl`（列舉）/ `ltl_eval_at` | φ ::= p &#124; ¬φ &#124; φ∧φ &#124; Xφ &#124; φUψ &#124; Fφ &#124; Gφ；語義為單一（線性）軌跡上的位置滿足關係 | 有界視域（fuel）下的遞迴求值；U/F/G 以掃描實作，軌跡耗盡採最後狀態自環語義 | LTL1 與 CTL 全稱片段在 4 公式 × 3 起始狀態上一致 12/12 |
 | 29 | 計算樹邏輯（CTL） | `Ctl`（列舉）/ `ctl_sat` / `graph_pre_mask` / `graph_pre_universal_mask` | 狀態公式配路徑量化：E X p = ∃ 後繼在 p；A F p = lfp；A G p = gfp；E[p U q] = lfp | 標準標記算法：以 pre_∃ / pre_∀ 的不動點迭代求狀態集合（全走 RoB 圖算子） | CTL1 AG EF p 在「0→{1,2},1→1,2→{2,1}」為真，但同構下 G F p 為假 ⇒ CTL ⊄ LTL |
 | 30 | 信號時態邏輯（STL） | `@rt.stl_eval_formula/always/eventually/until/next` / `stl_tolerance` | 定量語義 ρ：ρ(μ)=f(x)−c、ρ(¬φ)=−ρ(φ)、ρ(φ∧ψ)=min、ρ(G_[a,b]φ)=min_t、ρ(F)=max_t、ρ(U) 為 min-max | RoB 遞迴求值 + 二分搜尋最大可容忍下沉量 ε*（安全裕度） | STL1 布林一致性 6/6、組合律殘差 0；STL2 ε*=ρ（平移不變）⇒ 裕度可當門檻 |
-| 31 | Zonotope 集合傳播 | `zono_from_box` / `zono_linear_map` / `zono_minkowski` / `zono_interval_hull` / `zono_reduce_box` / `zono_area_2d` / `support_zono` | Z = c + {Σ_{j≤p} αⱼgⱼ : αⱼ ∈ [−1,1]}；集合算子 L(Z) = (Lc, LG)、Z₁⊕Z₂ = (c₁+c₂, [G₁ G₂]) | 以 RoB `zono_*` 做線性像／Minkowski 和／盒近似；2 維以「極角排序 + 鞋帶公式」算真實面積；誤差以逐元素殘差與取樣包含性驗證 | Z1 精確線性像殘差 0；Z2 隨機頂點取樣 0 次越界；Z3 盒近似體積比 > 1 且可量化 |
-| 32 | Hamilton–Jacobi 可達集 | `hj_profile` / `hj_evolve` / `hj_stats` / `hj_l1_diff` / `hj_reach_1d` | 值函數 V(t,x)（−1 在可達集內、+1 在外）；V̇=0 沿流保持，可達集 = {V < −0.5} 的水平集 | 半 Lagrangian 上風差分：Vᵢ ← Vᵢ + c(V_upwind − Vᵢ)，c = |f|Δt/h ≤ 1；細網格 Richardson 量收斂階 | HJ1 L¹ 收斂階 p≈0.71（64→256 格）；HJ2 更新算子非擴張：剖面差 2.0 → 0.42 且從不增加 |
-| 33 | 支援函數與多面體逼近 | `support_box` / `support_zono` / `support_polytope` | h_K(ℓ) = sup_{x∈K} ℓᵀx；Zonotope 閉式 h = ℓᵀc + Σⱼ|ℓᵀgⱼ|，盒閉式 Σᵢmax(ℓᵢloᵢ, ℓᵢhiᵢ) | 以閉式直接算 Zonotope／盒；多面體用 RoB `polytope_pgd_min` 解 −ℓᵀx 的投影梯度；200 組 × 8 方向量加法性 | SF2 h(A⊕B)=h(A)+h(B) 殘差 0（等式）；SF3 盒近似只在座標方向緊，平均方向間隙 0.13 |
+| 31 | Zonotope 集合傳播 | `zono_from_box` / `zono_linear_map` / `zono_minkowski` / `zono_interval_hull` / `zono_reduce_box` / `zono_area_2d` / `support_zono` | Z = c + {Σ_{j≤p} αⱼgⱼ : αⱼ ∈ [−1,1]}；集合算子 L(Z) = (Lc, LG)、Z₁⊕Z₂ = (c₁+c₂, [G₁ G₂]) | 以 RoB `zono_*` 做線性像／Minkowski 和／盒近似；2 維以 4Σ&#124;det(gᵢ,gⱼ)&#124; 算精確面積，並以 2^p 頂點凸包獨立核對 | Z1 精確線性像殘差 0；Z2 隨機頂點取樣 0 次越界；Z3 盒近似體積比 > 1 且可量化 |
+| 32 | Hamilton–Jacobi 可達集 | `hj_profile` / `hj_evolve` / `hj_stats` / `hj_l1_diff` / `hj_reach_1d` | 值函數 V(t,x)（−1 在可達集內、+1 在外）；V̇=0 沿流保持，可達集 = {V < −0.5} 的水平集 | 半 Lagrangian 上風差分：Vᵢ ← Vᵢ + c(V_upwind − Vᵢ)，c = &#124;f&#124;Δt/h ≤ 1；細網格 Richardson 量收斂階 | HJ1 L¹ 收斂階 p≈0.71（64→256 格）；HJ2 更新算子非擴張：剖面差 2.0 → 0.42 且從不增加 |
+| 33 | 支援函數與多面體逼近 | `support_box` / `support_zono` / `support_polytope` | h_K(ℓ) = sup_{x∈K} ℓᵀx；Zonotope 閉式 h = ℓᵀc + Σⱼ&#124;ℓᵀgⱼ&#124;，盒閉式 Σᵢmax(ℓᵢloᵢ, ℓᵢhiᵢ) | 以閉式直接算 Zonotope／盒；多面體用 RoB `polytope_pgd_min` 解 −ℓᵀx 的投影梯度；200 組 × 8 方向量加法性 | SF2 h(A⊕B)=h(A)+h(B) 殘差 0（等式）；SF3 盒近似只在座標方向緊，平均方向間隙 0.13 |
 | 34 | 有限時間前向可達集 | `forward_reach_linear` / `forward_reach_nonlinear` | Reach_k = Post^k(X₀)，線性系統 Reach_k = ⊕_{i<k}Aⁱ(X₀⊕W)；非線性以中心軌跡 + Jacobian 誤差盒 | RoB `zono_flowpipe` 逐層傳播；非線性以 x⁺ = x + Δt·f(x)、r⁺ = r + Δt(‖J‖r + ½Lr²) 膨脹 | FW1 收縮系統流管半徑 0.100 → 0.025（單調收緊）；FW2 前向/後向判定一致 40/40 |
-| 35 | 後向可達集 | `bkwd_reach_bs` / `@rt.graph_cpre` | Pre(X) = {x : f(x) ∈ X}；有限狀態 Pre(S) = ⋃_u cpre_u(S)；Pre^k(B) | RoB `graph_cpre` 反覆迭代；與前向模擬交叉驗證（伴隨關係 X₀ ∩ Pre^k(B) ≠ ∅ ⟺ 前向可達） | BW1 前向模擬與後向 cpre 判定一致 40/40，後向最長迭代 4 ≤ |S| |
+| 35 | 後向可達集 | `bkwd_reach_bs` / `@rt.graph_cpre` | Pre(X) = {x : f(x) ∈ X}；有限狀態 Pre(S) = ⋃_u cpre_u(S)；Pre^k(B) | RoB `graph_cpre` 反覆迭代；與前向模擬交叉驗證（伴隨關係 X₀ ∩ Pre^k(B) ≠ ∅ ⟺ 前向可達） | BW1 前向模擬與後向 cpre 判定一致 40/40，後向最長迭代 4 ≤ &#124;S&#124; |
 | 36 | 可控性與可達域 | `controllability_matrix` / `rank_numeric` | Kalman：C=[B, AB, …, A^{n−1}B]，rank C = n ⟺ 可控；PBH：∀λ∈σ(A), rank[λI−A, B]=n | 建 C 後以列主元高斯消去求數值秩；PBH 用 2×2 解析特徵值逐點驗；隨機控制序列估計可達域散佈 | CT1/CT2 Kalman 秩與 PBH 一致 3/3；CT3 可控系統可達維度 = n，不可控者 = rank C < n |
-| 37 | 歸納不變量 | `inductive_invariant_holds` / `@rt.inv_check_step` / `@rt.k_induction_verify` | I ⊆ S、x₀ ∈ I、Post(I) ⊆ I；k-歸納：允許 k 步緩衝的強化版本 | RoB 在樣本上檢查 P(x) ⇒ P(f(x))；k-歸納以 bitgraph 前驅/後繼遮罩掃 k=1..4 | IN1 P₁(|x|≤1) 對 ẋ=0.5x 為偽（反例索引 17）、P₂(x≥0) 為真；IN2 20 個隨機圖中 2 個需 k>1 |
+| 37 | 歸納不變量 | `inductive_invariant_holds` / `@rt.inv_check_step` / `@rt.k_induction_verify` | I ⊆ S、x₀ ∈ I、Post(I) ⊆ I；k-歸納：允許 k 步緩衝的強化版本 | RoB 在樣本上檢查 P(x) ⇒ P(f(x))；k-歸納以 bitgraph 前驅/後繼遮罩掃 k=1..4 | IN1 P₁(&#124;x&#124;≤1) 對 ẋ=0.5x 為偽（反例索引 17）、P₂(x≥0) 為真；IN2 20 個隨機圖中 2 個需 k>1 |
 | 38 | 前向不變集 | `nagumo_check` / `@rt.nagumo_pos_inv` | F(S) ⊆ S；對多面體 S={x:aᵢᵀx≤bᵢ} ⟺ Nagumo 條件：作用面 aᵢᵀf(x) ≤ 0 | 邊界 16 方向射線二分取樣 + RoB `nagumo_pos_inv` 逐點判定；另跑 12 條 400 步軌跡交叉驗證 | FI1 Nagumo 判準與軌跡模擬一致 1/2：菱形通過且全留、偏心盒違反且全數逃逸 |
-| 39 | 控制不變集 | `viability_kernel` / `@rt.graph_cpre` / `popcount` | ∀x∈S ∃u∈U: f(x,u)∈S；極大控制不變集 = 算子 W(K)=K∩cpre(K) 的最大不動點 | 網格化 + 逐格四方向控制 → RoB `graph_cpre` 反覆迭代到不動點（Knaster–Tarski 保證 ≤|S| 步） | CI1 收斂 ≤ 6 步（|S|=25）；CI2 |K|=20 > 無控制不變集 6（控制買回 14 個狀態）；CI3 嵌套單調成立 |
-| 40 | 全域 Lipschitz 常數 | `global_lipschitz` / `@rt.spectral_norm` / `@rt.lip_verify_pair` / `@rt.lip_compose` / `@rt.banach_contract` | |f(x)−f(y)| ≤ L|x−y| ∀x,y；L* = sup_x‖J(x)‖₂；複合 L(f∘g) ≤ L(f)L(g) | 2500 格點取 sup 譜範數；3000 對隨機點量實測比值；Banach 以 Lᵏd₀/(1−L) 給誤差界 | LP1 L*=1.2499、實測 1.2193（緊度 0.976）；LP4 L(f∘g)=0.30、Banach 第 10 步 1.95e−3 ≤ 界 |
-| 41 | 局部 Lipschitz 條件 | `local_lipschitz` / `@rt.lip_local_inf_norm` | |f(x)−f(y)| ≤ L_B|x−y| 對 x,y ∈ B；L_B = sup_{x∈B}‖J(x)‖，r→0 時趨近 ‖J(x₀)‖ | 在球 B(x₀,r) 內隨機取樣並取最大譜範數；與全域常數比較得出 sup_B L_B = L* | L_B 隨半徑單調不減且 L_B ≤ L*；全域常數 = 局部常數的上確界 |
-| 42 | 單側 Lipschitz 條件 | `one_sided_lipschitz` / `scalar_one_sided` | ⟨f(x)−f(y), x−y⟩ ≤ L₋|x−y|²；純量時為 sup (f(x)−f(y))/(x−y) = sup f' | 樣本對上取 ⟨Δf,Δx⟩/|Δx|² 的最大值；純量以細網格差商逼近 | LP2 旋轉場 L=1 但 L₋=0；LP3 f=−x³ 的 L₋=0（全域常數卻無窮）⇒ 單側嚴格更弱 |
-| 43 | 邊際覆蓋率 | `marginal_coverage` / `interval_cover` / `@rt.conformal_quantile` | P(Y ∈ C(X)) ≥ 1−α；分數 q̂ = 排序後第 ⌈(n+1)(1−α)⌉ 個（有限樣本精確保證） | RoB `conformal_quantile` 取 q̂，逐點檢查 |y−ŷ| ≤ q̂ 後計數 | RC1 邊際覆蓋 0.9025（α=0.1、q̂=0.8910）；α 掃描與 rank 公式 0 次不符（樓梯寬度 1/(n+1)） |
-| 44 | 條件覆蓋率 | `conditional_coverage` / `stratum_coverage` / `@rt.conformal_quantile` | P(Y ∈ C(X) | X=x) ≥ 1−α a.s.；分層近似：每層各自的 q̂_k | 以 |x| 分 4 層，每層獨立取 quantile；同時量測「共用同一個 q̂」的層間落差作為對照 | RC2 共用 q̂ 時層間落差 0.300（最差層 0.70 < 0.9）⇒ 邊際 ⇏ 條件；RC3 分層後落差 0.010、覆蓋 0.9125 |
-| 45 | 選擇性風險界限 | `selective_risk_bound` / `@rt.selective_abstain` / `@rt.selective_risk` / `@rt.rcps_hoeffding_ucb` | g(x)=accept if conf ≥ τ；R(g)=E[ℓ·1{accept}]/P(accept)，並以 Hoeffding 上界給 1−δ 保證 | RoB 三件套：閘門 → 條件風險/覆蓋 →  Hoeffding UCB（radius = √(ln(1/δ)/2n)） | RC4 τ 掃描：接受率 1.000→0.590、風險 0.098→0.000，Hoeffding UCB 保守 5/5 |
+| 39 | 控制不變集 | `viability_kernel` / `@rt.graph_cpre` / `popcount` | ∀x∈S ∃u∈U: f(x,u)∈S；極大控制不變集 = 算子 W(K)=K∩cpre(K) 的最大不動點 | 網格化 + 逐格四方向控制 → RoB `graph_cpre` 反覆迭代到不動點（Knaster–Tarski 保證 ≤&#124;S&#124; 步） | CI1 收斂 ≤ 6 步（&#124;S&#124;=25）；CI2 &#124;K&#124;=20 > 無控制不變集 6（控制買回 14 個狀態）；CI3 嵌套單調成立 |
+| 40 | 全域 Lipschitz 常數 | `global_lipschitz` / `@rt.spectral_norm` / `@rt.lip_verify_pair` / `@rt.lip_compose` / `@rt.banach_contract` | &#124;f(x)−f(y)&#124; ≤ L&#124;x−y&#124; ∀x,y；L* = sup_x‖J(x)‖₂；複合 L(f∘g) ≤ L(f)L(g) | 2500 格點取 sup 譜範數；3000 對隨機點量實測比值；Banach 以 Lᵏd₀/(1−L) 給誤差界 | LP1 L*=1.2499、實測 1.2193（緊度 0.976）；LP4 L(f∘g)=0.30、Banach 第 10 步 1.95e−3 ≤ 界 |
+| 41 | 局部 Lipschitz 條件 | `local_lipschitz` / `@rt.lip_local_inf_norm` | &#124;f(x)−f(y)&#124; ≤ L_B&#124;x−y&#124; 對 x,y ∈ B；L_B = sup_{x∈B}‖J(x)‖，r→0 時趨近 ‖J(x₀)‖ | 在球 B(x₀,r) 內隨機取樣並取最大譜範數；與全域常數比較得出 sup_B L_B = L* | L_B 隨半徑單調不減且 L_B ≤ L*；全域常數 = 局部常數的上確界 |
+| 42 | 單側 Lipschitz 條件 | `one_sided_lipschitz` / `scalar_one_sided` | ⟨f(x)−f(y), x−y⟩ ≤ L₋&#124;x−y&#124;²；純量時為 sup (f(x)−f(y))/(x−y) = sup f' | 樣本對上取 ⟨Δf,Δx⟩/&#124;Δx&#124;² 的最大值；純量以細網格差商逼近 | LP2 旋轉場 L=1 但 L₋=0；LP3 f=−x³ 的 L₋=0（全域常數卻無窮）⇒ 單側嚴格更弱 |
+| 43 | 邊際覆蓋率 | `marginal_coverage` / `interval_cover` / `@rt.conformal_quantile` | P(Y ∈ C(X)) ≥ 1−α；分數 q̂ = 排序後第 ⌈(n+1)(1−α)⌉ 個（有限樣本精確保證） | RoB `conformal_quantile` 取 q̂，逐點檢查 &#124;y−ŷ&#124; ≤ q̂ 後計數 | RC1 邊際覆蓋 0.9025（α=0.1、q̂=0.8910）；α 掃描與 rank 公式 0 次不符（樓梯寬度 1/(n+1)） |
+| 44 | 條件覆蓋率 | `conditional_coverage` / `stratum_coverage` / `@rt.conformal_quantile` | P(Y ∈ C(X) &#124; X=x) ≥ 1−α a.s.；分層近似：每層各自的 q̂_k | 以 &#124;x&#124; 分 4 層，每層獨立取 quantile；同時量測「共用同一個 q̂」的層間落差作為對照 | RC2 共用 q̂ 時層間落差 0.300（最差層 0.70 < 0.9）⇒ 邊際 ⇏ 條件；RC3 分層後落差 0.010、覆蓋 0.9125 |
+| 45 | 選擇性風險界限 | `selective_risk_bound` / `@rt.selective_abstain` / `@rt.selective_risk` / `@rt.rcps_hoeffding_ucb` | g(x)=accept if conf ≥ τ；R(g)=E[ℓ·1{accept}]/P(accept)，並以 Hoeffding / 經驗 Bernstein 上界給 1−δ 保證 | RoB 三件套：閘門 → 條件風險/覆蓋 → Hoeffding 與經驗 Bernstein 自適應 UCB | RC4 τ 掃描：接受率 1.000→0.590、風險 0.098→0.000，Hoeffding 與 Bernstein UCB 保守 5/5 |
+| 46 | 精煉型別（Refinement Types） | `@rt.RefinedDouble` / `@rt.refine_check` / `refine_scalar` / `refine_interval` | ⟦{x : T &#124; P(x)}⟧ = {v ∈ ⟦T⟧ &#124; P(v) = true}；子型別關係 (∀x, P(x)⇒Q(x)) ⇒ {x&#124;P(x)} <: {x&#124;Q(x)} | 在跨模組邊界執行謂詞檢驗並將通過計數壓入 R7(@stk)；連結區間算術與有限樣本風險參數（α,δ,τ,γ）之合法域守衛 | TY1 子型別單調傳遞與反例攔截 100% 健全；R7 堆疊精確追蹤契約深度 |
+| 47 | 依賴積型別（Π-Type / 長度索引向量） | `@rt.PiVec` / `@rt.pi_vec_make` / `@rt.dim_matmul` / `pi_box_bridge` | Π(n:ℕ). Vec(ℝ,n)，值域型別依賴於輸入索引 n；矩陣乘法型別 Π(m,k,n). Mat(m,k)×Mat(k,n)→Mat(m,n) | 建構時強制驗證 elems.length()==dim 並推進 R7(@stk)；結合 Box↔Array[Iv]↔Zonotope 建立維度守恆的跨回合管線 | TY2 維度相容時 Π-映射與矩陣乘法無損合成，維度失配時 100% 邊界拒絕 |
+| 48 | 依賴和型別（Σ-Type / 證明對偶包） | `@rt.SigmaPair` / `@rt.sigma_pack` / `@rt.witness_erased` / `cert_to_sigma` / `sigma_to_cert` | Σ(x:A). P(x) = {(x, p) &#124; x ∈ A, p : P(x)}；投影 π₁ 擦除證明得計算值，π₂ 保留可核驗憑證 | 將數值輸出與 Cert/SOS/Psatz/Bernstein 憑證打包為 SigmaPair；支援證明擦除（witness_erased）與無損雙向同構 | TY3 Cert↔SigmaPair 雙向同構且擦除滿足 π₁(pack(x,p))=x；偽證明 100% 攔截 |
+| 49 | 結構因果模型（SCM） | `scm_confounded_model` / `scm_simulate` / `scm_interventional_effect` / `scm_backdoor_gformula` / `scm_counterfactual_contrast` | V=f(V,U)，DAG 給出唯一遞迴解；do(X=x) 切斷 X 的入邊；反事實依 Abduction→Action→Prediction | Kahn 拓撲求值；圖手術估計介入效應；後門 g-formula 與同值／線性反事實交叉驗證 | SCM1 有環拒絕；SCM2 觀測斜率≠do 效應；SCM3 後門恢復；SCM4 反事實一致 |
+| 50 | 兩階段最小平方法（2SLS） | `IvData::new` / `two_stage_least_squares` / `wald_iv` | y=Yβ+ε，Y 內生、Z 為工具；β̂=(Y'P_ZY)⁻¹Y'P_Zy，P_Z=Z(Z'Z)⁻¹Z' | 第一階段 Ŷ=P_ZY，第二階段 y 對 Ŷ OLS；Wald 等價、第一階段 F、Sargan、HC0 | 2SLS1 恰好識別=Wald；2SLS2 OLS 偏誤而 2SLS 一致；2SLS3 Sargan 檢出無效工具；2SLS4 弱工具 F/RMSE |
+| 51 | 動態結構方程模型（DSEM） | `DsemModel::new` / `dsem_reduced_form` / `dsem_simulate` / `dsem_kalman_filter` / `dsem_unroll_scm` | αₜ=c+Bαₜ+Aαₜ₋₁+ζₜ，yₜ=Hαₜ+εₜ；I−B 可逆，跨期 A 可回饋 | 簡約式 (I−B)⁻¹；同一雜訊展開為 DAG-SCM；Kalman innovation 概似與動態 do | DSEM1 結構／簡約等價；DSEM2 展開逐值一致；DSEM3 概似選模；DSEM4 比較原理；DSEM5 同期環拒絕 |
+| 52 | Heyting 代數與直覺主義命題邏輯 | `heyting_implies` / `heyting_neg` / `HeytingPoset::upset_implies` / `glivenko_double_neg_check` | 有界分配格配相對偽補 a ⇒_H b = max{c &#124; a ∧ c ≤ b}，滿足伴隨律 a ∧ c ≤ b ⟺ c ≤ (a ⇒_H b)；否定 ¬_H a = (a ⇒_H 0) | Gödel–Heyting [0,1] 與有限 Kripke 偏序上閉集格求值；以 Glivenko 雙重否定 ¬_H¬_H φ = ⊤ 分離古典與直覺主義重言式 | HEY1 伴隨律 125/125 與偽補最大性 25/25；HEY2 分岔 Kripke 上排中律與 Peirce 失效，但 ¬_H¬_H 有效率 100% |
+| 53 | MV-代數與 Łukasiewicz 算術邏輯 | `mv_oplus` / `mv_odot` / `mv_join` / `mv_meet` / `mv_distance` / `mundici_gamma` | Chang MV-代數 (A, ⊕, ¬, 0)：x⊕y=min(1,x+y)、x⊙y=max(0,x+y−1)；誘導格 x∨y=(x→y)→y=max(x,y) | 委派 `@rt.trit_luka` 與 `@rt.trit_luka_tnorm`；以 Mundici 截斷函子 Γ(ℝ,u) 將阿貝爾格序群映入 [0,1] MV-代數 | MV1 Chang 交換公理與誘導格誤差 0；MV2 冪等元僅限布林 {0,1}；MV3 Chang 距離滿足三角不等式且 Mundici 同構誤差 0 |
+| 54 | Paraconsistent 四值／多值推理 | `b4_is_designated` / `b4_consistency_op` / `paraconsistent_entails_2var` / `paraconsistent_kb_closure` | Belnap B₄ / Priest LP 指定真值集 D={T,B}；語義推論 Γ ⊨_para ψ ⟺ (∀φ∈Γ, v(φ)∈D ⇒ v(ψ)∈D) | 枚舉 B₄² 並呼叫 `@rt.trit_quant` 檢驗推論；結合資訊序 ⊕_k 不動點前向鏈與 `@rt.trit_gate` 隔離局部矛盾 | PARA1 爆炸原理 ECQ 與無守衛 DS 各有 2 反例；PARA2 一致守衛 ∘p 恢復 DS（0 反例）；PARA3 知識庫矛盾隔離與閘門攔截 |
+| 55 | 事件觸發切換 | `event_trigger_threshold_max` / `event_triggered_simulate` | 量測誤差 e(t)=x(t_k)−x(t)；Tabuada 守衛 ‖e‖₂ ≤ σ‖x‖₂（0 < σ < λ_min(Q)/(2‖PBK‖)）保證 V̇ < 0 與正最小事件間隔 | 串接 `@rt.state_new`、`@rt.state_trans_linear`、`@rt.state_guard_zcross`、`@rt.state_switch_dwell`、`@rt.state_reset_swap` 執行閉環模擬 | ETS1 次臨界 σ<σ* 下 V 單調衰減（max ΔV<0）；ETS2 MIET≥2 步無 Zeno 且節省 >70% 通訊；ETS3 超臨界反例 ΔV>0 |
+| 56 | 滑動模態轉變 | `sliding_projector` / `utkin_equivalent_control` / `sliding_mode_simulate` | 滑動流形 s(x)=cᵀx=0；Utkin 等效控制 u_eq=−(cᵀAx)/(cᵀb) 誘導斜投影動態 ẋ=P_s Ax，P_s=I−bcᵀ/(cᵀb) | 檢驗 P_s²=P_s 與零空間正交；以 `@rt.state_guard_zcross` 對比硬切換 sgn(s) 抖振與邊界層飽和平滑化 sat(s/φ) | SMC1 斜投影冪等與正交誤差 0；SMC2 有限時間到達 t_r ≤ &#124;s₀&#124;/η；SMC3 邊界層將百次零越抖振降為 0 且 &#124;s_T&#124;≤φ |
+| 57 | 受控 Markov 決策轉變核 | `MdpKernel::new` / `mdp_bellman_step` / `mdp_value_iteration` / `mdp_policy_iteration` | 受控轉移核 P(s'&#124;s,a)∈Δ(S)；Bellman 最優算子 (T*V)(s)=max_a{R(s,a)+γΣ_{s'}P(s'&#124;s,a)V(s')} 為 ‖·‖_∞ 下 γ-壓縮映射 | 以 `@rt.dist_new` 正規化轉移核、值迭代配 `@rt.banach_contract` 誤差界，並實作 Howard 策略迭代解 (I−γP^π)V^π=R^π | MDP1 隨機對壓縮比 ≤ γ=0.85；MDP2 策略迭代 3 步單調超線性收斂，與值迭代差 < 1e−10 |
+| 58 | 有條件交叉熵 | `cond_cross_entropy_direct` / `cond_cross_entropy_decomposed` / `cond_ce_temperature_calibrate` | H(P, Q &#124; X) = −Σ_{x,y} P(x,y) log₂ Q(y&#124;x) = H_P(Y&#124;X) + E_X[D_KL(P_{Y&#124;X} ‖ Q_{Y&#124;X})] ≥ H_P(Y&#124;X) | 雙路徑呼叫 `@rt.cond_entropy`、`@rt.kl_divergence`、`@rt.entropy_chain_verify`；以溫度縮放搜尋最佳後驗校準 T* | CCE1 直接式與分解式差 < 1e−13、鏈式殘差 0；CCE2 條件 Gibbs 60/60 成立；CCE3 溫度校準精確消除超額 KL |
+| 59 | 有條件最小熵 | `map_guessing_probability` / `cond_min_entropy` / `spike_uniform_leakage_channel` | König–Renner 猜測熵 H_∞(Y&#124;X) = −log₂ Σ_x max_y P(x,y) = −log₂(1 − R_Bayes(Y&#124;X)) ≤ H(Y&#124;X) | 計算 MAP 最佳猜測規則與 Bayes 錯誤率；構造針尖-均勻混合通道診斷高 Shannon 條件熵下的單次猜測洩露 | CME1 H_∞(Y&#124;X)≤H(Y&#124;X) 與 H_∞(Y&#124;X)≤H_∞(Y) 80/80 成立；CME2 針尖反例 H(Y&#124;X)=2.0 bits 但 H_∞(Y&#124;X)=0.9125<1 bit |
+| 60 | 序列條件熵率 | `markov_stationary_dist` / `markov_entropy_rate` / `markov_block_entropy_avg` / `markov_aep_empirical_rate` | 齊次不可約 Markov 鏈熵率 ℋ(𝒳) = lim_{T→∞}(1/T)H(X₁..X_T) = H_π(X₂&#124;X₁) = −Σ_{i,j} πᵢ Pᵢⱼ log₂ Pᵢⱼ | 冪迭代求 π 後以 `@rt.joint_dist_new` 與 `@rt.cond_entropy` 算 ℋ(𝒳)；實作 Shannon–McMillan–Breiman AEP 軌跡估計器 | SER1 ℋ(𝒳)≤H(π) 且平穩殘差 0；SER2 非平穩塊熵平均隨 T=2→10→60 單調收斂至 ℋ(𝒳)；SER3 AEP 單軌跡誤差 < 0.03 |
+| 61 | Post 對應問題 | `pcp_prefix_compatible` / `pcp_invariant_refute` / `pcp_semi_decide` / `pcp_unary_decide` / `pcp_timer_instance` | 給定骨牌對 {(uᵢ,vᵢ)}，尋找非空序列使 u_{i₁}…u_{i_m} = v_{i₁}…v_{i_m}；&#124;Σ&#124;≥2 不可判定、&#124;Σ&#124;=1 完全可判定 | 結合長度差守恆 ΣΔᵢ=0（`@rt.rice_overapprox`）與前綴相容剪枝，由 `@rt.semi_decide`、`@rt.oracle_query` 驅動 BFS | PCP1 正例求得最短匹配；PCP2 長度不變量與前綴窮盡 100% 反證；PCP3 對 B=1..8 構造 B+2 步計時器反證有界判定器 |
+| 62 | 線性實數算術與非線性擴展邊界 | `fourier_motzkin_2d_decide` / `nonlinear_delta_decide` | LRA（∃x∈ℝⁿ, Ax≤b）具量詞消去與 Farkas 強對偶而完全可判定；非線性擴展在退化相切根處僅具 δ-可判定性 | 2D Fourier–Motzkin 變數消去配 `@rt.polytope_project` 與 `farkas_search`；非線性約束以 `iv_cegar` 做三分 δ-判定 | LRA1 可行內點與不可行 Farkas 憑證互斥窮盡（零未知區）；LRA2 非線性圓盤=T、正定二次=F、退化相切 x₁²+x₂²≤0=U(δ-邊界) |
+| 63 | 一般非線性系統 Lyapunov 穩定性判定邊界 | `verify_local_roa_vs_global_escape` / `theorem_nonlinear_lyap_boundary` | ẋ=f(x) 局部穩定由 Hurwitz Df(0) 判定；當 Df(0)=0 或存在高階耦合時，固定次數二次 Lyapunov 不完備，需高階 SOS | 結合 `@rt.lyap_in_roa`、`@rt.lyap_decay_verify` 認證局部吸引域，並以 `mpoly_lie_derivative` 與 `sos_lyapunov_cert` 跨次數檢驗 | LYB1 局部 ROA 衰減與外圍逃逸反例；LYB2 Df(0)=0 線性化失敗；LYB3 二次 V₂ 在 (2,1) 處 V̇₂=+14>0 失敗，四次 V₄ SOS 全域成功 |
+| 64 | 有效前沿與弱帕累托集 | `componentwise_strictly_dominates` / `weak_pareto_front` / `chebyshev_pareto_scan` | 弱帕累托集 𝒫_w={y &#124; ∄y' ≺_s y} ⊇ 強帕累托有效前沿 𝒫={y &#124; ∄y' ≺ y}；加權 Chebyshev 純量化覆蓋非凸前沿 | 直接過濾強／弱支配；實作 Steuer 擴增 Chebyshev L_∞ 掃描器，並以 `@rt.polytope_pgd_min`、`@rt.kkt_verify` 驗證有效點 | EWP1 平台退化點使 &#124;𝒫&#124;=3 ⊊ &#124;𝒫_w&#124;=5；EWP2 非凸凹陷點 (0.7,0.7) 線性加權漏失但擴增 Chebyshev 100% 恢復；EWP3 KKT 通過 |
+| 65 | 機會約束可行域 | `cantelli_safety_factor` / `chance_tightened_polytope` / `soc_chance_margin` | P((a+Δa)ᵀx ≤ b) ≥ 1−α 轉為二階錐 aᵀx + z√(xᵀΣx) ≤ b；高斯 z=Φ⁻¹(1−α)，分佈穩健 Cantelli κ_DR=√((1−α)/α) | 以 `refine_scalar` 守衛 α∈(0,1)，由 `@rt.polytope_new` 與 `@rt.lyap_quad` 計算收緊多面體與 SOCP 裕度 | CCF1 單調嵌套 𝒳_DR⊂𝒳_G(0.05)⊂𝒳_G(0.10)；CCF2 α≤0.5 凸性 vs α>0.5 中點非凸反例；CCF3 偏態分佈下 DRCC 覆蓋 1.0≥0.95 |
+| 66 | 遞迴可行域 | `mpc_nstep_feasible_sets` / `boolset_cardinality_and_subset` | MPC 序列可行集 𝒳_0=𝒳_f, 𝒳_k=𝒳∩Pre(𝒳_{k−1})；若終端集控制不變 𝒳_f⊆Pre(𝒳_f)，則 𝒳_0⊆𝒳_1⊆…⊆𝒳_N 且永不死鎖 | 迭代稀疏可控前驅 `c4_sparse_cpre` 並寫入 `r6_frm`；對比未修剪終端集 𝒳_f=𝒳_safe 與最大控制不變核 𝒳_f=K* | REC1 無終端不變集時 &#124;𝒳_k&#124; 由 20→12→3 萎縮並產生死鎖；REC2 以控制不變核 K* 為終端集時 100% 遞迴可行零死鎖 |
+| 67 | f-互資訊與泛化互資訊 | `f_generator_eval` / `f_mutual_info` / `markov_channel_pushforward` | Csiszár f-互資訊 I_f(X;Y) = D_f(P_XY ‖ P_X⊗P_Y)，涵蓋 KL、全變差 TV、Pearson χ²、平方 Hellinger 與 Jensen–Shannon | 對 5 種凸生成元計算 I_f，沿 Markov 通道推進並呼叫 `@rt.dpi_verify`、`@rt.ib_lagrangian`、`@rt.mi_hist_estimate` | FMI1 獨立乘積 I_f=0 且 FKL==@rt.mutual_info；FMI2 5 種散度 250/250 通過泛化 DPI；FMI3 Pinsker–Le Cam 夾擠鏈全數成立 |
+| 68 | 定向互資訊 | `directed_info_2step` / `build_causal_2step_dist` | Massey 定向互資訊 I(X^T→Y^T) = Σ_t I(X^t; Y_t &#124; Y^{t−1})；守恆律 I(X^T→Y^T) + I(Y^{T−1}→X^T) = I(X^T; Y^T) | 以 4 變數 `SumEv` 與 RoB `@rt.joint_dist_3d_new`、`@rt.cond_mutual_info` 雙向對帳，分解前饋與延遲反饋資訊流 | DMI1 40 組隨機分佈守恆殘差 < 1e−13；DMI2 純前饋 (I_fwd>1, I_fb=0) 與純延遲反饋 (I_fwd=0, I_fb>0.5) 100% 分辨因果方向 |
+| 69 | 互資訊神經估計與變分下界 | `variational_dv_bound`、`variational_nwj_bound`、`infonce_bound_eval`、`mine_natural_gradient_ascent` | DV 與 NWJ 不超過互資訊；InfoNCE 受 log₂K 限制 | 離散聯合分布上的 DV/NWJ；InfoNCE 使用 Jensen 保守近似；表格 critic 預條件上升 | `MINE69` |
+| 70 | 輸入－狀態穩定李雅普諾夫函數 | `iss_lyapunov_synthesis` | Lyapunov 耗散估計；零輸入 GAS 不必推出 ISS | 解連續 Lyapunov 方程並計算 Young 型增益估計 | `ISS70` |
+| 71 | 複合二次李雅普諾夫函數 | `cqlf_max_eval`、`cqlf_dini_derivative`、`cqlf_hull_eval_2mat` | 最大值方向導數由活躍二次型決定 | 逐點最大二次型、活躍集合方向導數、雙矩陣凸包網格 | `CQLF71` |
+| 72 | LaSalle 不變集原理候選函數 | `lasalle_higher_lie_chain`、`lasalle_invariant_kernel_prune` | LaSalle 不變集原理；數值篩選不是完整不變集證明 | 多項式李導數鏈與有限樣本有限步軌跡過濾 | `LAS72` |
+| 73 | 安全濾波器二次規劃 | `safety_filter_qp_solve` | 凸二次規劃 KKT；例子中鬆弛維持硬安全約束 | 硬 CBF／軟 CLF 二約束活躍集解，檢驗 KKT | `SFQP73` |
+| 74 | 自適應控制障蔽函數 | `acbf_step_control` | 參數誤差項代數對消；安全性依賴誤差界和連續時間條件 | 未知參數估計更新與 CBF 單步控制、代數殘差 | `ACBF74` |
+| 75 | 數據驅動控制障蔽函數 | `dd_cbf_uncertainty_lcb`、`dd_cbf_filter_step` | 若 Lipschitz 常數和逐點雜訊界成立，最近鄰下界有效 | 最近鄰與 Lipschitz 距離、噪聲界構造保守下界；輸入 CBF 投影 | `DDCBF75` |
+| 76 | 黎卡提不等式與 LMI H∞ 綜合條件 | `hinf_riccati_lmi_synthesis` | Schur 補及有界實引理；掃頻值只是頻域採樣 | 檢驗候選 P 的 ARI 並轉換 Y、W；頻率網格掃描 | `RIC76` |
+| 77 | μ 綜合與結構奇異值 | `ssv_2x2_exact`、`ssv_d_scale_minimize` | 非負矩陣情形 μ 等於 Perron 譜半徑；有限冪迭代非認證上界 | 非負 2×2 的精確 μ；對角縮放網格搜尋 | `SSV77` |
+| 78 | 非歐幾里得／ℓ₂ 增益小增益定理 | `non_euclidean_small_gain_weights` | 若加權誘導範數小於 1，該範數下收縮 | 非負矩陣權重迭代並計算加權無窮範數 | `NESG78` |
+| 79 | 差分動態邏輯 | `dl_box_eval`、`dl_verify_di_dc` | 離散／選擇盒模態公理與微分切割；數值展開不構成一般 dL 證明 | 混成程式有限展開與 Euler 軌跡檢查；SOS 微分切割代數檢查 | `DL79` |
+| 80 | 機率計算樹邏輯 PCTL | `pctl_until_probs`、`pctl_check_threshold` | Bellman 不動點；拓撲無限路徑可有零機率 | 有限 DTMC 有界 until 與無界迭代估算 | `PCTL80` |
+| 81 | 截斷線性時態邏輯 TLTL | `tltl_eval_trace`、`tltl_robustness`、`tltl_smooth_extrema` | 最大最小對偶與 log-sum-exp 誤差界 | 有限軌跡魯棒度、對偶與 log-sum-exp 平滑 | `TLTL81` |
+| 82 | 抽象精化與反例導引精化 | `cegar_verify_loop` | 存在抽象安全時具體安全；預算耗盡不等於不安全 | 有限圖商圖、具體可達檢查及按可達性分裂 | `CEGAR82` |
+| 83 | 多項式 zonotope 與稀疏多項式集合 | `poly_zono_eval`、`poly_zono_to_zonotope` | 偶次單項式介於 0 與 1；外包絡可能丟失依賴 | 多項式因子求值及偶次項外包成 zonotope | `PZ83` |
+| 84 | 面與流管包裹步進 | `flowpipe_face_stepping` | 線性映射支援函數對偶；保留方向可降低包裹效應 | 離散線性 zonotope 流管與盒包裹、支援函數比較 | `FLOW84` |
+| 85 | 受擾動最壞情況可達集 | `disturbed_forward8` | X₀=S；Xₖ₊₁=⋃_{x∈Xₖ}⋃_a Post(x,a) | 枚舉各控制、各擾動可達的有限時間狀態包絡 | REACH85：安全核對全部可能軌跡；本模型是有限圖，不是連續空間或成本最大化 |
+| 86 | 受擾動必然可達集 | `robust_eventual8`、`robust_policy8` | R₀=T；Rₖ₊₁=T∪{s:∃a∀w F(s,a,w)∈Rₖ} | 求至多 k 步可保證到目標的初始狀態 | MUST86：具狀態回饋，量詞順序是先選控制後擾動；Rₖ 單調擴大 |
+| 87 | 一步與多步前向映像 | `disturbed_post8`、`disturbed_forward8` | Post⁰(S)=S；Postᵏ⁺¹(S)=Post(Postᵏ(S)) | 返回一步後繼集合及恰好各步狀態序列 | POST87：恰好 k 步集合不同於至多 k 步聯集 |
+| 88 | k-歸納不變量 | `kinduction8` | 基地：初態前 k 步安全；步進：任意長 k 安全路徑的後繼安全 | 檢驗有限圖基地與安全路徑歸納步 | KIND88：通過可證全部可達狀態安全；不通過可能只是歸納不夠強 |
+| 89 | 代數與半代數不變量 | `invariant_algebra8`、`psatz_verify` | 若 L_f p=Σq²，p 初值非負則在流存在期間不減；p≥0 域另可用 SOS 乘子 | 求李導數並驗 SOS；既有 Psatz 等式檢驗條件域上的非負性 | ALG89：浮點多項式等式；初始條件、解存在及約束需另驗 |
+| 90 | 型別與資料結構不變量 | `sorted_length_invariant8`、`sorted_insert8` | Invₙ(xs) ⇔ len(xs)=n ∧ ∀i<n−1: xsᵢ≤xsᵢ₊₁ | 檢驗陣列長度與非降排序 | DATA90：此為執行期檢查；操作保持性要個別證明 |
+| 91 | 全局與局部 Lipschitz 複合界限 | `lipschitz_compose8` | L(g∘f)≤L_g L_f | 以給定界計算複合界 | LIP91：局部界需 f(域) 包含在 g 的有效域；此函式不驗證界本身 |
+| 92 | α-Hölder 連續性 | `holder_samples8` | &#124;f(x)−f(y)&#124;≤C&#124;x−y&#124;^α，0<α≤1 | 檢驗有限樣本對的 Hölder 不等式 | HOLD92：樣本通過不證明全域；√x 為 1/2-Hölder 但在零附近非 Lipschitz |
+| 93 | 選擇性分類與拒答／棄權機制 | `selective_eval8` | gᵢ=1{cᵢ≥τ}；風險=Σgᵢℓᵢ/Σgᵢ；覆蓋率=Σgᵢ/n | 信心閾值選擇，回傳接受者平均損失及覆蓋率 | SEL93：全棄權時選擇風險未定義而拒絕 |
+| 94 | 線上與非可交換時間序列保角覆蓋率 | `rolling_conformal8`、`online_radius_new8`、`online_radius_observe8`、`online_telescope_error8` | qₜ₊₁=qₜ+η(eₜ−α)；平均 e−α=(q_T−q₀)/(ηT) | 因果順序預測、觀測、更新；計算平均錯誤恆等式殘差 | ONLINE94：非可交換時無條件逐時覆蓋保證；只有在狀態有界等條件下才能推出長期平均結果 |
+| 95 | 選擇性分類器最佳閾值 | `selective_optimal_threshold8` | minτ n⁻¹Σ[gᵢℓᵢ+(1−gᵢ)c_r] | 掃描各唯一信心值及全拒絕策略，最小化固定拒答成本 | THRESH95：同分數需同時接受或拒絕；這是樣本內最優，非母體最優 |
+| 96 | 結構方程因果路徑與直接／間接效應 | `linear_mediation8` | M=aX+U_M；Y=cX+bM+U_Y；直接=cΔx、間接=abΔx | 計算線性中介結構方程的路徑效果 | PATH96：不含交互；模型參數已知，觀測識別另需無混淆等假設 |
+| 97 | 測量恆等性階層 | `measurement_invariance8` | 嚴格 ⇒ 標量 ⇒ 度量 ⇒ 配置 | 比較兩組測量結構標記、負載、截距與殘差變異 | MEAS97：已對齊尺度、因子與測量項；只比對已知參數，不做統計模型檢定 |
+| 98 | 混合／潛在類別結構方程 | `mixture_mediation8` | TE=Σᶜπ_c(c_c+a_cb_c)Δx | 按已知類別權重加總各類直接與間接效果 | MIX98：類別權重在介入下不變；不擬合或識別潛類、不可取平均係數乘積代替 |
+| 99 | 型別擦除與執行期無開銷 | `erase_certificate8` | erase(pack(x,p))=x（有效證書） | 重驗證書後提取值，展示擦除的語義映射 | ERASE99：這是執行期契約，會執行檢查；不宣稱真正擦除或零開銷 |
+| 100 | 依賴型別證書與可執行規格提取 | `certify_bounded8`、`extract_bounded8`、`bounded_spec8` | Spec(limit,x) ≡ finite(x,limit) ∧ 0≤x≤limit | 建立、重新驗證並提取值；提供可執行規格謂詞 | SPEC100：運行時證書不是形式證明；公開結構可偽造，消費前重驗 |
+| 101 | 依賴型別值參數化規格 | `bounded_spec8` | P_ℓ(x) ≡ 0≤x≤ℓ；ℓ₁≤ℓ₂ ⇒ P_ℓ₁⊆P_ℓ₂ | 給定上限值產生其對應的判定結果 | PARAM101：值依賴關係在執行期檢查，非編譯期依賴型別 |
+| 102 | Lipschitz 梯度條件 | `smooth_descent_upper8` | f(y)≤f(x)+∇f(x)ᵀ(y−x)+(L/2)‖y−x‖² | 按輸入的梯度 Lipschitz 界計算下降引理上界 | SMOOTH102：需在含 x、y 線段的域上確有 L-Lipschitz 梯度；並非驗證該假設 |
 
 ## 2. 三值／四值邏輯真值表
 
@@ -139,7 +196,7 @@
 |---|---|---|---|
 | KL | KL 三性質：非負 min=0.000000、對稱性破壞 1.319335、三角不等式反例 8/64 | 1.319335 | ✓ |
 | CMI | CMI 恆等式：鏈式殘差=0.000000000、熵差殘差=0.000000000、min I=0.000315；條件化使互資訊變大 51 例、變小 9 例 ⇒ 與 I(X;Y) 無固定序 | 0.000000 | ✓ |
-| MIX | I1 XOR ⇒ I=-1.000000（極小）；I2 獨立 ⇒ I=0.000000000；I3 排列對稱殘差=0.000000000；I4 收支/橋接殘差=0.000000000 | 1.000000 | ✓ |
+| MIX | I1 XOR ⇒ I=-1.000000（極小）；I2 獨立 ⇒ I=0.000000000；I3 排列對稱殘差=0.000000000；I4 收支/橋接殘差=0.000000000；貪心去冗餘首二選掩碼=5 | 1.000000 | ✓ |
 | CLF | CL1 Sontag 恆等式殘差=0.000000000（max V̇=-0.343581366）；CL2 Hurwitz=P≻0 虛軸 ±j=無解/非正定 不穩定=無解/非正定 （Lyapunov 定理：Hurwitz ⟺ AᵀP+PA=−I 有正定解；虛軸/不穩定則無正定解）；CL3 取樣實現見 `theorem_clf_sampled` | 0.000000 | ✓ |
 | CLF+ | CL3 取樣保持：臨界週期 h*=0.2048（h ≤ 0.1024 時 V 單調下降；h ≥ h* 出現上升）⇒ 連續 CLF 保證不能無條件離散實現 | 0.204800 | ✓ |
 | VLF | VL1 min(e^{Wt})=0.096733093 ≥ 0；VL2 比較界最大違反=-0.000136750（100 條軌跡）；VL3 加權和單調衰減=是；W 最大實部特徵值=-0.372508 | 0.372508 | ✓ |
@@ -147,29 +204,136 @@
 | ZOCBF | CB1 QP 精確性（2000 組）：min ψ=0.000000000、不干預 1053 例（u_safe=u_nom）、修正 947 例且皆推到 ψ=0（最大偏差 0.000000000）；CB2 邊界層平均修正量 α=0.5:修正=0.570 α=1.0:修正=0.563 α=2.0:修正=0.552 α=4.0:修正=0.528 α=8.0:修正=0.481 ⇒ 隨 α 單調遞減=是 | 0.000000 | ✓ |
 | ECBF | CB3 ECBF 閉環解析解 h(t)=h0(1+ωt)e^{−ωt}：ω=2.00、h0=1.000、t=1 時數值 h=0.338311 vs 解析 0.338338、5 個時刻最大偏差=0.000079100、min h=0.338359 ≥ 0（指數不變性） | 0.000921 | ✓ |
 | HOCBF | CB4 線性 HOCBF ≡ ECBF(k₁+k₂,k₁k₂)：500 組逐點最大差=0.000000003；CB5 k₃=0:minh=0.002672,h(T)=0.00266696,ū=-0.245 k₃=5:minh=0.005032,h(T)=0.00502320,ū=-0.241 k₃=50:minh=0.018509,h(T)=0.01848112,ū=-0.222 ⇒ min h ≥ 0 恆成立且 h(T) 隨 k₃ 單調增大（貼邊程度可調） | 0.000000 | ✓ |
-| HINF | H1 掃頻 ‖G‖∞=2.000000 vs 解析 |cb|/a=2.000000（峰值在 ω=0.0000）；H1' 時域能量比最大偏差=1.809%；H2/H3 BRL 最小可行 γ=2.0000 ⇒ 次優可行域 [‖G‖∞,∞) | 0.000000 | ✓ |
+| HINF | H1 掃頻 ‖G‖∞=2.000000 vs 解析 &#124;cb&#124;/a=2.000000（峰值在 ω=0.0000）；H1' 時域能量比最大偏差=1.809%；H2/H3 BRL 最小可行 γ=2.0000 ⇒ 次優可行域 [‖G‖∞,∞) | 0.000000 | ✓ |
 | LOOP | LT1/LT2 迴圈變換：6 矩陣 × 5 個 γ，‖γM‖_F/‖M‖_F − γ 的最大偏差=0.000000000；穩定性判定於所有 γ 下一致=是 ⇒ γ 只是「增益座標」，不改變系統結構 | 0.000000 | ✓ |
 | SG | SG1–SG3 L₂ 小增益（8 次隨機 d，Δ=飽和+增益）：(0.30,0.50):實測=0.151,界=0.353,殘差=0.000000✓ (0.50,0.50):實測=0.268,界=0.667,殘差=0.000000✓ (0.80,0.40):實測=0.451,界=1.176,殘差=0.000000✓ (0.90,1.20):實測=inf,殘差=0.000000✗ (1.05,0.98):實測=inf,殘差=0.000000✗ ⇒ γ₁γ₂<1 時實測增益 ≤ γ₁/(1−γ₁γ₂)（壓縮映射），γ₁γ₂>1 時界失效 | 1.000000 | ✓ |
 | LTLCTL | T1 LTL↔CTL(全稱) 在 4 公式 × 3 起始狀態上一致 21/21；T2 於「0→{{1,2}}, 1→1, 2→{{2,1}}」結構：AG EF p 從狀態 0 成立，但 G F p 在軌跡 0,2,2,2,… 上 不成立 ⇒ AG EF p 不是 LTL 可表達（CTL 嚴格更強）；另 E X p 於狀態 0 成立、A X p 不成立 ⇒ 分支量化的本質差異 | 1.000000 | ✓ |
 | STL | T3 STL 布林一致性 6/6（ρ=0.050,0.200,0.050,…）；T4 組合律：∧ 的最大殘差=0.000000000、¬ 的殘差=0.000000000 ⇒ ρ 是 true-Boolean 的可微嵌入 | 0.000000 | ✓ |
-| STL* | T5 STL 靈敏度：100 組隨機訊號上 |ε*−ρ| 最大=0.000000000；合取公式 ε*=0.200000、ρ=0.200000 ⇒ 平移不變性 ⇒ ε* 即「安全裕度」 | 0.000001 | ✓ |
+| STL* | T5 STL 靈敏度：100 組隨機訊號上 &#124;ε*−ρ&#124; 最大=0.000000000；合取公式 ε*=0.200000、ρ=0.200000 ⇒ 平移不變性 ⇒ ε* 即「安全裕度」 | 0.000001 | ✓ |
 
 ## 9b. 擴充層：可達性／不變量／Lipschitz／風險（名詞 31–45）
 
 | 領域 | 定理／性質 | 裕度 | 狀態 |
 |---|---|---|---|
-| ZONO | Z1 精確線性像殘差=0.000000000；Z2 包含性違反=0；Z3 盒近似最大體積比=14.2102 | 1.000000 | ✓ |
+| ZONO | Z1 精確線性像殘差=0.000000000；Z2 包含性違反=0；Z3 盒近似最大體積比=36.1840 | 1.000000 | ✓ |
 | HJ | HJ1 半 Lagrangian 上風的 L¹ 收斂階 p=0.709（64→128→256 格；細網格可達集長度 0.31250、解析 0.32974、未誤觸不安全集=是（d1=0.380625 d2=0.219590）；HJ2 非擴張：兩剖面差 2.0000 → 0.4245（增量 0.000000000 ≤ 0） | 0.709075 | ✓ |
 | SUP | SF1/SF2 支援函數的 Minkowski 加法性：最大殘差=0.000000000（200 組 × 8 方向，全部為等式）；SF3 盒近似的平均方向間隙=0.131756、最小 0.000000 ≥ 0 ⇒ 盒只在座標方向緊 | 1.000000 | ✓ |
-| FWBW | FW1 收縮流管半徑 r₀=0.10000 → r₂₀=0.02476（收緊=是）；BW1 前向模擬與後向 cpre 判定一致 40/40（後向最長迭代 4 ≤ |S|=6） | 1.000000 | ✓ |
+| FWBW | FW1 收縮流管半徑 r₀=0.10000 → r₂₀=0.02476（收緊=是）；BW1 前向模擬與後向 cpre 判定一致 40/40（後向最長迭代 4 ≤ &#124;S&#124;=6） | 1.000000 | ✓ |
 | CTRL | CT1/CT2 Kalman 秩判準與 PBH 測試一致 3/3：雙積分器=rank2/PBH✓/可達維度2/散佈√=1.350 無控制通道=rank2/PBH✓/可達維度2/散佈√=22.128 不可控（B 落在 A 的不變子空間）=rank1/PBH✗/可達維度1/散佈√=4.351 （Kalman 秩 = 可達子空間維度：可控者張滿 n 維，不可控者只剩 rank C 維） | 3.000000 | ✓ |
-| INV | IN1 P₁(|x|≤1) 對 ẋ=0.5x 為偽不變量（反例索引 17）、P₂(x≥0) 為真不變量；IN2 k-歸納最小成功 k 分佈（k=1..4, 未成功記 0）=[15, 3, 2, 0, 0] ⇒ 需 k>1 的案例 2/20（1-歸納不足） | 2.000000 | ✓ |
-| FINV | FI1 Nagumo 判準與 400 步軌跡模擬一致 1/2：菱形 |x|₁≤1：Nagumo=真、12 條軌跡全留=是；偏心盒 [1,2]²：Nagumo=假(約束3)、12 條軌跡全留=否(0/12)；⇒ 收縮系統的不含原點集合必被逃逸（條件與模擬同向） | 0.000000 | ✓ |
-| CINV | CI1 W 不動點疊代：全空間收斂用 1 步、去右列用 1 步（≤ |S|=25）；CI2 控制不變集 |K|=20 嚴格大於無控制不變集 |I|=6（差 14 個狀態 = 控制買回的安全）；CI3 K(S₁) ⊆ K(S₂) 對嵌套安全集成立=是 | 14.000000 | ✓ |
+| INV | IN1 P₁(&#124;x&#124;≤1) 對 ẋ=0.5x 為偽不變量（反例索引 17）、P₂(x≥0) 為真不變量；IN2 k-歸納最小成功 k 分佈（k=1..4, 未成功記 0）=[15, 3, 2, 0, 0] ⇒ 需 k>1 的案例 2/20（1-歸納不足） | 2.000000 | ✓ |
+| FINV | FI1 Nagumo 判準與 400 步軌跡模擬一致 1/2：菱形 &#124;x&#124;₁≤1：Nagumo=真、12 條軌跡全留=是；偏心盒 [1,2]²：Nagumo=假(約束3)、12 條軌跡全留=否(0/12)；⇒ 收縮系統的不含原點集合必被逃逸（條件與模擬同向） | 0.000000 | ✓ |
+| CINV | CI1 W 不動點疊代：全空間收斂用 1 步、去右列用 1 步（≤ &#124;S&#124;=25）；CI2 控制不變集 &#124;K&#124;=20 嚴格大於無控制不變集 &#124;I&#124;=6（差 14 個狀態 = 控制買回的安全）；CI3 K(S₁) ⊆ K(S₂) 對嵌套安全集成立=是 | 14.000000 | ✓ |
 | LIP | LP1 全域常數 L*=1.249911、實測上確界 1.219326（緊度 0.9755，6 項檢查通過 6/6）；LP2 旋轉場 L=1 但單側常數 L₋=0.000000000、實測比值 1.000000；LP3 f=−x³ 單側常數 L₋=-0.000100（[−2,2] 上斜率達 12.0 ⇒ 非全域 Lipschitz）；LP4 L(f∘g)=0.300000、Banach 第 10 步誤差 0.001953125 ≤ 界 0.001953125 | 0.030585 | ✓ |
 | COV | RC1 邊際覆蓋=0.9025（α=0.1、q̂=0.8910）；α 掃 40 點（步長 0.00025 = 0.1×樓梯）與 rank 公式差 0 次、只得 5 個相異 q̂、樓梯寬度 1/(n+1)=0.002494；RC2 單一 q̂ 的分層覆蓋：0.700~1.000、落差 0.300（最差層遠低於 1−α=0.9）；RC3 分層 q̂ 後：0.910~0.920、落差 0.010、整體覆蓋 0.9125、平均寬度 1.782→1.435；RC4 τ 掃描接受率 1.000→0.590（單調=是）、風險 0.098→0.000、Hoeffding UCB 保守 5/5 | 0.042500 | ✓ |
 
-## 10. 全部定理憑證（106 條）
+## 9c. 名詞 49–51 與第 1–3 回合限制打通
+
+| 領域 | 定理／性質 | 裕度 | 狀態 |
+|---|---|---|---|
+| SCM | SCM1 拓撲序=[0,1,2]、環圖拒絕=是；SCM2 觀測斜率=1.851949（偏誤 0.351949）≠ do 效應=1.500000；SCM3 後門效應=1.515010（誤差 0.015010）；SCM4 同值／線性反事實誤差=0.000000000/0.000000000 | 0.151949 | ✓ |
+| 2SLS | 2SLS1 ‖2SLS−Wald‖=0.000000000；2SLS2 OLS 偏誤=0.2853、2SLS 誤差=0.0441、第一階段 F=1502.61；2SLS3 Sargan 有效=0.017/無效=1748.375（df=1）；2SLS4 π=1.00:F=195.15,RMSE=0.053; π=0.35:F=25.57,RMSE=0.148; π=0.12:F=4.04,RMSE=0.644; ；2SLS5 95% CI=[1.164,1.248] | 0.241161 | ✓ |
+| DSEM | DSEM1 結構殘差=0.000000000；DSEM2 展開 SCM 誤差=0.000000000；DSEM3 loglik 真/錯=-491.575/-596.256；DSEM4 濾波共變不增=是、比較界=成立、do 間隙 2.0831→0.0000；DSEM5 同期環拒絕=是 | 104.680283 | ✓ |
+
+| 編號 | 打通方法 | 分類 | 狀態 | 執行見證 | 裕度 |
+|---|---|---|---|---|---|
+| R1-01 | 多維區間 CEGAR + 二分 | Resolved | ✓ | R1-01 多維 CEGAR：2D 盒分裂葉數=1696、安全體積=3.09485（π 的下界）、不安全體積=5.81122、未知邊界體積=0.09393；未知盒均跨邊界 | 0.046744 |
+| R1-02 | kNN / KL 有限樣本熵估計 | Resolved | ✓ | R1-02 kNN 熵打通非高斯：Uniform=0.7066（真值 0.6931）、Laplace=1.6514（真值 1.6931）、Gaussian=1.4874（真值 1.4189）；條件熵 非高斯=1.6558（真值 1.6931）、高斯=1.1977（真值 1.1958）；標準誤=0.023/0.046/0.034 | 0.212631 |
+| R1-03 | 反證法：BB(n) 有限燃料不可解 | Boundary | ✓ | R1-03 邊界定理：對每個 B=1..128，B+1 步停機機器在 fuel=B 全部為 U，但真值為 T（128/128）；故 BB(5) 實跑是驗證，不是有限燃料求解，且此限制不可由增加工程參數消除 | 128.000000 |
+| R1-04 | 參數化投影 + 單調／否定對稱 | Resolved | ✓ | R1-04 參數化 τ 投影：τ↑ 不增加 T/F=是、否定對稱=是、B 在無程度證據時必映 U=是 | 1.000000 |
+| R2-01 | n 維 m 模式 Lyapunov + min-switching | Resolved | ✓ | R2-01 任意模式 MLF：3 維 4 模式、切換 2039 次、最大單步增量=-0.035941286、V:0.695→0.288 | 0.000077 |
+| R2-02 | class-K 比較原理 + 符號多項式 | Resolved | ✓ | R2-02 HOCBF 相對階 1..5：m=1:min h=0.606576,min ψ=0.000; m=2:min h=0.909834,min ψ=0.000; m=3:min h=0.985626,min ψ=0.000; m=4:min h=0.998251,min ψ=0.000; m=5:min h=0.999828,min ψ=0.000; 最緊 ψ 裕度=0.000000000 | 0.606576 |
+| R2-03 | n 維 KYP / Riccati + 掃頻 | Resolved | ✓ | R2-03 n 維 BRL：2 維 P≻0/KYP 負定=是、γ=1.5 反證=是、掃頻峰值=2.000000 < γ=2.5 | 0.500000 |
+| R2-04 | 稀疏集合 CTL（least/greatest fixed point） | Resolved | ✓ | R2-04 稀疏 CTL：8 條公式與 64-bit 版一致 8/8；130 狀態鏈 EF p 全真=是、AG p 起點為假=是 | 8.000000 |
+| R2-05 | 時變區間 robustness + 二分半徑 | Resolved | ✓ | R2-05 時變 STL：ε=0.200000、ρ=0.200000、區間=[0.000000,0.400000]、300 個獨立時變擾動最大越界=0.000000000；正片段新舊半徑差=0.000000000 | 0.000000 |
+| R3-01/02 | 2D Hamilton–Jacobi + 非擴張比較 | Certified | ✓ | R3-01 2D HJ：48² 網格平流 L1 誤差=0.005288、非擴張 L∞ 1.2583→1.2410；R3-02 三組設定收斂階區間=[1.181,1.682]（不再是單一估計） | 0.017303 |
+| R3-03 | 行列式精確面積 + 頂點枚舉交叉驗證 | Resolved | ✓ | R3-03 精確面積：300 組與鞋帶公式最大差=0.000000000、非退化=300、退化=0、最大盒體積比=36.4264；近平行面積=0.000004000（無任意門檻剔除） | 0.000000 |
+| R3-04 | Kalman / Gramian / PBH + scaled rank | Resolved | ✓ | R3-04 n 維可控性：6 維 Kalman rank=6、Gramian rank=6、PBH=真；缺一通道 PBH=假；病態秩 fixed=1→scaled=2 | 5.000000 |
+| R3-05 | SOS / Positivstellensatz + 區間反駁 | Certified | ✓ | R3-05 Nagumo：菱形四作用面 Positivstellensatz 憑證=全部成立；偏心盒區間反駁 aᵀf∈[1.3,2.6]>0=成立；附 SOS(x²+1)=✓、空集反證=✓ | 1.000000 |
+| R3-06 | 稀疏最大不動點 | Resolved | ✓ | R3-06 稀疏核：5×5 與 bitmask 一致=是（1/1 步）；12×12 狀態=144、迭代=1 ≤ 狀態數=144 | 80.000000 |
+| R3-07 | Jacobian 區間 + Frobenius 界 | Certified | ✓ | R3-07 局部 Lipschitz 區間上界：r=0.10:L≤1.0677; r=0.25:L≤1.0920; r=0.50:L≤1.1747; r=1.00:L≤1.4595; r=2.00:L≤1.4595; 全域 [−3,3]² 上界=1.459452 ≥ 實測 1.219326 | 0.240126 |
+| R3-08 | 三分布 × 分層 conformal + Hoeffding | Certified | ✓ | R3-08 三分布 × 四層條件覆蓋：資料0 覆蓋=0.907/0.907/0.906/0.906；資料1 覆蓋=0.910/0.907/0.907/0.910；資料2 覆蓋=0.906/0.909/0.912/0.906；最小覆蓋=0.9060、最大層差=0.0053、rank 誤差=0.000000000、最保守 Hoeffding 下界=0.7913 | 0.156040 |
+| R3-09 | 21 τ 同時化 Bonferroni UCB | Certified | ✓ | R3-09 21 個 τ（Bonferroni 同時化）：接受數單調=是、獨立母體風險被 UCB 覆蓋=21/21、全棄權 τ=1 回傳 UCB=1（不除零） | 21.000000 |
+
+## 9d. 名詞 46–48（精煉／Π／Σ 型別）與第 5 輪跨回合結構編排
+
+| 領域 | 定理／性質 | 裕度 | 狀態 |
+|---|---|---|---|
+| TY46 | TY1 精煉型別：子型別 P<:Q 7/7 單調傳遞、越界反例 4/4 攔截、正區間保護 Iv::div=[0.25,1.0]、R7 推進=19 | 19.000000 | ✓ |
+| TY47 | TY2 Π-Type：Box↔Array[Iv] 雙向同構誤差=0.000000000、矩陣結合律誤差=0.000000000、錯維攔截=2/2 | 1.000000 | ✓ |
+| TY48 | TY3 Σ-Type：π₁(pack(x,p))=x 誤差=0、Σ 消費端重驗見證、失敗 Cert 打包被拒絕 | 0.425000 | ✓ |
+| ARCH1 | ARCH1 單步區間↔Zonotope 差=0.000000000；16 步純區間寬=13.4858（包裹爆炸）vs Zonotope 寬=0.0527；zono_cegar_reach 消除偽反例 | 256.000000 | ✓ |
+| ARCH2 | ARCH2 Park 對偶 gfp(F)=¬lfp(F^∂) 成立、AG p=¬EF¬p 遮罩=0（與位元版 ctl_sat 全等，步數=7/7） | 1.000000 | ✓ |
+| ARCH3 | ARCH3 形式李導數誤差=0.000000000、三次非線性 SOS 李雅普諾夫=✓、Psatz 圓盤 CBF=✓、HOCBF Metzler 比較界=0.7396、鏈模擬 min_h=0.9248 | 1.664366 | ✓ |
+| ARCH4 | ARCH4 (I−B)⁻¹ 誤差=0.000000000；SCM 隱混淆 OLS 偏誤=0.4054 vs 2SLS 誤差=0.0362（恢復 do 效應 1.5）；DSEM Stein 殘差=0.000000004、互資訊率=0.5372 nats | 0.369166 | ✓ |
+| ARCH5 | ARCH5 變異相變：V=0.25 時 Hoeffding(0.0480)<Bernstein(0.0660)；p=0.02 時 Bernstein 領先=0.0181（mean=0.0225, UCB=0.0567）；DKW 同時包絡覆蓋率=0.9550 | 0.018123 | ✓ |
+
+## 9e. 名詞 52–68（代數與非古典邏輯／混成與 Markov 轉變／條件熵族／不可判定邊界／可行域／泛化與定向互資訊）
+
+| 領域 | 定理／性質 | 裕度 | 狀態 |
+|---|---|---|---|
+| HEY52 | HEY1 伴隨律=125/125、偽補最大性=25/25；HEY2 分岔 Kripke 排中律有效率=0.40、Peirce=0.88（反例成立），Glivenko ¬¬有效率=1.00/1.00、三否定律誤差=0.000000000 | 0.600000 | ✓ |
+| MV53 | MV1 Chang 公理誤差=0.000000000、誘導格誤差=0.000000000；MV2 冪等僅限布林元=是(0.5⊙0.5=0)；MV3 距離三角不等式=✓、Mundici 函子誤差=0.000000000 | 0.500000 | ✓ |
+| PARA54 | PARA1 爆炸原理 ECQ 反例=2/16、無守衛 DS 反例=2/16；PARA2 一致守衛 ∘p 恢復 DS 反例=0/16；PARA3 知識庫矛盾隔離 kb=[B,B,T,T]、@rt.trit_gate 攔截 B=✓ | 4.000000 | ✓ |
+| ETS55 | ETS1 σ*=0.3551、V:1.476→0.00004、max ΔV=-0.000001；ETS2 MIET=6 步、節省通訊=91.5%；ETS3 超臨界反例 max ΔV=10.0771>0 | 0.915000 | ✓ |
+| SMC56 | SMC1 斜投影 ‖P_s²−P_s‖=0.000000000、‖cᵀP_s‖+‖P_sb‖=0.000000000；SMC2 到達時間=0.798≤&#124;s₀&#124;/η=0.800；SMC3 硬切換抖振=1099 次 vs 邊界層抖振=0 次（&#124;s_T&#124;=0.00000≤φ=0.04, &#124;s_hard&#124;=0.00100） | 1099 | ✓ |
+| MDP57 | MDP1 Bellman 壓縮比=0.7924≤γ=0.85；MDP2 策略迭代 2 步收斂（單調=是）vs 值迭代 165 步、‖V_PI−V_VI‖_∞=0.000000002、Banach 殘餘界=0.000000000 | 0.057577 | ✓ |
+| CCE58 | CCE1 雙路徑差=0.000000000、鏈式誤差=0.000000000；CCE2 Gibbs H(P,Q&#124;X)≥H(Y&#124;X) 60/60 成立（Q=P 超額=0.000000000）；CCE3 溫度校準 T*=3.0 損失 1.8513→1.2955 | 0.555877 | ✓ |
+| CME59 | CME1 H_∞(Y&#124;X)≤H(Y&#124;X) 與 H_∞(Y&#124;X)≤H_∞(Y) 80/80 成立、Bayes 對偶誤差=0.000000000；CME2 針尖洩露反例：Shannon H(Y&#124;X)=2.0000 bits 看似安全，但 H_∞(Y&#124;X)=0.9125 bits < 1（落差=1.0875） | 1.087463 | ✓ |
+| SER60 | SER1 熵率 ℋ(𝒳)=1.2830 ≤ H(π)=1.5486、平穩殘差=0.000000000；SER2 塊熵誤差 T=2/10/60：0.4084→0.0933→0.0156；SER3 AEP 軌跡誤差=0.0221 | 0.265628 | ✓ |
+| PCP61 | PCP1 正例匹配長度=2；PCP2 長度不變量 O(k) 反證=✓、前綴樹窮盡反證=✓、一元判定=✓；PCP3 有界深度 B=1..8 計時器反證=8/8 | 8.000000 | ✓ |
+| LRA62 | LRA1 Fourier–Motzkin 可行內點=✓、不可行 Farkas 對偶=✓（零未知區）；LRA2 非線性圓盤=ProvenTrue、正定二次=RefutedFalse、退化相切點 x₁²+x₂²≤0=UnknownExhausted(δ-邊界) | 1.000000 | ✓ |
+| LYB63 | LYB1 局部 ROA(c=0.64) 衰減=✓（裕度=0.0312）、外圍逃逸反例 V̇(1.5,0)=+5.625>0；LYB2 Df(0)=0 線性化失敗=✓；LYB3 次數分離：二次 V₂ 在 (2,1) 處 V̇₂=+14.0>0 失敗，四次 V₄=x₁⁴+x₂⁴ SOS 全域證明=✓ | 14.000000 | ✓ |
+| EWP64 | EWP1 強帕累托 &#124;𝒫&#124;=3 ⊊ 弱帕累托 &#124;𝒫_w&#124;=5（分離 2 個平台退化點）；EWP2 非凸凹陷點 (0.7,0.7) 線性純量化僅得 2/3 點，擴增 Chebyshev 恢復 3/3 點；EWP3 KKT 認證=✓ | 2.000000 | ✓ |
+| CCF65 | CCF1 單調嵌套 𝒳_DR(0.05)⊂𝒳_G(0.05)⊂𝒳_G(0.10)=✓；CCF2 α≤0.5 凸性=✓、α>0.5 中點非凸反例 margin=-1.00<0；CCF3 偏態同矩分佈下高斯覆蓋=0.90<0.95 vs Cantelli DRCC 覆蓋=1.00≥0.95 | 0.100000 | ✓ |
+| REC66 | REC1 無終端不變集反例：&#124;𝒳_0&#124;=20→&#124;𝒳_1&#124;=15→&#124;𝒳_5&#124;=15（產生 5 個有限步死鎖狀態）；REC2 終端控制不變集 &#124;𝒳_f&#124;=10→&#124;𝒳_5&#124;=&#124;K*&#124;=15 滿足 𝒳_k⊆𝒳_{k+1} 全視域遞迴可行=✓ | 5.000000 | ✓ |
+| FMI67 | FMI1 獨立乘積 5 種 I_f=0（誤差=0.000000000）、FKL==@rt.mutual_info 差=0.000000000；FMI2 泛化 DPI 通過=250/250；FMI3 Pinsker–Le Cam 夾擠鏈=✓、IB=0.4716、直方圖 MI=2.00 | 2.000000 | ✓ |
+| DMI68 | DMI1 Massey–Kramer 守恆殘差=0.000000000、@rt.cond_mutual_info 差=0.000000000；DMI2 純前饋 (I_fwd=1.0620, I_fb=0.0000) vs 純反饋 (I_fwd=0.0000, I_fb=0.5310) 100% 分辨因果流向 | 1.062009 | ✓ |
+
+## 9f. 名詞 69–84（第七輪）
+
+| 領域 | 定理／性質 | 裕度 | 狀態 |
+|---|---|---|---|
+| MINE69 | MINE1 NWJ≤DV≤I 夾擠=50/50、T* 緊緻誤差=0.000000000；MINE2 平移不變性 Δ(DV−NWJ)=12.5262、MINE 收斂誤差=0.000000；MINE3 InfoNCE K=2/8/32：0.185→0.519→0.637 ≤ I=0.680 | 12.526191 | ✓ |
+| ISS70 | ISS1 最優 Young 增益 γ*(ε*=1.0)=0.7235 < γ(0.25)=1.0938；ISS2 終極範數=0.2947 ≤ γ*‖u‖_∞=0.5788、CICS 終值=0.00058；ISS3 0-GAS⇏ISS 反例逃逸 x=2149.0>100 | 0.284083 | ✓ |
+| CQLF71 | CQLF1 包含鏈 &#124;Ω_max&#124;=309 ⊂ &#124;Ω_P1&#124;=523 ⊂ &#124;Ω_hull&#124;=817（面積擴張比=1.562）；CQLF2 扇區最大 Dini 導數=-6.5846<0；CQLF3 軌跡 V_max：2.600→0.0544 | 0.562141 | ✓ |
+| LAS72 | LAS1 退化點 L_fV(1.5,0)=0.000000000、有限步修剪存活樣本數=1/9（唯一原點）且能量單調衰減；LAS2 不可觀反例 &#124;M&#124;=9/9（收斂至極限圓周而非原點） | 8.000000 | ✓ |
+| SFQP73 | SFQP1 與 @rt.cbf_qp_project 差=0.000000000；SFQP2 衝突區鬆弛 δ*=0.7700、KKT=✓；SFQP3 避障軌跡 min h_safe=0.0458≥0 vs 未過濾穿障反例 min h=-0.2008<0 | 0.246663 | ✓ |
+| ACBF74 | ACBF1 李導數對消殘差=0.000000000；ACBF2 未知漂移 θ*=1.8 下名義 CBF 越界反例 min h=-1.1975<0 vs aCBF 全程安全 min h=0.2062>0（min h_a=0.2062） | 1.403630 | ✓ |
+| DDCBF75 | DDCBF1 @rt.empirical_coverage=1.0000（50/50 通過真實 CBF）；DDCBF2 半徑收縮 N=5/25/100：0.153→0.067→0.054；DDCBF3 未扣減天真回歸違規反例=21/50 | 0.099081 | ✓ |
+| RIC76 | RIC1 ARI 負定裕度=4.7781、LMI 換元殘差=0.000000000；RIC2 閉環 ‖T_zw‖_∞=0.1200<γ=1.50（BRL=✓）；RIC3 DARE 殘差=0.000000003、Biquad 高低頻增益=0.018/1.000 | 1.380048 | ✓ |
+| SSV77 | SSV1 非結構化 σ_max=5.018>1（未能認證）vs D-縮放 μ=0.6162<1（與解析 μ 差=0.00000000）；SSV2 失穩憑證 &#124;det(I−MΔ*)&#124;=0.000000000；SSV3 兩個候選矩陣 μ：1.25→0.65 | 4.401779 | ✓ |
+| NESG78 | NESG1 歐幾里得譜範數 ‖Γ‖₂=2.5160>1（傳統小增益失效）vs 非歐幾里得加權範數 ‖Γ‖_{w,∞}=0.6642<1（裕度=0.3358）；NESG2 歐幾里得範數發生暫態越界（1.43→2.58），而 V_{w,∞} 100% 單調收縮 | 1.851849 | ✓ |
+| DL79 | DL1 混成 ATP 控制器 [α*]Inv=✓、無守衛反例攔截=✓、@rt.loop_inv_verify=✓；DL2 微分切割定理：直接 DI 失敗（L_f p(1,-2)=-2<0），切入輔助不變量 c(x)=x₂≥0（L_f c=x₁²∈ΣSOS）後 Psatz 證明=✓ | 1.000000 | ✓ |
+| PCTL80 | PCTL1 協議成功機率 P*(s0)=0.8500（解析值 0.85，誤差=0.000000000）、有界 k=1/3/∞：0.600→0.810→0.850；PCTL2 零測度迴圈分離：CTL A[U]=F vs PCTL P_{=1}[U]=T(1.0000) | 0.250000 | ✓ |
+| TLTL81 | TLTL1 複合規格魯棒度 ρ=0.1000>0、平移靈敏度誤差=0.000000000；TLTL2 Release 對偶與 (⊥ R q)=G q 誤差=0.000000000；TLTL3 光滑誤差 β=2/10/50：0.858→0.005→0.0000≤0.0832 | 0.100000 | ✓ |
+| CEGAR82 | CEGAR1 粗分割（4 塊）因 {1,2} 合併產生虛假路徑 B0→B1→B2→B3(Unsafe)；CEGAR2 自動分裂 {1,2} 與 {3,4}（精化 2 輪至 6 塊）消除虛假反例並通過 @rt.bitset_avoid_check=✓ | 2.000000 | ✓ |
+| PZ83 | PZ1 區間算術 [-1,1]-[-1,1]²=[-2.0,2.0]（寬 4.0）vs 多項式 Zonotope 偶次分裂包絡 [-2.0,1.0]（寬 3.0，削減上界 1.0 虛假膨脹）；PZ2 101 點包含率=100%、@rt.interval_div=✓ | 1.000000 | ✓ |
+| FLOW84 | FLOW1 20 步阻尼旋轉流管半寬：無包裹 @rt.zono_flowpipe=0.1669 vs 樸素區間盒包裹爆炸=77.21（膨脹比=462.6×）；FLOW2 面法向支援函數 ρ_{ΦZ₀}(e₀)=ρ_{Z₀}(Φᵀe₀) 誤差=0.000000000 | 462.6081270503061 | ✓ |
+
+## 9g. 名詞 85–102（第八輪）
+
+| 領域 | 定理／性質 | 裕度 | 狀態 |
+|---|---|---|---|
+| REACH85 | 可能前向映像含受擾動分支：{1,2}，兩步 {2,3}。 | 0.000000 | ✓ |
+| MUST86 | ∃控制∀擾動的至多兩步必達集為 {0,1,3}；狀態2無法保證。 | 0.000000 | ✓ |
+| POST87 | 二步映像等於一步映像的再映像。 | 0.000000 | ✓ |
+| KIND88 | 不可達狀態造成一歸納失敗，二歸納成功。 | 0.000000 | ✓ |
+| ALG89 | L_f x=x² 是 SOS；x³=x·x² 在 x≥0 上有代數憑證。 | 0.000000 | ✓ |
+| DATA90 | 排序與長度不變量及反例。 | 0.000000 | ✓ |
+| LIP91 | L(g∘f)≤L(g)L(f)=6；局部使用需確認值域包含。 | 0.000000 | ✓ |
+| HOLD92 | √x 的 1/2-Hölder 樣本成立；L=10 的 Lipschitz 樣本反例。 | 0.000000 | ✓ |
+| SEL93 | 一個接受，選擇風險0、覆蓋率1/3；全棄權風險未定義。 | 0.000000 | ✓ |
+| ONLINE94 | 突變序列逐步先預測後更新；望遠鏡恆等式殘差與歷史滾動分位數。 | 0.000000 | ✓ |
+| THRESH95 | 經驗拒答成本 0.25 下，閾值 0.9 選擇 1/3。 | 0.000000 | ✓ |
+| PATH96 | 線性 SCM 直接效果 1 + 間接效果 6 = 總效果 7。 | 0.000000 | ✓ |
+| MEAS97 | 配置與負載相同，但截距不同，標量及嚴格恆等性失敗。 | 0.000000 | ✓ |
+| MIX98 | 類別固定且權重已知時，平均總效果為 2.75。 | 0.000000 | ✓ |
+| ERASE99 | 證書重驗後提取原始值；此例沒有零開銷保證。 | 0.000000 | ✓ |
+| SPEC100 | 可執行規格接受有效值並拒絕偽造證書。 | 0.000000 | ✓ |
+| PARAM101 | 同值 1.5 對參數 2 有效、對參數 1 無效。 | 0.000000 | ✓ |
+| SMOOTH102 | f(x)=x²/2 且 L=1 時下降引理在 x=1,y=0 取等。 | 0.000000 | ✓ |
+
+## 10. 全部定理憑證（185 條）
 
 | 領域 | 定理／性質 | 裕度 | 狀態 |
 |---|---|---|---|
@@ -185,10 +349,10 @@
 | K3 | K3.10 K₃↔@rt.Trit 於閉合域上 27 個組合全等 | 27.000000 | ✓ |
 | MAT | L1 x⊙y ≤ z ⟺ y ≤ (x→z)（343 組全枚舉） | 343.000000 | ✓ |
 | MAT | L2 ⊙ 為交換么半群（單位元 1） | 1.000000 | ✓ |
-| MAT | L3 x→y 為 {z | x⊙z ≤ y} 之最大值（49 對） | 49.000000 | ✓ |
+| MAT | L3 x→y 為 {z &#124; x⊙z ≤ y} 之最大值（49 對） | 49.000000 | ✓ |
 | MAT | L4 ¬¬x = x | 1.000000 | ✓ |
 | MAT | L5 min_x (x ∨ ¬x) = 0.500 = ½（Ł₃ 中 ½∨½ = ½ ≠ 1） | 0.500000 | ✓ |
-| MAT | L6 三值上 K₃ ½∧½=½，Ł₃ ½⊙½=0.000（min 版一致）；差異只出現在合取強度 ⇒ Ł₃ 的 → 才具伴隨性 | 0.500000 | ✓ |
+| MAT | L6 三值上 K₃ ½∧½=½，Ł₃ ½⊙½=0.000、½↔½=1.000（1−(x↔y)=&#124;x−y&#124; 度量恆等） | 0.500000 | ✓ |
 | MAT | L7 3 值 Łukasiewicz 邏輯對 ⊙/→ 封閉（9 組；levels=2 ⇒ 3 值即經典 Ł₃） | 9.000000 | ✓ |
 | MAT | L7 5 值 Łukasiewicz 邏輯對 ⊙/→ 封閉（25 組；levels=2 ⇒ 3 值即經典 Ł₃） | 25.000000 | ✓ |
 | MAT | Ł₃↔@rt.trit_luka 49 組一致 | 49.000000 | ✓ |
@@ -209,15 +373,15 @@
 | HYB | H9 horizon=64 x_T=9.6124 < x_{4T}=20.9434（可達性隨視域改變） | 11.331024 | ✓ |
 | HYB | H10 λ(doubling)=0.6931 ≈ ln2=0.6931; λ(contraction)=-0.6931 ≈ ln0.5 | 1.386294 | ✓ |
 | HYB | H5 Nagumo 切錐: 上界 ✓、下界 ✓ ⇒ [0.00,10.00] 正不變 | 10.000000 | ✓ |
-| ENT | E1 H(X|Y)=0.904522 ≥ 0 | 0.904522 | ✓ |
-| ENT | E2 H(X,Y)=H(Y)+H(X|Y) 殘差=0.000000000 | 0.000000 | ✓ |
+| ENT | E1 H(X&#124;Y)=0.904522 ≥ 0 | 0.904522 | ✓ |
+| ENT | E2 H(X,Y)=H(Y)+H(X&#124;Y) 殘差=0.000000000 | 0.000000 | ✓ |
 | ENT | E4 gap=0.000000000 | 0.000000 | ✓ |
-| ENT | E3 I(X;Y)=1.205794 ≥ 0 ⇒ H(X|Y) ≤ H(X) | 1.205794 | ✓ |
+| ENT | E3 I(X;Y)=1.205794 ≥ 0 ⇒ H(X&#124;Y) ≤ H(X) | 1.205794 | ✓ |
 | ENT | E8 I(X;Z)=0.031446 ≤ I(X;Y)=0.387873 | 0.356427 | ✓ |
-| ENT | E5 h(X,Y)=h(Y)+h(X|Y) 殘差=0.000000000 | 0.000000 | ✓ |
-| ENT | E6 h(X)=2.762466 ≥ h(X|Y)=2.192385（Fischer） | 0.570081 | ✓ |
+| ENT | E5 h(X,Y)=h(Y)+h(X&#124;Y) 殘差=0.000000000 | 0.000000 | ✓ |
+| ENT | E6 h(X)=2.762466 ≥ h(X&#124;Y)=2.192385（Fischer） | 0.570081 | ✓ |
 | ENT | E1' h(σ²=0.01)=-0.8836 < 0 < h(σ²=4)=2.1121（臨界 σ²=1/2πe≈0.058550） | 0.883647 | ✓ |
-| ENT | E7 h(AX)-h(X)=0.357674 vs ln|det A|=0.357674 err=0.000000000 | 0.000000 | ✓ |
+| ENT | E7 h(AX)-h(X)=0.357674 vs ln&#124;det A&#124;=0.357674 err=0.000000000 | 0.000000 | ✓ |
 | ENT | E9 min(單調)=0.000000000 min(次模)=0.000000000 Ingleton=-0.168136 ZY=1.247223 | 0.000000 | ✓ |
 | ENT | E11 熵域凸性：d(λ)=λd₁+(1−λ)d₂ 誤差=0.000000000；d₁=-0.1681 < 0 ⇒ 違反區為開放錐 | 0.000000 | ✓ |
 | ENT | E12 XOR 分布: I(A;B)=0.000000、I(A;B;C)=-1.000000（負互動 ⇒ 協同資訊，互資訊不可天真推廣） | 1.000000 | ✓ |
@@ -230,7 +394,7 @@
 | HALT | S(1)<S(2)<S(3)<S(4)（Rado/Brady） | 1.000000 | ✓ |
 | HALT | D5 Ω 下界 L_N 單調非減且 ≤1；L_2 = 0.143661（Kraft） | 0.856339 | ✓ |
 | HALT | D6 Rice: rice_cut: downgraded to sound over-approximation（非平凡語義性質 ⇒ 僅能過近似） | 1.000000 | ✓ |
-| REACH | R1 Kleene lfp 收斂，最多 4 步（≤ |S|） | 4.000000 | ✓ |
+| REACH | R1 Kleene lfp 收斂，最多 4 步（≤ &#124;S&#124;） | 4.000000 | ✓ |
 | REACH | R2 (a) ∃ 伴隨 25/25 成立；(b) 全稱伴隨成立；誤用 pre_∃ 會產生 3/25 個反例 | 3.000000 | ✓ |
 | REACH | R3 區間抽象健全（600 組隨機區間 × 8 點, 最大逃逸=0.000000000） | 1.000000 | ✓ |
 | REACH | R4 dt=0.100 時寬度 0.0250 的危險窗被 64 個取樣點完全略過（漏報） | 0.025000 | ✓ |
@@ -255,7 +419,7 @@
 | HALT | D1+ S(5)=47176870, Σ(5)=4098 (文獻 47176870 / 4098) | 1.000000 | ✓ |
 | KL | KL 三性質：非負 min=0.000000、對稱性破壞 1.319335、三角不等式反例 8/64 | 1.319335 | ✓ |
 | CMI | CMI 恆等式：鏈式殘差=0.000000000、熵差殘差=0.000000000、min I=0.000315；條件化使互資訊變大 51 例、變小 9 例 ⇒ 與 I(X;Y) 無固定序 | 0.000000 | ✓ |
-| MIX | I1 XOR ⇒ I=-1.000000（極小）；I2 獨立 ⇒ I=0.000000000；I3 排列對稱殘差=0.000000000；I4 收支/橋接殘差=0.000000000 | 1.000000 | ✓ |
+| MIX | I1 XOR ⇒ I=-1.000000（極小）；I2 獨立 ⇒ I=0.000000000；I3 排列對稱殘差=0.000000000；I4 收支/橋接殘差=0.000000000；貪心去冗餘首二選掩碼=5 | 1.000000 | ✓ |
 | CLF | CL1 Sontag 恆等式殘差=0.000000000（max V̇=-0.343581366）；CL2 Hurwitz=P≻0 虛軸 ±j=無解/非正定 不穩定=無解/非正定 （Lyapunov 定理：Hurwitz ⟺ AᵀP+PA=−I 有正定解；虛軸/不穩定則無正定解）；CL3 取樣實現見 `theorem_clf_sampled` | 0.000000 | ✓ |
 | CLF+ | CL3 取樣保持：臨界週期 h*=0.2048（h ≤ 0.1024 時 V 單調下降；h ≥ h* 出現上升）⇒ 連續 CLF 保證不能無條件離散實現 | 0.204800 | ✓ |
 | VLF | VL1 min(e^{Wt})=0.096733093 ≥ 0；VL2 比較界最大違反=-0.000136750（100 條軌跡）；VL3 加權和單調衰減=是；W 最大實部特徵值=-0.372508 | 0.372508 | ✓ |
@@ -263,21 +427,99 @@
 | ZOCBF | CB1 QP 精確性（2000 組）：min ψ=0.000000000、不干預 1053 例（u_safe=u_nom）、修正 947 例且皆推到 ψ=0（最大偏差 0.000000000）；CB2 邊界層平均修正量 α=0.5:修正=0.570 α=1.0:修正=0.563 α=2.0:修正=0.552 α=4.0:修正=0.528 α=8.0:修正=0.481 ⇒ 隨 α 單調遞減=是 | 0.000000 | ✓ |
 | ECBF | CB3 ECBF 閉環解析解 h(t)=h0(1+ωt)e^{−ωt}：ω=2.00、h0=1.000、t=1 時數值 h=0.338311 vs 解析 0.338338、5 個時刻最大偏差=0.000079100、min h=0.338359 ≥ 0（指數不變性） | 0.000921 | ✓ |
 | HOCBF | CB4 線性 HOCBF ≡ ECBF(k₁+k₂,k₁k₂)：500 組逐點最大差=0.000000003；CB5 k₃=0:minh=0.002672,h(T)=0.00266696,ū=-0.245 k₃=5:minh=0.005032,h(T)=0.00502320,ū=-0.241 k₃=50:minh=0.018509,h(T)=0.01848112,ū=-0.222 ⇒ min h ≥ 0 恆成立且 h(T) 隨 k₃ 單調增大（貼邊程度可調） | 0.000000 | ✓ |
-| HINF | H1 掃頻 ‖G‖∞=2.000000 vs 解析 |cb|/a=2.000000（峰值在 ω=0.0000）；H1' 時域能量比最大偏差=1.809%；H2/H3 BRL 最小可行 γ=2.0000 ⇒ 次優可行域 [‖G‖∞,∞) | 0.000000 | ✓ |
+| HINF | H1 掃頻 ‖G‖∞=2.000000 vs 解析 &#124;cb&#124;/a=2.000000（峰值在 ω=0.0000）；H1' 時域能量比最大偏差=1.809%；H2/H3 BRL 最小可行 γ=2.0000 ⇒ 次優可行域 [‖G‖∞,∞) | 0.000000 | ✓ |
 | LOOP | LT1/LT2 迴圈變換：6 矩陣 × 5 個 γ，‖γM‖_F/‖M‖_F − γ 的最大偏差=0.000000000；穩定性判定於所有 γ 下一致=是 ⇒ γ 只是「增益座標」，不改變系統結構 | 0.000000 | ✓ |
 | SG | SG1–SG3 L₂ 小增益（8 次隨機 d，Δ=飽和+增益）：(0.30,0.50):實測=0.151,界=0.353,殘差=0.000000✓ (0.50,0.50):實測=0.268,界=0.667,殘差=0.000000✓ (0.80,0.40):實測=0.451,界=1.176,殘差=0.000000✓ (0.90,1.20):實測=inf,殘差=0.000000✗ (1.05,0.98):實測=inf,殘差=0.000000✗ ⇒ γ₁γ₂<1 時實測增益 ≤ γ₁/(1−γ₁γ₂)（壓縮映射），γ₁γ₂>1 時界失效 | 1.000000 | ✓ |
 | LTLCTL | T1 LTL↔CTL(全稱) 在 4 公式 × 3 起始狀態上一致 21/21；T2 於「0→{{1,2}}, 1→1, 2→{{2,1}}」結構：AG EF p 從狀態 0 成立，但 G F p 在軌跡 0,2,2,2,… 上 不成立 ⇒ AG EF p 不是 LTL 可表達（CTL 嚴格更強）；另 E X p 於狀態 0 成立、A X p 不成立 ⇒ 分支量化的本質差異 | 1.000000 | ✓ |
 | STL | T3 STL 布林一致性 6/6（ρ=0.050,0.200,0.050,…）；T4 組合律：∧ 的最大殘差=0.000000000、¬ 的殘差=0.000000000 ⇒ ρ 是 true-Boolean 的可微嵌入 | 0.000000 | ✓ |
-| STL* | T5 STL 靈敏度：100 組隨機訊號上 |ε*−ρ| 最大=0.000000000；合取公式 ε*=0.200000、ρ=0.200000 ⇒ 平移不變性 ⇒ ε* 即「安全裕度」 | 0.000001 | ✓ |
-| ZONO | Z1 精確線性像殘差=0.000000000；Z2 包含性違反=0；Z3 盒近似最大體積比=14.2102 | 1.000000 | ✓ |
+| STL* | T5 STL 靈敏度：100 組隨機訊號上 &#124;ε*−ρ&#124; 最大=0.000000000；合取公式 ε*=0.200000、ρ=0.200000 ⇒ 平移不變性 ⇒ ε* 即「安全裕度」 | 0.000001 | ✓ |
+| ZONO | Z1 精確線性像殘差=0.000000000；Z2 包含性違反=0；Z3 盒近似最大體積比=36.1840 | 1.000000 | ✓ |
 | HJ | HJ1 半 Lagrangian 上風的 L¹ 收斂階 p=0.709（64→128→256 格；細網格可達集長度 0.31250、解析 0.32974、未誤觸不安全集=是（d1=0.380625 d2=0.219590）；HJ2 非擴張：兩剖面差 2.0000 → 0.4245（增量 0.000000000 ≤ 0） | 0.709075 | ✓ |
 | SUP | SF1/SF2 支援函數的 Minkowski 加法性：最大殘差=0.000000000（200 組 × 8 方向，全部為等式）；SF3 盒近似的平均方向間隙=0.131756、最小 0.000000 ≥ 0 ⇒ 盒只在座標方向緊 | 1.000000 | ✓ |
-| FWBW | FW1 收縮流管半徑 r₀=0.10000 → r₂₀=0.02476（收緊=是）；BW1 前向模擬與後向 cpre 判定一致 40/40（後向最長迭代 4 ≤ |S|=6） | 1.000000 | ✓ |
+| FWBW | FW1 收縮流管半徑 r₀=0.10000 → r₂₀=0.02476（收緊=是）；BW1 前向模擬與後向 cpre 判定一致 40/40（後向最長迭代 4 ≤ &#124;S&#124;=6） | 1.000000 | ✓ |
 | CTRL | CT1/CT2 Kalman 秩判準與 PBH 測試一致 3/3：雙積分器=rank2/PBH✓/可達維度2/散佈√=1.350 無控制通道=rank2/PBH✓/可達維度2/散佈√=22.128 不可控（B 落在 A 的不變子空間）=rank1/PBH✗/可達維度1/散佈√=4.351 （Kalman 秩 = 可達子空間維度：可控者張滿 n 維，不可控者只剩 rank C 維） | 3.000000 | ✓ |
-| INV | IN1 P₁(|x|≤1) 對 ẋ=0.5x 為偽不變量（反例索引 17）、P₂(x≥0) 為真不變量；IN2 k-歸納最小成功 k 分佈（k=1..4, 未成功記 0）=[15, 3, 2, 0, 0] ⇒ 需 k>1 的案例 2/20（1-歸納不足） | 2.000000 | ✓ |
-| FINV | FI1 Nagumo 判準與 400 步軌跡模擬一致 1/2：菱形 |x|₁≤1：Nagumo=真、12 條軌跡全留=是；偏心盒 [1,2]²：Nagumo=假(約束3)、12 條軌跡全留=否(0/12)；⇒ 收縮系統的不含原點集合必被逃逸（條件與模擬同向） | 0.000000 | ✓ |
-| CINV | CI1 W 不動點疊代：全空間收斂用 1 步、去右列用 1 步（≤ |S|=25）；CI2 控制不變集 |K|=20 嚴格大於無控制不變集 |I|=6（差 14 個狀態 = 控制買回的安全）；CI3 K(S₁) ⊆ K(S₂) 對嵌套安全集成立=是 | 14.000000 | ✓ |
+| INV | IN1 P₁(&#124;x&#124;≤1) 對 ẋ=0.5x 為偽不變量（反例索引 17）、P₂(x≥0) 為真不變量；IN2 k-歸納最小成功 k 分佈（k=1..4, 未成功記 0）=[15, 3, 2, 0, 0] ⇒ 需 k>1 的案例 2/20（1-歸納不足） | 2.000000 | ✓ |
+| FINV | FI1 Nagumo 判準與 400 步軌跡模擬一致 1/2：菱形 &#124;x&#124;₁≤1：Nagumo=真、12 條軌跡全留=是；偏心盒 [1,2]²：Nagumo=假(約束3)、12 條軌跡全留=否(0/12)；⇒ 收縮系統的不含原點集合必被逃逸（條件與模擬同向） | 0.000000 | ✓ |
+| CINV | CI1 W 不動點疊代：全空間收斂用 1 步、去右列用 1 步（≤ &#124;S&#124;=25）；CI2 控制不變集 &#124;K&#124;=20 嚴格大於無控制不變集 &#124;I&#124;=6（差 14 個狀態 = 控制買回的安全）；CI3 K(S₁) ⊆ K(S₂) 對嵌套安全集成立=是 | 14.000000 | ✓ |
 | LIP | LP1 全域常數 L*=1.249911、實測上確界 1.219326（緊度 0.9755，6 項檢查通過 6/6）；LP2 旋轉場 L=1 但單側常數 L₋=0.000000000、實測比值 1.000000；LP3 f=−x³ 單側常數 L₋=-0.000100（[−2,2] 上斜率達 12.0 ⇒ 非全域 Lipschitz）；LP4 L(f∘g)=0.300000、Banach 第 10 步誤差 0.001953125 ≤ 界 0.001953125 | 0.030585 | ✓ |
 | COV | RC1 邊際覆蓋=0.9025（α=0.1、q̂=0.8910）；α 掃 40 點（步長 0.00025 = 0.1×樓梯）與 rank 公式差 0 次、只得 5 個相異 q̂、樓梯寬度 1/(n+1)=0.002494；RC2 單一 q̂ 的分層覆蓋：0.700~1.000、落差 0.300（最差層遠低於 1−α=0.9）；RC3 分層 q̂ 後：0.910~0.920、落差 0.010、整體覆蓋 0.9125、平均寬度 1.782→1.435；RC4 τ 掃描接受率 1.000→0.590（單調=是）、風險 0.098→0.000、Hoeffding UCB 保守 5/5 | 0.042500 | ✓ |
+| SCM | SCM1 拓撲序=[0,1,2]、環圖拒絕=是；SCM2 觀測斜率=1.851949（偏誤 0.351949）≠ do 效應=1.500000；SCM3 後門效應=1.515010（誤差 0.015010）；SCM4 同值／線性反事實誤差=0.000000000/0.000000000 | 0.151949 | ✓ |
+| 2SLS | 2SLS1 ‖2SLS−Wald‖=0.000000000；2SLS2 OLS 偏誤=0.2853、2SLS 誤差=0.0441、第一階段 F=1502.61；2SLS3 Sargan 有效=0.017/無效=1748.375（df=1）；2SLS4 π=1.00:F=195.15,RMSE=0.053; π=0.35:F=25.57,RMSE=0.148; π=0.12:F=4.04,RMSE=0.644; ；2SLS5 95% CI=[1.164,1.248] | 0.241161 | ✓ |
+| DSEM | DSEM1 結構殘差=0.000000000；DSEM2 展開 SCM 誤差=0.000000000；DSEM3 loglik 真/錯=-491.575/-596.256；DSEM4 濾波共變不增=是、比較界=成立、do 間隙 2.0831→0.0000；DSEM5 同期環拒絕=是 | 104.680283 | ✓ |
+| R1-01 | R1-01 多維 CEGAR：2D 盒分裂葉數=1696、安全體積=3.09485（π 的下界）、不安全體積=5.81122、未知邊界體積=0.09393；未知盒均跨邊界 | 0.046744 | ✓ |
+| R1-02 | R1-02 kNN 熵打通非高斯：Uniform=0.7066（真值 0.6931）、Laplace=1.6514（真值 1.6931）、Gaussian=1.4874（真值 1.4189）；條件熵 非高斯=1.6558（真值 1.6931）、高斯=1.1977（真值 1.1958）；標準誤=0.023/0.046/0.034 | 0.212631 | ✓ |
+| R1-03 | R1-03 邊界定理：對每個 B=1..128，B+1 步停機機器在 fuel=B 全部為 U，但真值為 T（128/128）；故 BB(5) 實跑是驗證，不是有限燃料求解，且此限制不可由增加工程參數消除 | 128.000000 | ✓ |
+| R1-04 | R1-04 參數化 τ 投影：τ↑ 不增加 T/F=是、否定對稱=是、B 在無程度證據時必映 U=是 | 1.000000 | ✓ |
+| R2-01 | R2-01 任意模式 MLF：3 維 4 模式、切換 2039 次、最大單步增量=-0.035941286、V:0.695→0.288 | 0.000077 | ✓ |
+| R2-02 | R2-02 HOCBF 相對階 1..5：m=1:min h=0.606576,min ψ=0.000; m=2:min h=0.909834,min ψ=0.000; m=3:min h=0.985626,min ψ=0.000; m=4:min h=0.998251,min ψ=0.000; m=5:min h=0.999828,min ψ=0.000; 最緊 ψ 裕度=0.000000000 | 0.606576 | ✓ |
+| R2-03 | R2-03 n 維 BRL：2 維 P≻0/KYP 負定=是、γ=1.5 反證=是、掃頻峰值=2.000000 < γ=2.5 | 0.500000 | ✓ |
+| R2-04 | R2-04 稀疏 CTL：8 條公式與 64-bit 版一致 8/8；130 狀態鏈 EF p 全真=是、AG p 起點為假=是 | 8.000000 | ✓ |
+| R2-05 | R2-05 時變 STL：ε=0.200000、ρ=0.200000、區間=[0.000000,0.400000]、300 個獨立時變擾動最大越界=0.000000000；正片段新舊半徑差=0.000000000 | 0.000000 | ✓ |
+| R3-01/02 | R3-01 2D HJ：48² 網格平流 L1 誤差=0.005288、非擴張 L∞ 1.2583→1.2410；R3-02 三組設定收斂階區間=[1.181,1.682]（不再是單一估計） | 0.017303 | ✓ |
+| R3-03 | R3-03 精確面積：300 組與鞋帶公式最大差=0.000000000、非退化=300、退化=0、最大盒體積比=36.4264；近平行面積=0.000004000（無任意門檻剔除） | 0.000000 | ✓ |
+| R3-04 | R3-04 n 維可控性：6 維 Kalman rank=6、Gramian rank=6、PBH=真；缺一通道 PBH=假；病態秩 fixed=1→scaled=2 | 5.000000 | ✓ |
+| R3-05 | R3-05 Nagumo：菱形四作用面 Positivstellensatz 憑證=全部成立；偏心盒區間反駁 aᵀf∈[1.3,2.6]>0=成立；附 SOS(x²+1)=✓、空集反證=✓ | 1.000000 | ✓ |
+| R3-06 | R3-06 稀疏核：5×5 與 bitmask 一致=是（1/1 步）；12×12 狀態=144、迭代=1 ≤ 狀態數=144 | 80.000000 | ✓ |
+| R3-07 | R3-07 局部 Lipschitz 區間上界：r=0.10:L≤1.0677; r=0.25:L≤1.0920; r=0.50:L≤1.1747; r=1.00:L≤1.4595; r=2.00:L≤1.4595; 全域 [−3,3]² 上界=1.459452 ≥ 實測 1.219326 | 0.240126 | ✓ |
+| R3-08 | R3-08 三分布 × 四層條件覆蓋：資料0 覆蓋=0.907/0.907/0.906/0.906；資料1 覆蓋=0.910/0.907/0.907/0.910；資料2 覆蓋=0.906/0.909/0.912/0.906；最小覆蓋=0.9060、最大層差=0.0053、rank 誤差=0.000000000、最保守 Hoeffding 下界=0.7913 | 0.156040 | ✓ |
+| R3-09 | R3-09 21 個 τ（Bonferroni 同時化）：接受數單調=是、獨立母體風險被 UCB 覆蓋=21/21、全棄權 τ=1 回傳 UCB=1（不除零） | 21.000000 | ✓ |
+| TY46 | TY1 精煉型別：子型別 P<:Q 7/7 單調傳遞、越界反例 4/4 攔截、正區間保護 Iv::div=[0.25,1.0]、R7 推進=19 | 19.000000 | ✓ |
+| TY47 | TY2 Π-Type：Box↔Array[Iv] 雙向同構誤差=0.000000000、矩陣結合律誤差=0.000000000、錯維攔截=2/2 | 1.000000 | ✓ |
+| TY48 | TY3 Σ-Type：π₁(pack(x,p))=x 誤差=0、Σ 消費端重驗見證、失敗 Cert 打包被拒絕 | 0.425000 | ✓ |
+| ARCH1 | ARCH1 單步區間↔Zonotope 差=0.000000000；16 步純區間寬=13.4858（包裹爆炸）vs Zonotope 寬=0.0527；zono_cegar_reach 消除偽反例 | 256.000000 | ✓ |
+| ARCH2 | ARCH2 Park 對偶 gfp(F)=¬lfp(F^∂) 成立、AG p=¬EF¬p 遮罩=0（與位元版 ctl_sat 全等，步數=7/7） | 1.000000 | ✓ |
+| ARCH3 | ARCH3 形式李導數誤差=0.000000000、三次非線性 SOS 李雅普諾夫=✓、Psatz 圓盤 CBF=✓、HOCBF Metzler 比較界=0.7396、鏈模擬 min_h=0.9248 | 1.664366 | ✓ |
+| ARCH4 | ARCH4 (I−B)⁻¹ 誤差=0.000000000；SCM 隱混淆 OLS 偏誤=0.4054 vs 2SLS 誤差=0.0362（恢復 do 效應 1.5）；DSEM Stein 殘差=0.000000004、互資訊率=0.5372 nats | 0.369166 | ✓ |
+| ARCH5 | ARCH5 變異相變：V=0.25 時 Hoeffding(0.0480)<Bernstein(0.0660)；p=0.02 時 Bernstein 領先=0.0181（mean=0.0225, UCB=0.0567）；DKW 同時包絡覆蓋率=0.9550 | 0.018123 | ✓ |
+| HEY52 | HEY1 伴隨律=125/125、偽補最大性=25/25；HEY2 分岔 Kripke 排中律有效率=0.40、Peirce=0.88（反例成立），Glivenko ¬¬有效率=1.00/1.00、三否定律誤差=0.000000000 | 0.600000 | ✓ |
+| MV53 | MV1 Chang 公理誤差=0.000000000、誘導格誤差=0.000000000；MV2 冪等僅限布林元=是(0.5⊙0.5=0)；MV3 距離三角不等式=✓、Mundici 函子誤差=0.000000000 | 0.500000 | ✓ |
+| PARA54 | PARA1 爆炸原理 ECQ 反例=2/16、無守衛 DS 反例=2/16；PARA2 一致守衛 ∘p 恢復 DS 反例=0/16；PARA3 知識庫矛盾隔離 kb=[B,B,T,T]、@rt.trit_gate 攔截 B=✓ | 4.000000 | ✓ |
+| ETS55 | ETS1 σ*=0.3551、V:1.476→0.00004、max ΔV=-0.000001；ETS2 MIET=6 步、節省通訊=91.5%；ETS3 超臨界反例 max ΔV=10.0771>0 | 0.915000 | ✓ |
+| SMC56 | SMC1 斜投影 ‖P_s²−P_s‖=0.000000000、‖cᵀP_s‖+‖P_sb‖=0.000000000；SMC2 到達時間=0.798≤&#124;s₀&#124;/η=0.800；SMC3 硬切換抖振=1099 次 vs 邊界層抖振=0 次（&#124;s_T&#124;=0.00000≤φ=0.04, &#124;s_hard&#124;=0.00100） | 1099 | ✓ |
+| MDP57 | MDP1 Bellman 壓縮比=0.7924≤γ=0.85；MDP2 策略迭代 2 步收斂（單調=是）vs 值迭代 165 步、‖V_PI−V_VI‖_∞=0.000000002、Banach 殘餘界=0.000000000 | 0.057577 | ✓ |
+| CCE58 | CCE1 雙路徑差=0.000000000、鏈式誤差=0.000000000；CCE2 Gibbs H(P,Q&#124;X)≥H(Y&#124;X) 60/60 成立（Q=P 超額=0.000000000）；CCE3 溫度校準 T*=3.0 損失 1.8513→1.2955 | 0.555877 | ✓ |
+| CME59 | CME1 H_∞(Y&#124;X)≤H(Y&#124;X) 與 H_∞(Y&#124;X)≤H_∞(Y) 80/80 成立、Bayes 對偶誤差=0.000000000；CME2 針尖洩露反例：Shannon H(Y&#124;X)=2.0000 bits 看似安全，但 H_∞(Y&#124;X)=0.9125 bits < 1（落差=1.0875） | 1.087463 | ✓ |
+| SER60 | SER1 熵率 ℋ(𝒳)=1.2830 ≤ H(π)=1.5486、平穩殘差=0.000000000；SER2 塊熵誤差 T=2/10/60：0.4084→0.0933→0.0156；SER3 AEP 軌跡誤差=0.0221 | 0.265628 | ✓ |
+| PCP61 | PCP1 正例匹配長度=2；PCP2 長度不變量 O(k) 反證=✓、前綴樹窮盡反證=✓、一元判定=✓；PCP3 有界深度 B=1..8 計時器反證=8/8 | 8.000000 | ✓ |
+| LRA62 | LRA1 Fourier–Motzkin 可行內點=✓、不可行 Farkas 對偶=✓（零未知區）；LRA2 非線性圓盤=ProvenTrue、正定二次=RefutedFalse、退化相切點 x₁²+x₂²≤0=UnknownExhausted(δ-邊界) | 1.000000 | ✓ |
+| LYB63 | LYB1 局部 ROA(c=0.64) 衰減=✓（裕度=0.0312）、外圍逃逸反例 V̇(1.5,0)=+5.625>0；LYB2 Df(0)=0 線性化失敗=✓；LYB3 次數分離：二次 V₂ 在 (2,1) 處 V̇₂=+14.0>0 失敗，四次 V₄=x₁⁴+x₂⁴ SOS 全域證明=✓ | 14.000000 | ✓ |
+| EWP64 | EWP1 強帕累托 &#124;𝒫&#124;=3 ⊊ 弱帕累托 &#124;𝒫_w&#124;=5（分離 2 個平台退化點）；EWP2 非凸凹陷點 (0.7,0.7) 線性純量化僅得 2/3 點，擴增 Chebyshev 恢復 3/3 點；EWP3 KKT 認證=✓ | 2.000000 | ✓ |
+| CCF65 | CCF1 單調嵌套 𝒳_DR(0.05)⊂𝒳_G(0.05)⊂𝒳_G(0.10)=✓；CCF2 α≤0.5 凸性=✓、α>0.5 中點非凸反例 margin=-1.00<0；CCF3 偏態同矩分佈下高斯覆蓋=0.90<0.95 vs Cantelli DRCC 覆蓋=1.00≥0.95 | 0.100000 | ✓ |
+| REC66 | REC1 無終端不變集反例：&#124;𝒳_0&#124;=20→&#124;𝒳_1&#124;=15→&#124;𝒳_5&#124;=15（產生 5 個有限步死鎖狀態）；REC2 終端控制不變集 &#124;𝒳_f&#124;=10→&#124;𝒳_5&#124;=&#124;K*&#124;=15 滿足 𝒳_k⊆𝒳_{k+1} 全視域遞迴可行=✓ | 5.000000 | ✓ |
+| FMI67 | FMI1 獨立乘積 5 種 I_f=0（誤差=0.000000000）、FKL==@rt.mutual_info 差=0.000000000；FMI2 泛化 DPI 通過=250/250；FMI3 Pinsker–Le Cam 夾擠鏈=✓、IB=0.4716、直方圖 MI=2.00 | 2.000000 | ✓ |
+| DMI68 | DMI1 Massey–Kramer 守恆殘差=0.000000000、@rt.cond_mutual_info 差=0.000000000；DMI2 純前饋 (I_fwd=1.0620, I_fb=0.0000) vs 純反饋 (I_fwd=0.0000, I_fb=0.5310) 100% 分辨因果流向 | 1.062009 | ✓ |
+| MINE69 | MINE1 NWJ≤DV≤I 夾擠=50/50、T* 緊緻誤差=0.000000000；MINE2 平移不變性 Δ(DV−NWJ)=12.5262、MINE 收斂誤差=0.000000；MINE3 InfoNCE K=2/8/32：0.185→0.519→0.637 ≤ I=0.680 | 12.526191 | ✓ |
+| ISS70 | ISS1 最優 Young 增益 γ*(ε*=1.0)=0.7235 < γ(0.25)=1.0938；ISS2 終極範數=0.2947 ≤ γ*‖u‖_∞=0.5788、CICS 終值=0.00058；ISS3 0-GAS⇏ISS 反例逃逸 x=2149.0>100 | 0.284083 | ✓ |
+| CQLF71 | CQLF1 包含鏈 &#124;Ω_max&#124;=309 ⊂ &#124;Ω_P1&#124;=523 ⊂ &#124;Ω_hull&#124;=817（面積擴張比=1.562）；CQLF2 扇區最大 Dini 導數=-6.5846<0；CQLF3 軌跡 V_max：2.600→0.0544 | 0.562141 | ✓ |
+| LAS72 | LAS1 退化點 L_fV(1.5,0)=0.000000000、有限步修剪存活樣本數=1/9（唯一原點）且能量單調衰減；LAS2 不可觀反例 &#124;M&#124;=9/9（收斂至極限圓周而非原點） | 8.000000 | ✓ |
+| SFQP73 | SFQP1 與 @rt.cbf_qp_project 差=0.000000000；SFQP2 衝突區鬆弛 δ*=0.7700、KKT=✓；SFQP3 避障軌跡 min h_safe=0.0458≥0 vs 未過濾穿障反例 min h=-0.2008<0 | 0.246663 | ✓ |
+| ACBF74 | ACBF1 李導數對消殘差=0.000000000；ACBF2 未知漂移 θ*=1.8 下名義 CBF 越界反例 min h=-1.1975<0 vs aCBF 全程安全 min h=0.2062>0（min h_a=0.2062） | 1.403630 | ✓ |
+| DDCBF75 | DDCBF1 @rt.empirical_coverage=1.0000（50/50 通過真實 CBF）；DDCBF2 半徑收縮 N=5/25/100：0.153→0.067→0.054；DDCBF3 未扣減天真回歸違規反例=21/50 | 0.099081 | ✓ |
+| RIC76 | RIC1 ARI 負定裕度=4.7781、LMI 換元殘差=0.000000000；RIC2 閉環 ‖T_zw‖_∞=0.1200<γ=1.50（BRL=✓）；RIC3 DARE 殘差=0.000000003、Biquad 高低頻增益=0.018/1.000 | 1.380048 | ✓ |
+| SSV77 | SSV1 非結構化 σ_max=5.018>1（未能認證）vs D-縮放 μ=0.6162<1（與解析 μ 差=0.00000000）；SSV2 失穩憑證 &#124;det(I−MΔ*)&#124;=0.000000000；SSV3 兩個候選矩陣 μ：1.25→0.65 | 4.401779 | ✓ |
+| NESG78 | NESG1 歐幾里得譜範數 ‖Γ‖₂=2.5160>1（傳統小增益失效）vs 非歐幾里得加權範數 ‖Γ‖_{w,∞}=0.6642<1（裕度=0.3358）；NESG2 歐幾里得範數發生暫態越界（1.43→2.58），而 V_{w,∞} 100% 單調收縮 | 1.851849 | ✓ |
+| DL79 | DL1 混成 ATP 控制器 [α*]Inv=✓、無守衛反例攔截=✓、@rt.loop_inv_verify=✓；DL2 微分切割定理：直接 DI 失敗（L_f p(1,-2)=-2<0），切入輔助不變量 c(x)=x₂≥0（L_f c=x₁²∈ΣSOS）後 Psatz 證明=✓ | 1.000000 | ✓ |
+| PCTL80 | PCTL1 協議成功機率 P*(s0)=0.8500（解析值 0.85，誤差=0.000000000）、有界 k=1/3/∞：0.600→0.810→0.850；PCTL2 零測度迴圈分離：CTL A[U]=F vs PCTL P_{=1}[U]=T(1.0000) | 0.250000 | ✓ |
+| TLTL81 | TLTL1 複合規格魯棒度 ρ=0.1000>0、平移靈敏度誤差=0.000000000；TLTL2 Release 對偶與 (⊥ R q)=G q 誤差=0.000000000；TLTL3 光滑誤差 β=2/10/50：0.858→0.005→0.0000≤0.0832 | 0.100000 | ✓ |
+| CEGAR82 | CEGAR1 粗分割（4 塊）因 {1,2} 合併產生虛假路徑 B0→B1→B2→B3(Unsafe)；CEGAR2 自動分裂 {1,2} 與 {3,4}（精化 2 輪至 6 塊）消除虛假反例並通過 @rt.bitset_avoid_check=✓ | 2.000000 | ✓ |
+| PZ83 | PZ1 區間算術 [-1,1]-[-1,1]²=[-2.0,2.0]（寬 4.0）vs 多項式 Zonotope 偶次分裂包絡 [-2.0,1.0]（寬 3.0，削減上界 1.0 虛假膨脹）；PZ2 101 點包含率=100%、@rt.interval_div=✓ | 1.000000 | ✓ |
+| FLOW84 | FLOW1 20 步阻尼旋轉流管半寬：無包裹 @rt.zono_flowpipe=0.1669 vs 樸素區間盒包裹爆炸=77.21（膨脹比=462.6×）；FLOW2 面法向支援函數 ρ_{ΦZ₀}(e₀)=ρ_{Z₀}(Φᵀe₀) 誤差=0.000000000 | 462.6081270503061 | ✓ |
+| REACH85 | 可能前向映像含受擾動分支：{1,2}，兩步 {2,3}。 | 0.000000 | ✓ |
+| MUST86 | ∃控制∀擾動的至多兩步必達集為 {0,1,3}；狀態2無法保證。 | 0.000000 | ✓ |
+| POST87 | 二步映像等於一步映像的再映像。 | 0.000000 | ✓ |
+| KIND88 | 不可達狀態造成一歸納失敗，二歸納成功。 | 0.000000 | ✓ |
+| ALG89 | L_f x=x² 是 SOS；x³=x·x² 在 x≥0 上有代數憑證。 | 0.000000 | ✓ |
+| DATA90 | 排序與長度不變量及反例。 | 0.000000 | ✓ |
+| LIP91 | L(g∘f)≤L(g)L(f)=6；局部使用需確認值域包含。 | 0.000000 | ✓ |
+| HOLD92 | √x 的 1/2-Hölder 樣本成立；L=10 的 Lipschitz 樣本反例。 | 0.000000 | ✓ |
+| SEL93 | 一個接受，選擇風險0、覆蓋率1/3；全棄權風險未定義。 | 0.000000 | ✓ |
+| ONLINE94 | 突變序列逐步先預測後更新；望遠鏡恆等式殘差與歷史滾動分位數。 | 0.000000 | ✓ |
+| THRESH95 | 經驗拒答成本 0.25 下，閾值 0.9 選擇 1/3。 | 0.000000 | ✓ |
+| PATH96 | 線性 SCM 直接效果 1 + 間接效果 6 = 總效果 7。 | 0.000000 | ✓ |
+| MEAS97 | 配置與負載相同，但截距不同，標量及嚴格恆等性失敗。 | 0.000000 | ✓ |
+| MIX98 | 類別固定且權重已知時，平均總效果為 2.75。 | 0.000000 | ✓ |
+| ERASE99 | 證書重驗後提取原始值；此例沒有零開銷保證。 | 0.000000 | ✓ |
+| SPEC100 | 可執行規格接受有效值並拒絕偽造證書。 | 0.000000 | ✓ |
+| PARAM101 | 同值 1.5 對參數 2 有效、對參數 1 無效。 | 0.000000 | ✓ |
+| SMOOTH102 | f(x)=x²/2 且 L=1 時下降引理在 x=1,y=0 取等。 | 0.000000 | ✓ |
 
-耗時約 0 秒

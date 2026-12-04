@@ -37,7 +37,7 @@ pub fn MdTable::render(self : MdTable) -> String {
   for r in self.rows {
     sb.write_string("|")
     for c in r {
-      sb.write_string(" " + c + " |")
+      sb.write_string(" " + c.replace_all(old="|", new="&#124;") + " |")
     }
     sb.write_string("\n")
   }
@@ -471,7 +471,7 @@ pub fn render_report() -> String {
     "> 名詞定義（計算機／數學／演算法）見 `docs/requirements.md`，函式總表見 `docs/functions.md`。\n\n",
   )
   sb.write_string(
-    "## 1. 四十五個數學名詞（計算機定義／數學定義／演算法／定理）\n\n",
+    "## 1. 一百零二個數學名詞（計算機定義／數學定義／演算法／定理）\n\n",
   )
   sb.write_string(table_requirements().render())
   sb.write_string("\n## 2. 三值／四值邏輯真值表\n\n")
@@ -491,27 +491,93 @@ pub fn render_report() -> String {
   sb.write_string("\n## 8. 帕累托前緣（彈簧-阻尼取捨）\n\n")
   sb.write_string(table_pareto(10).render())
   sb.write_string("\n## 9. 擴充層：控制／時態（名詞 16–30）\n\n")
-  sb.write_string(table_extension(rf).render())
+  let ext2 = extension_theorems(rf)
+  sb.write_string(table_extension_fn(ext2).render())
   sb.write_string(
     "\n## 9b. 擴充層：可達性／不變量／Lipschitz／風險（名詞 31–45）\n\n",
   )
-  sb.write_string(table_extension3(rf).render())
+  let ext3 = extension_theorems3(rf)
+  sb.write_string(table_extension_fn(ext3).render())
+  sb.write_string("\n## 9c. 名詞 49–51 與第 1–3 回合限制打通\n\n")
+  let c4 = causal_theorems4(rf)
+  let lim4 = limitation_resolutions4(rf)
+  sb.write_string(table_extension_fn(c4).render())
+  sb.write_string("\n")
+  let t_lim = MdTable::new([
+    "編號", "打通方法", "分類", "狀態", "執行見證", "裕度",
+  ])
+  let ext4 : Array[(String, Cert)] = []
+  for item in c4 {
+    ext4.push(item)
+  }
+  for row in lim4 {
+    ext4.push((row.0, row.3))
+    t_lim.add([
+      row.0,
+      row.1,
+      row.2,
+      if row.3.holds {
+        "✓"
+      } else {
+        "✗"
+      },
+      row.3.note,
+      fmt_fixed(row.3.slack, 6),
+    ])
+  }
+  sb.write_string(t_lim.render())
+  sb.write_string(
+    "\n## 9d. 名詞 46–48（精煉／Π／Σ 型別）與第 5 輪跨回合結構編排\n\n",
+  )
+  let ext5 = extension_theorems5(rf)
+  sb.write_string(table_extension_fn(ext5).render())
+  sb.write_string(
+    "\n## 9e. 名詞 52–68（代數與非古典邏輯／混成與 Markov 轉變／條件熵族／不可判定邊界／可行域／泛化與定向互資訊）\n\n",
+  )
+  let ext6 = extension_theorems6(rf)
+  sb.write_string(table_extension_fn(ext6).render())
+  sb.write_string("\n## 9f. 名詞 69–84（第七輪）\n\n")
+  let ext7 = extension_theorems7(rf)
+  sb.write_string(table_extension_fn(ext7).render())
+  sb.write_string("\n## 9g. 名詞 85–102（第八輪）\n\n")
+  let ext8 = round8_examples(rf)
+  sb.write_string(table_extension_fn(ext8).render())
   sb.write_string("\n## 10. 全部定理憑證（")
   let ths = table_theorems(rf)
   sb.write_string(
     (ths.length() +
-    extension_theorems(rf).length() +
-    extension_theorems3(rf).length()).to_string() +
+    ext2.length() +
+    ext3.length() +
+    ext4.length() +
+    ext5.length() +
+    ext6.length() +
+    ext7.length() +
+    ext8.length()).to_string() +
     " 條）\n\n",
   )
   let t2 = MdTable::new(["領域", "定理／性質", "裕度", "狀態"])
   for r in ths {
     t2.add(r)
   }
-  for item in extension_theorems(rf) {
+  for item in ext2 {
     t2.add(cert_row(item.0, item.1))
   }
-  for item in extension_theorems3(rf) {
+  for item in ext3 {
+    t2.add(cert_row(item.0, item.1))
+  }
+  for item in ext4 {
+    t2.add(cert_row(item.0, item.1))
+  }
+  for item in ext5 {
+    t2.add(cert_row(item.0, item.1))
+  }
+  for item in ext6 {
+    t2.add(cert_row(item.0, item.1))
+  }
+  for item in ext7 {
+    t2.add(cert_row(item.0, item.1))
+  }
+  for item in ext8 {
     t2.add(cert_row(item.0, item.1))
   }
   sb.write_string(t2.render())
@@ -613,6 +679,42 @@ pub fn suite_stats(rf : RegFile16) -> (Int32, Int32) {
     }
   }
   for item in extension_theorems3(rf) {
+    total = total + 1
+    if item.1.holds {
+      pass = pass + 1
+    }
+  }
+  for item in extension_theorems4(rf) {
+    total = total + 1
+    if item.1.holds {
+      pass = pass + 1
+    }
+  }
+  for item in extension_theorems5(rf) {
+    total = total + 1
+    if item.1.holds {
+      pass = pass + 1
+    }
+  }
+  for item in extension_theorems6(rf) {
+    total = total + 1
+    if item.1.holds {
+      pass = pass + 1
+    }
+  }
+  for item in extension_theorems7(rf) {
+    total = total + 1
+    if item.1.holds {
+      pass = pass + 1
+    }
+  }
+  for item in round8_examples(rf) {
+    total = total + 1
+    if item.1.holds {
+      pass = pass + 1
+    }
+  }
+  for item in round9_examples(rf) {
     total = total + 1
     if item.1.holds {
       pass = pass + 1

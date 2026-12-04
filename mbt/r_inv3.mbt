@@ -213,13 +213,7 @@ pub fn viability_kernel(
     }
     k = nk
   }
-  Ok((pumps(k), iters))
-}
-
-///|
-/// 恆等（避免 `k` 被優化掉的哨兵；語意上代表「已達不動點」）。
-fn pumps(x : UInt64) -> UInt64 {
-  x
+  Ok((k, iters))
 }
 
 ///|

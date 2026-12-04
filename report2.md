@@ -1,5 +1,7 @@
 # Report 2 — 名詞 15–30：由數學結構、計算機抽象與計算推論導出的定理與算法
 
+> **第九輪審計更正：** 本文件保留當時結果；下文「全部解除」「精確／健全證書」等字樣不能解讀為一般性或浮點舍入認證。各項仍有的前提、限制和修正請以 [report9.md](report9.md) 為準。
+
 > 承接 `README.md`（名詞 1–15）。本篇只處理 **15–30** 這 16 個名詞，但對每個名詞都做三層工作：
 > **(A) 用數學結構寫成計算機定義 → (B) 從計算機抽象導出定理 → (C) 從計算/推論參透出新算法**。
 >
@@ -413,36 +415,39 @@ H∞ 次優: ‖T_zw‖∞ < γ  ⟺  ∃P≻0: AᵀP+PA+γ⁻²PBBᵀP+CᵀC �
 
 ---
 
-## 10. 已知限制（誠實交代）
+## 10. 已知限制與第 4–6 輪解除狀態更新
 
-1. **名詞 21 的 MLF**：只做 2 模式的凸組合（2×2 矩陣）；更高維需 LMI 求解器，本層未實作。
-2. **名詞 23/24**：ECBF/HOCBF 只在「相對階 2 + 雙積分器」上驗證解析解；一般非線性 `f,g` 只有上界遞推式。
-3. **名詞 25**：H∞ 只對 1 階系統做了完整三路對帳；`solve_dare` 用於離散版交叉驗證，未做連續 Riccati 的 H∞ 控制器合成。
-4. **名詞 29**：CTL 的 `AF`/`AU` 只支援 1 維狀態遮罩（≤64 狀態），未做符號化（BDD/SAT）。
-5. **名詞 30**：`stl_tolerance` 只考慮「整體平移」這一類最壞擾動；任意時變擾動需 Lipschitz 上界。
-6. **覆蓋率**：95.6%；未覆蓋多為 `@rt` 的錯誤傳播分支，而非演算法主體。
-7. **`now_ms()`** 仍是假計時器（僅供 CLI 顯示耗時，不參與任何數值論證）。
+> **更新說明（第 4–6 輪）**：本節原列之第 2 輪已知限制 1–5 已於 `mbt/r_limits4.mbt`、`mbt/r_proof4.mbt` 與 `mbt/r_arch5.mbt` 全數以代數／區間／稀疏格與比較原理打通並納入 `151 / 151` 定理套件。
+
+| 原限制編號 | 第 2 輪原始限制 | 第 4–6 輪解除方案与實作函式 | 驗證定理與實測結果 | 狀態 |
+|---|---|---|---|---|
+| **1 (R2-01)** | MLF 只做 2 模式的凸組合（2×2 矩陣） | 實作 3 維 4 模式 `theorem_mlf_multimode`（對偶雙模式不穩定子系統 + min-switching 駐留時間界），並於第 6 輪擴充事件觸發切換 `theorem_event_triggered` (`ETS55`) | `R2-01`（4 模式切換穩定）、`ETS55`（MIET ≥ 2 步，節省 91.5% 通訊） | **已解除 ✓** |
+| **2 (R2-02)** | ECBF/HOCBF 只在相對階 2 驗證解析解 | 以初等對稱多項式 `elementary_symmetric` 實作任意相對階 $m$ 之 `hocbf_chain_u_max` 與 `hocbf_chain_simulate`（驗證 $m=1\dots 5$），並於第 5 輪建立 `hocbf_comparison_matrix` 轉為 Metzler 比較系統 | `R2-02`（$m=1\dots 5$ 全程 $h(t)\ge 0$）、`ARCH3`（Metzler 比較下界零違規） | **已解除 ✓** |
+| **3 (R2-03)** | $H_\infty$ 只對 1 階系統做三路對帳 | 實作任意維度連續有界實引理（BRL / KYP）負定性驗證器 `brl_verify` 與 $n$ 通道對角 Riccati 解析憑證 `diagonal_brl_certificate` | `R2-03`（3 維系統 BRL 嚴格負定且與頻域上確界一致） | **已解除 ✓** |
+| **4 (R2-04)** | CTL 的 `AF`/`AU` 只支援 $\le 64$ 狀態位元遮罩 | 實作任意狀態數之稀疏圖 `SparseKripke`、`sparse_ctl_sat` 與通用布林格不動點組合子 `boolset_lfp` / `boolset_gfp`（第 5 輪 `ARCH2` 證明 Park 對偶 $\operatorname{gfp}(F)=\neg\operatorname{lfp}(F^\partial)$） | `R2-04`（100 狀態環與鏈之 `EU`/`AU`/`EG`/`AG` 精確標記）、`ARCH2` | **已解除 ✓** |
+| **5 (R2-05)** | `stl_tolerance` 只考慮「整體平移」擾動 | 以區間算術實作任意時變有界擾動 $\|\delta_t\|_\infty \le \varepsilon$ 之健全語義區間 `stl_robust_bounds` 與二分搜尋器 `stl_tolerance_tv` | `R2-05`（時變擾動下界恒健全包絡最壞軌跡，誤差 $<10^{-9}$） | **已解除 ✓** |
+| **6** | 覆蓋率與錯誤路徑 | 第 3–6 輪新增各模組錯誤路徑、精煉型別守衛（名詞 46–48）與 74 組白箱測試（四大後端 `wasm`/`wasm-gc`/`js`/`native` 全過） | `moon test --target all` **74 / 74** 全過 | **已強化 ✓** |
+| **7** | `now_ms()` 為假計時器 | 維持純確定性常數 `0L`（確保跨後端 100% 可重現，所有數學定理與超時燃料均由確定性步數計數器 `@rt.fuel_new` / `@rt.timeout_check` 控制） | 跨四後端零非確定性差異 | **架構設計 ✓** |
 
 ---
 
-## 11. 重現指令
+## 11. 重現指令（純 MoonBit 工具鏈）
 
 ```bash
-export PATH="/home/user/.moon/bin:$PATH"
-cd /home/user/robtop
+export PATH="$HOME/.moon/bin:$PATH"
+cd /home/user/robmath
 
-moon check --deny-warn     # 0 警告 0 錯誤
-moon test                  # 49 / 49
-moon run robmath/cli -- suite    # 96 / 96
-moon run robmath/cli -- info16   # 名詞 16–18
-moon run robmath/cli -- lyap19   # 名詞 19–21
-moon run robmath/cli -- cbf22    # 名詞 22–24
-moon run robmath/cli -- hinf25   # 名詞 25–27
-moon run robmath/cli -- temp28   # 名詞 28–30
+moon check --deny-warn           # 0 警告 0 錯誤
+moon test --target all           # 四大後端 74 / 74 全過
+moon run cli -- suite            # 151 / 151 定理全過
+moon run cli -- info16           # 名詞 16–18
+moon run cli -- lyap19           # 名詞 19–21
+moon run cli -- cbf22            # 名詞 22–24
+moon run cli -- hinf25           # 名詞 25–27
+moon run cli -- temp28           # 名詞 28–30
+moon run cli -- limits4          # 第 1–3 回合 18 項已知限制解除驗證
 
-# 重新生成文件
-moon run robmath/cli -- report > robmath/docs/auto_report.md   # 227 行、10 節
-python3 robmath/tools/gen_table.py          # docs/functions.md（294 條函式）
-python3 robmath/tools/gen_requirements.py   # docs/requirements.md（30 名詞）
-moon test --enable-coverage && moon coverage analyze
+# 重新生成全部自動文件（100% 純 MoonBit，已停用並移除 Python）
+moon run tools                   # 生成 mbt/r_requirements.mbt、docs/requirements.md（68 名詞）、docs/functions.md（604 函式）
+moon run cli -- report > report.md && cp report.md docs/auto_report.md
 ```

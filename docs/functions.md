@@ -1,353 +1,703 @@
-# 函式總表（自動抽取）
+# 函式與方法總表（自動掃描自 `mbt/*.mbt`）
 
-> 由 `tools/gen_table.py` 以**靜態分析**從原始碼抽取：`函式名`、所屬檔案／需求、呼叫到的其他本專案函式（依賴）、
-> 以及每個函式第一行說明。共 343 個公開函式。修改程式碼後重跑即可更新，**不手寫、不重複維護**。
->
-> 「依賴」欄只列出本專案內的呼叫（`fmt_fixed`、`near`、`pad` 等格式化小工具已濾除以免雜訊）；
-> `+N` 表示還有 N 個未列出的依賴。
+共 **697** 個公開函式／方法（由純 MoonBit 工具 `moon run tools` 自動生成）。
 
-| 函式 | 需求 | 依賴（本專案內呼叫） | 簡介 |
-|---|---|---|---|
-| `cert_and` | 核心 | — | 憑證串接：全部成立才算成立；slack 取最小（最緊的瓶頸） |
-| `chain_residual` | 核心 | `cond_entropy`, `entropy` | 鏈式法則殘差：H(X_A, X_B) - [H(X_A) + H(X_B ／ X_A)]，應恆為 0 |
-| `chain_residual3` | 核心 | `cond_entropy`, `entropy` | 三元鏈式分解殘差：H(A,B,C) = H(A) + H(B／A) + H(C／A,B) |
-| `clamp` | 核心 | — | — |
-| `cond_entropy` | 核心 | `entropy` | H(X_A ／ X_B) = H(A ∪ B) - H(B)（Shannon 條件熵，Shannon 單位） |
-| `cond_mutual_info` | 核心 | `cond_entropy` | 條件互資訊 I(X_A; X_B ／ X_C) |
-| `convex_mix` | 核心 | — | 時間共享（time-sharing）凸組合：熵域是凸錐，故 h_λ = λh₁ + (1−λ)h₂ 亦為（幾乎）熵向量 |
-| `dist_l1` | 核心 | — | 熵向量的 L1 距離（用於「凸組合 / 時間共享」等定理的數值驗證） |
-| `entropy` | 核心 | — | H(X_mask) |
-| `fail` | 核心 | — | — |
-| `fmt_fixed` | 核心 | — | 固定小數位格式化（不依賴 printf；四捨五入，支援負數與 digits = 0） 用於報告表格對齊輸出 |
-| `from_atoms` | 核心 | — | 由 n 個離散變數的原子權重建構子集熵向量 |
-| `from_bits` | 核心 | `from_atoms` | 由「位元字串列表 + 權重」建構（方便寫測試與教學） |
-| `ingleton_diff` | 核心 | `cond_mutual_info`, `mutual_info` | Ingleton 差 d(A,B,C,D) = I(A;B／C) + I(A;B／D) + I(C;D) - I(A;B) |
-| `ingleton_score` | 核心 | `entropy`, `ingleton_diff` | Ingleton 分數（Dougherty 等定義）：d / H(ABCD)，用於比較不同分布的「違反強度」 |
-| `is_finite` | 核心 | — | 是否為有限浮點（以 `x - x == 0` 判斷，避免依賴特定 core 版本 API） |
-| `is_nan` | 核心 | — | — |
-| `lin_form` | 核心 | — | 以線性權重向量內積熵向量：sum_mask alpha[mask] * h[mask] （所有線性資訊不等式都是這個形式的符號判定） |
-| `line` | 核心 | — | 憑證轉單行報表（表格用） |
-| `mutual_info` | 核心 | `entropy` | 互資訊 I(X_A; X_B) = H(A) + H(B) - H(A ∪ B)（可能因浮點略負，夾回 0） |
-| `near` | 核心 | — | 近似相等（絕對 + 相對混合容差） |
-| `next_double` | 核心 | `next_u64` | [0,1) 均勻分布 |
-| `next_u64` | 核心 | — | — |
-| `normal` | 核心 | `next_double` | 標準常態（Box–Muller，一階結果即可；測試僅需統計性質） |
-| `now_ms` | 核心 | — | 單調毫秒計時（CLI 用；以大量空轉估計，避免引入額外依賴） |
-| `ok` | 核心 | — | — |
-| `pad` | 核心 | — | 寬度固定的字串補白（表格排版用） |
-| `pad_left` | 核心 | — | 左補白（數值欄位右對齊） |
-| `popcount` | 核心 | — | 位元計數（UInt64）：`popcount` |
-| `rand_int` | 核心 | `next_u64` | 從整數 [0, n) 抽樣 |
-| `safe_log2` | 核心 | — | 安全 log2：p <= 0 一律回 0（熵的 0 log 0 = 0 慣例），非有限值回 0 |
-| `triple_mi` | 核心 | `entropy` | 三元互動資訊 I(A;B;C) = H(A)+H(B)+H(C)-H(AB)-H(AC)-H(BC)+H(ABC) 可為負 —— 「算出來」才看得到的反 |
-| `uniform` | 核心 | `next_double` | [lo, hi) 均勻分布 |
-| `with_slack` | 核心 | — | — |
-| `zhang_yeung_slack` | 核心 | `cond_mutual_info`, `entropy`, `mutual_info` | Zhang–Yeung 非 Shannon 型不等式裕度： 2I(C;D) ≤ I(A;B) + I(A;C,D) + 3I(C;D／A) + I(C; |
-| `cross_check_rt` | R01 | `kand`, `knot`, `of_rt`, `to_rt` | K3.10 與 RoB 執行期的等價性（限定於閉合域）： 在 {U,T,F} 的 3×3 全表 × 3 運算（共 27 個組合）上，robmath 的  |
-| `decode` | R01 | — | — |
-| `encode` | R01 | — | — |
-| `fmt_k3` | R01 | — | K₃ 的單字元代號（CLI 輸出與報告表格用） |
-| `k3_fold` | R01 | `kand` | 三值向量的水平摺疊（forall = 合取、exists = 析取） |
-| `k3_gate` | R01 | — | 三值路由閘門：T/F/U 各路由一路，B 矛盾態拒絕（回 Err） |
-| `k3_theorem_suite` | R01 | `cross_check_rt`, `theorem_classical_embedding`, `theorem_closure_domain`, `theorem_de_morgan` +6 | 一次跑完 K₃ 全部定理，回傳清單（報表用） |
-| `kand` | R01 | `to_b4`, `to_k3` | 強合取（min）：x ∧ y（委派 B₄，見 B4.4 子格封閉性） |
-| `kiff` | R01 | `kand`, `kimplies` | 等價 x ↔ y ≡ (x -> y) ∧ (y -> x) |
-| `kimplies` | R01 | `knot` | Kleene 蘊涵 x -> y ≡ ¬x ∨ y（K₃ 的標準定義） |
-| `knot` | R01 | `to_b4`, `to_k3` | 弱否認（weak negation, Kleene）：¬x 去重：位元平面運算只在 B₄ 實作一次；K₃ 走「嵌入 -> B₄ 運算 -> 投影」 |
-| `kor` | R01 | `to_b4`, `to_k3` | 強析取（max）：x ∨ y（委派 B₄） |
-| `le` | R01 | `encode` | 資訊序（truth order ⊑）：U ⊑ T ⊑ B、U ⊑ F ⊑ B |
-| `of_bool` | R01 | — | 從古典布林提升：true ↦ T，false ↦ F |
-| `of_rt` | R01 | — | @rt.Trit -> K₃ |
-| `theorem_classical_embedding` | R01 | `kand`, `knot`, `of_bool`, `to_bool` | K3.7 古典嵌入定理：把 T/F 解讀為 Bool 後，∧/∨/¬ 與古典邏輯一致 |
-| `theorem_closure_domain` | R01 | `kand`, `knot`, `of_rt`, `to_rt` | K3.9 閉合域與雙實作差異定理： (a) B 不是 K₃ 的元素（{U,T,F} 對 ∧/∨/¬ 封閉），因此任何涉及 B 的運算都是「K₃ 之外」的 |
-| `theorem_de_morgan` | R01 | `kand`, `knot` | K3.2 De Morgan 定理：¬(x ∧ y) = ¬x ∨ ¬y 且 ¬(x ∨ y) = ¬x ∧ ¬y |
-| `theorem_distributive` | R01 | `kand` | K3.3 分配律：x ∧ (y ∨ z) = (x ∧ y) ∨ (x ∧ z) |
-| `theorem_excluded_middle` | R01 | `knot` | K3.4 排中律失效：x ∨ ¬x = U 當 x = U；= T 當 x ∈ {T,F} |
-| `theorem_fold_split` | R01 | `k3_fold`, `kand` | K3.6 摺疊的么半群定理：合取摺疊具結合律與單位元 T； 因此 `fold(xs ++ ys) = fold(xs) ∧ fold(ys)`（分治正確 |
-| `theorem_iff_consistency` | R01 | `kiff` | K3.8 等價的一致性（Kleene 等價 = 「值相等」的弱形式）： 在 K₃ 中 (x ↔ y) = T ⟺ x = y = T 或 x = y = |
-| `theorem_involution` | R01 | `knot` | K3.1 對合定理：¬¬x = x（對全部三值列舉驗證） |
-| `theorem_monotone` | R01 | `kand` | K3.5 單調性：x ⊑ y ⇒ (x ∧ z) ⊑ (y ∧ z) 與 (x ∨ z) ⊑ (y ∨ z) |
-| `to_b4` | R01 | — | K₃ -> B₄ 嵌入（K₃ 的 B 在 K₃ 中不合法，但型別上保留以便與 B₄ 共用編碼） |
-| `to_bool` | R01 | — | 降回布林：只接受 T/F；U 以 `strict = true` 拒絕（回 None），否則回 None |
-| `to_rt` | R01 | — | 與 RoB 執行期互轉：K₃ -> @rt.Trit（同編碼，零轉換成本語義） |
-| `cross_check_rt_luka` | R02 | `luka_implies` | 與 RoB 執行期的一致性（差異測試）：robmath 的 `luka_implies` 與 RoB `@rt.trit_luka` 在 7×7 網格上 |
-| `f` | R02 | — | — |
-| `l3_truth_table` | R02 | `luka_and_min`, `luka_implies`, `luka_or`, `luka_tnorm` | — |
-| `luka_and_min` | R02 | — | 弱合取（min）：Ł₃ 的另一個合取（Kleene 式） |
-| `luka_iff` | R02 | `luka_implies`, `luka_tnorm` | 雙條件（x -> y) ⊙ (y -> x) |
-| `luka_implies` | R02 | — | 蘊涵（residuum）x -> y = min(1, 1 − x + y) |
-| `luka_not` | R02 | — | 否定 ¬x = 1 − x |
-| `luka_or` | R02 | — | 析取（max） |
-| `luka_theorem_suite` | R02 | `cross_check_rt_luka`, `theorem_discretization_closed`, `theorem_double_negation`, `theorem_excluded_middle_degree` +4 | Łukasiewicz 定理套件 |
-| `luka_tnorm` | R02 | — | 強合取（Łukasiewicz t-norm）：x ⊙ y = max(0, x + y − 1) |
-| `of` | R02 | — | — |
-| `of_k3` | R02 | — | 從 K₃ 映射到 Ł₃：F↦0、U↦½、T↦1（B 無對應 ⇒ Err） |
-| `t` | R02 | — | — |
-| `theorem_discretization_closed` | R02 | `fail`, `luka_implies`, `luka_tnorm` | L7 連續化定理：把 [0,1] 切成 n 等份，對 n = 2 得到經典三值 Ł₃； 對任意 n，值集 {k/n} 對 ⊙/-> 封閉（截斷後仍落在格點 |
-| `theorem_double_negation` | R02 | `luka_not` | L4 對合定理：¬¬x = x |
-| `theorem_excluded_middle_degree` | R02 | `luka_not`, `luka_or` | L5 排中律以程度成立：x ∨ ¬x = max(x, 1−x) ≥ ½（僅在 x ∈ {0,1} 時等於 1） |
-| `theorem_k3_vs_l3` | R02 | `kand`, `luka_and_min`, `luka_or`, `luka_tnorm` | L6 與 Kleene 的差異定理：在三值 {0,½,1} 上， ∧/∨/¬ 與 K₃ 完全一致，但蘊涵不同： Kleene: ½ -> 0 = ½（=  |
-| `theorem_maximality` | R02 | `luka_implies`, `luka_tnorm` | L3 前伴隨的最大性：x -> y 是使 x ⊙ z ≤ y 的最大 z |
-| `theorem_residuation` | R02 | `luka_implies`, `luka_tnorm` | L1 伴隨（residuation）定理：x ⊙ y ≤ z ⟺ y ≤ (x -> z)，在 [0,1]² × [0,1] 網格上全枚舉 |
-| `theorem_tnorm_monoid` | R02 | `luka_tnorm` | L2 t-norm 么半群定理：⊙ 交換、結合、單位元 1、零化元 0 |
-| `to_k3` | R02 | — | 三值化（以 ½ 為界）：> ⅔ ⇒ T、< ⅓ ⇒ F、否則 U（用於從連續結果取回三值） |
-| `u` | R02 | — | — |
-| `b4_theorem_suite` | R03/05 | `theorem_accumulation_converges`, `theorem_chain_length`, `theorem_de_morgan_b4`, `theorem_interlacing` +4 | B₄ 全部定理套件 |
-| `b4_vote` | R03/05 | `oplus` | 四值「多數表決」：把 n 個觀測以 ⊕ 累積後做知識投影 |
-| `info_rank` | R03/05 | — | 知識序高度（到 U 的距離）：0,1,2 —— 有限鏈長度見證 |
-| `le_k` | R03/05 | — | 知識序 ≤_k（證據包含） |
-| `le_t` | R03/05 | — | 真值序 ≤_t |
-| `neg` | R03/05 | `encode` | — |
-| `oplus` | R03/05 | `decode`, `encode` | 知識序併集 ⊕：證據取聯集（consensus / 累積觀測） |
-| `otimes` | R03/05 | `decode`, `encode` | 知識序交集 ⊗：只保留一致證據（gullibility / 交叉確認） |
-| `pos` | R03/05 | `encode` | — |
-| `theorem_accumulation_converges` | R03/05 | `info_rank`, `le_k`, `oplus` | B4.5 證據累積收斂：對任意起始值與任意輸入序列， 反覆 x ← x ⊕ v 後，狀態在 ≤ 2 步內進入不動點（有限格上的單調上升鏈） |
-| `theorem_chain_length` | R03/05 | `le_k` | B4.6 知識序鏈長 ≤ 3：U ⊑ F,T ⊑ B（任何 ≤_k 上升鏈長度 ≤ 3） |
-| `theorem_de_morgan_b4` | R03/05 | `kand`, `knot`, `le_k`, `le_t` | B4.2 De Morgan + 對合：¬ 保 ≤_k（pos/neg 皆被交換後次序一致）， 且對 ≤_t 反序（neg/pos 交換 ⇒ 一個上升另 |
-| `theorem_interlacing` | R03/05 | `kand`, `le_k`, `le_t`, `oplus` | B4.3 交錯性：∧ 對 ≤_k 單調、⊕ 對 ≤_t 單調 —— 雙格的「黏合」性質 |
-| `theorem_k3_sublattice` | R03/05 | `kand`, `knot` | B4.4 K₃ ⊂ B₄：去掉 B 後封閉於 ∧/∨/¬ |
-| `theorem_knowledge_lattice` | R03/05 | `oplus`, `otimes` | B4.1b 知識格：(B₄,⊕,⊗) 亦為分配格 —— 同一位元平面上的第二個格結構 |
-| `theorem_projection` | R03/05 | `kand`, `knot`, `to_k3` | B4.7 保守投影 τ : B₄ -> K₃（B ↦ U） |
-| `theorem_truth_lattice` | R03/05 | `kand` | B4.1a 分配格：(B₄,∧,∨) 滿足交換、結合、吸收、分配（4³ = 64 組全枚舉） |
-| `theorem_vote_monotone` | R03/05 | `b4_vote`, `le_k` | 衍生定理（投票單調性）：增加觀測只會使知識序上升，永不倒退 —— 即 b4_vote 對 ≤_k 單調，這是「串流式容錯聚合」的正確性基礎 |
-| `analyze` | R04-06 | `mode_of`, `step` | 軌跡分析（不含列印，方便測試） |
-| `control` | R04-06 | — | 滯環控制律（離散安全版）：回傳 (泵開關 σ, 下一水位) |
-| `doubling_map` | R04-06 | — | 離散跳變映射（ 的純離散面）：倍角映射 x ↦ (2x) mod 1 其 Lyapunov 指數 = ln 2 > 0 ⇒ 相鄰軌道指數分離 ⇒ 長期預 |
-| `flow_step` | R04-06 | — | 在固定模式下演化一步（連續流之離散化）：x⁺ = a_m x + b_m |
-| `hybrid_post_interval` | R04-06 | — | 1 維區間可達上近似：J⁺ = hull( ⋃_m (a_m·J + b_m) ) ∪ (守衛落在 J 內者) —— 因為守衛被跨越時，狀態可「卡」在守 |
-| `hybrid_reach_hull` | R04-06 | `hybrid_post_interval` | H7 可達集上近似（不動點迭代）：反覆 J ← hull(J, post(J)) 直到收斂或燃料耗盡 |
-| `hybrid_theorem_suite` | R04-06 | `tank_invariance`, `theorem_bounded_horizon_gap`, `theorem_bounded_or_escape`, `theorem_chaos_vs_contraction` +5 | 混成系統全部定理性質套件 |
-| `iterate_map` | R04-06 | — | — |
-| `lyapunov_estimate` | R04-06 | — | 數值 Lyapunov 指數估計（用相鄰軌道分離率，renormalize 每步） |
-| `mode_of` | R04-06 | — | 模式選擇律（state-feedback switching law）：守衛帶間距 = 模式 |
-| `switch_control_law` | R04-06 | — | 受控切換（controlled switching）：外部命令 mode_cmd 與最小駐留時間 dwell_min 同時約束，回傳實際生效模式（不滿足 |
-| `tank_invariance` | R04-06 | — | H5 正不變性（Nagumo）：以 RoB 的 `@rt.nagumo_pos_inv` 在區間 [low, high] 的兩個邊界點上驗證切錐條件，並 |
-| `theorem_bounded_horizon_gap` | R04-06 | — | H9 有限步可達 ≠ 可達（Zhang 型）：取 x⁺ = x + 1/(x+2) 這類「每步變小但總和發散」的 離散映射，任何有限步都停在有限值，但其 |
-| `theorem_bounded_or_escape` | R04-06 | `analyze` | H6 收斂/逃逸二分：若所有模式 ／a_m／ ≤ 1 且 ／b_m／ 有界，則軌跡有界； 若有模式 a_m > 1 且 b_m > 0，則存在逃逸初值 |
-| `theorem_chaos_vs_contraction` | R04-06 | `lyapunov_estimate` | H10 混沌見證：倍角映射的 Lyapunov 指數 ≈ ln 2；反之收縮映射 ≈ ln 0.5 |
-| `theorem_discrete_overshoot` | R04-06 | `simulate`, `uniform` | H5' 離散取樣的可不變性條件：以 300 組隨機 (dt·inflow, high-low) 組合， 檢查 `dt·inflow ≤ high-low |
-| `theorem_dwell_bounded_switching` | R04-06 | `rand_int`, `switch_control_law` | H3 駐留時間 ⇒ 切換次數上界：任何滿足 dwell ≥ d_min 的軌跡， 在 T 步內切換次數 ≤ T / d_min + 1 |
-| `theorem_flow_semigroup` | R04-06 | `with_slack` | H1 流么半群定理：對模式 (a,b)，φ_t 以「t 步」表示， φ_{t+s}(x) = φ_t(φ_s(x)) |
-| `theorem_reach_not_monotone` | R04-06 | `hybrid_post_interval`, `step` | H8 抽象間隙定理：逐點後繼映射 step: S -> S 不是單調的 （因守衛切換會翻轉流的方向），但區間包絡 post# 是單調的 |
-| `theorem_scaling_commutes` | R04-06 | `with_slack` | H2 縮放交換律：把「大步 m」細分為 k 小步後，終點與一次性大步一致 （仿射流可精確離散化 ⇒ 數值解與解析解一致，此即「零模擬誤差」條件） |
-| `theorem_switching_partition` | R04-06 | `mode_of` | H4 模式為狀態的階梯函數：mode_of 在守衛之外為常數，於守衛處恰跳一階 |
-| `chain_cert` | R07-09/12 | `cond_entropy_xy`, `cond_entropy_yx`, `mutual_info` | 對任意離散聯合分布計算 E2/E4，全部以 RoB 執行期為基準 |
-| `cond_entropy_xy` | R07-09/12 | `cond_entropy`, `joint_transpose` | H(X／Y)：以「轉置 + RoB 官方實作」精確計算，避免自寫一份而失去交叉驗證價值 |
-| `cond_entropy_yx` | R07-09/12 | `cond_entropy` | H(Y／X)：直接呼叫 RoB（其 nx 為「給定」變數） |
-| `dfz_family` | R07-09/12 | `from_atoms` | Dougherty–Freiling–Zeger 四原子分布族（參數 t ∈ [0, 0.5]）： p(0000)=0.5-t, p(1111)=0.5 |
-| `diff_chain_cert` | R07-09/12 | `chain_residual`, `gaussian_entropy`, `schur_complement_2x2` | 對 4 維高斯（X 為前 2 維、Y 為後 2 維）計算 E5/E6 |
-| `entropy_theorem_suite` | R07-09/12 | `theorem_chain_rule`, `theorem_cond_entropy_nonneg`, `theorem_cond_entropy_symmetry`, `theorem_conditioning_reduces` +10 | 熵相關定理套件 |
-| `gaussian_entropy` | R07-09/12 | `mat_det_1` | 多維高斯：h = ½ ln((2πe)^n det Σ) |
-| `joint_transpose` | R07-09/12 | — | 2×2 轉置（行優先）—— 用於把 RoB 的 H(row／col) 轉成 H(col／row) |
-| `mat_det_1` | R07-09/12 | — | 以高斯消去法算行列式（附部分選主元）；維度上限 4，避免引入大型依賴 |
-| `region_min_score` | R07-09/12 | `region_scan` | 掃描中最小的 Ingleton 分數（(t*, score*)） |
-| `region_probe` | R07-09/12 | `entropy`, `ingleton_diff`, `ingleton_score`, `zhang_yeung_slack` | — |
-| `region_scan` | R07-09/12 | `dfz_family`, `ingleton_score` | E10 熵域「非多面體」的計算呈現（Matúš 2007）： 由於 Γ̄ₙ (n ≥ 4) 不是多面體，任何有限的不等式清單都不完備 |
-| `schur_complement_2x2` | R07-09/12 | — | 2×2 分塊 Schur 補：Σ_{X／Y} = Σ_XX - Σ_XY Σ_YY⁻¹ Σ_YX （回傳 2×2 或 1×1，直接以公式手算以便零依賴） |
-| `theorem_chain_rule` | R07-09/12 | `chain_cert`, `with_slack` | E2 鏈式法則定理（兩個方向） |
-| `theorem_cond_entropy_nonneg` | R07-09/12 | `chain_cert`, `with_slack` | E1 非負性定理：任意離散聯合分布上 H(X／Y) ≥ 0 且 H(Y／X) ≥ 0 |
-| `theorem_cond_entropy_symmetry` | R07-09/12 | `chain_cert`, `with_slack` | E4 對稱差定理：H(X／Y) - H(Y／X) = H(X) - H(Y) |
-| `theorem_conditioning_reduces` | R07-09/12 | `chain_cert` | E3 條件化不增熵：H(X／Y) ≤ H(X) ⟺ I(X;Y) ≥ 0 |
-| `theorem_diff_chain` | R07-09/12 | `diff_chain_cert`, `fail`, `with_slack` | E5 差分熵鏈式法則定理 |
-| `theorem_diff_entropy_negative` | R07-09/12 | `gaussian_entropy` | E1' 連續熵可為負：高斯 N(0, σ²) 的 h = ½ ln(2πeσ²) < 0 ⟺ σ² < 1/(2πe) |
-| `theorem_dpi` | R07-09/12 | `fail`, `mutual_info`, `with_slack` | E8 資料處理不等式（DPI）：以馬可夫鏈 X -> Y -> Z 構造三次，驗證 I(X;Z) ≤ I(X;Y) |
-| `theorem_entropy_metric` | R07-09/12 | `dfz_family`, `dist_l1`, `fail`, `with_slack` | E13 熵向量的 L1 度量三角不等式：以 3 個分布檢查 d(h₁,h₃) ≤ d(h₁,h₂)+d(h₂,h₃) |
-| `theorem_entropy_region_convex` | R07-09/12 | `convex_mix`, `dfz_family`, `fail`, `from_atoms` +2 | E11 熵域凸性定理：λh₁ + (1−λ)h₂ 仍為熵向量（時間共享）， 且 Ingleton 差在凸組合下滿足 d(λ) = λd₁ + (1−λ) |
-| `theorem_fischer` | R07-09/12 | `diff_chain_cert`, `fail`, `with_slack` | E6 Fischer 不等式（Hadamard 推廣）：det Σ ≤ det Σ_XX · det Σ_YY ⟺ h(X／Y) ≤ h(X)（連續版的 |
-| `theorem_from_bits_equivalence` | R07-09/12 | `dfz_family`, `dist_l1`, `fail`, `from_bits` +1 | E14 位元原子輸入 API 的正確性：`from_bits` 與 `from_atoms` 必須給出同一個熵向量 （雙實作差異測試，避免手工位元操作錯 |
-| `theorem_ingleton_not_shannon` | R07-09/12 | `dfz_family`, `fail`, `region_probe` | E9 定理：在 t=0.15 的分布上，Shannon 型全成立、Ingleton 為負 |
-| `theorem_linear_transform_shift` | R07-09/12 | `gaussian_entropy`, `mat_det_1`, `with_slack` | E7 線性變換平移定理：h(AX) = h(X) + ln／det A／（以 2 維高斯驗證） |
-| `theorem_triple_interaction_negative` | R07-09/12 | `fail`, `from_atoms`, `mutual_info`, `triple_mi` | E12 三元互動資訊可為負：I(A;B;C) = H(A)+H(B)+H(C)−H(AB)−H(AC)−H(BC)+H(ABC) |
-| `at` | R10 | — | — |
-| `bb3` | R10 | `from_tuples` | [D1] BB(3) 冠軍（Radó S 慣例：14 步、6 個 1） |
-| `bb4` | R10 | `from_tuples` | [D1] BB(4) 冠軍（Brady 1966）：107 步、13 個 1 |
-| `bb5` | R10 | `from_tuples` | [D1] BB(5) 冠軍（Marxen–Buntrock）：47,176,870 步、4098 個 1 |
-| `blank` | R10 | — | — |
-| `ceil_log2` | R10 | — | ⌈log₂(x)⌉（x ≥ 1） |
-| `config_hash` | R10 | — | 配置雜湊（含紙帶內容、磁頭位置、狀態）；用於週期偵測 |
-| `dbg_verdict` | R10 | — | 供 CLI/測試觀察執行結果的除錯字串（不影響演算法本身） |
-| `decode_machine` | R10 | — | 由編號 e 解碼出 n 狀態機器：第 i 格 = e 的 4(n+1) 進位展開 每格數字 d ∈ [0, 4(n+1))：write = d&1、di |
-| `from_tuples` | R10 | — | 從可讀的 5 元組陣列建構（便於在報告中並列展示） |
-| `grow` | R10 | — | — |
-| `halting_theorem_suite` | R10 | `rice_bridge`, `theorem_bb_implies_halt_decider`, `theorem_bb_strictly_increasing`, `theorem_bounded_decider_fails` +2 | 停機問題定理套件（不含 D1+ 的 4700 萬步模擬） |
-| `int_pow` | R10 | — | 整數次方（避免浮點誤差影響枚舉上界） |
-| `omega_lower_bound` | R10 | `ceil_log2`, `decode_machine`, `int_pow`, `run_bounded` | [D5] Chaitin Ω 的計算下界： 以「n 的一進位編碼 + 2n 個轉移符號（write,dir,next 固定 n+1 進位）」構造前綴自由 |
-| `ones` | R10 | — | — |
-| `rice_bridge` | R10 | — | [D6] Rice 定理橋接：以 RoB 的 `@rt.rice_overapprox` 把 「程式 P 是否停機」這類非平凡語義性質降級為健全過近似（ |
-| `run_bounded` | R10 | `blank`, `ones`, `write_head` | 有界執行（不做週期偵測）：用於 Busy Beaver 驗證等「大步數」場合 |
-| `run_with_cycle` | R10 | `blank`, `config_hash`, `ones`, `write_head` | 帶週期偵測的執行：只要配置重複即認證不停機（回傳週期長度） |
-| `semi_halt_decide` | R10 | `encode`, `run_with_cycle`, `to_k3` | 半判定器：只回報 T / F（有見證時）與 U（其餘），並在 RoB 的燃料機制下運作 |
-| `theorem_bb5` | R10 | `fail`, `run_bounded`, `with_slack` | [D1+] BB(5) 冠軍：47,176,870 步 —— 建議在 CLI 中以 `bb5` 子命令單獨執行 |
-| `theorem_bb_implies_halt_decider` | R10 | `fail`, `run_bounded`, `timer_machine` | [D2] BB 不可計算定理（可執行版）： 假設有 `bb_of : (Int32) -> Int32` 能算出 BB(n)， 則「跑 BB(n) +  |
-| `theorem_bb_strictly_increasing` | R10 | — | 反鴿籠 / 加速定理：對所有 n，S(n+1) > S(n)（BB 嚴格遞增） 以 D1 的已知值檢查（n = 1..4） |
-| `theorem_bounded_decider_fails` | R10 | `fail`, `run_bounded`, `timer_machine`, `to_k3` | [D3] 有界判定器必錯定理：對任意燃料 B（1..24）， 存在 n = B+1 狀態的計時器機器，它在第 B+1 步停機， 但任何「只看 B 步」的 |
-| `theorem_busy_beaver` | R10 | `fail`, `run_bounded`, `with_slack` | [D1] Busy Beaver 數值定理：以模擬結果核對文獻值 |
-| `theorem_omega_monotone` | R10 | `omega_lower_bound` | [D5] Ω 下界單調定理：L_1 ≤ L_2 ≤ … ≤ 1 |
-| `timer_machine` | R10 | `from_tuples` | 「計時器」機器：恰在第 k 步停機（k 個狀態，鏈式前進） —— 用來具體打敗任何「燃料 ≤ k-1」的判定器（定理 D3 的見證生成器） |
-| `write_head` | R10 | `grow` | — |
-| `cegar_loop` | R11 | `concrete_counterexample`, `hybrid_reach_hull` | — |
-| `concrete_counterexample` | R11 | `step` | 具體反例搜尋：從抽象可達盒內取樣，實際模擬是否命中不安全區；命中則回傳該狀態，否則 -1 |
-| `counter_doubler` | R11 | — | [R5] 不可判定性歸約（建構式）： Minsky 定理：2 計數器機器可計算所有遞迴函式，故其停機問題不可判定 |
-| `graph_co_reach` | R11 | — | [R1] 反向可達（能到達 target 的狀態集）：同樣是最大不動點 |
-| `graph_pre_universal` | R11 | — | 全稱前驅：pre_∀(Y) = {u ／ adj[u] ⊆ Y} |
-| `graph_reach_lfp` | R11 | — | [R1] Kleene 最小不動點可達集（有限圖，精確） 回傳 (可達遮罩, 迭代次數, 是否達不動點) |
-| `minsky_cycle_witness` | R11 | `step` | 計數器機器的不停機見證：`DecJz(0,0)` 在 c0=0 時自跳 ⇒ 無限迴圈， 以週期偵測（pc 相同 + 計數器不變）認證之（f 值 = 不停 |
-| `reach_theorem_suite` | R11 | `theorem_cegar_terminates`, `theorem_counter_doubler`, `theorem_decidable_fragment`, `theorem_galois_adjunction` +4 | 可達性定理套件（把全部定理一次跑完） |
-| `run` | R11 | `step` | 有界執行（回傳 (pc, c0, c1, 是否停機, 已跑步數)） |
-| `run_from` | R11 | `step` | 由指定初始計數值執行（用於把輸入載入計數器，避免「前導 Inc 使跳躍目標位移」的陷阱） |
-| `step` | R11 | — | 單步：回傳 (下一步狀態, 是否已停機) |
-| `theorem_cegar_terminates` | R11 | `cegar_loop`, `step` | [R7] CEGAR 終止定理：細分只會使抽象更精確，故在有限精度下必終止； 終止時只有兩種結論：(i) 證明安全（抽象可達集與不安全集不相交）， (i |
-| `theorem_counter_doubler` | R11 | `counter_doubler`, `run_from` | [R5] 定理：`counter_doubler` 對所有輸入 c0 = k（0..12）皆停機，且 c1 = 2k， 步數恰為 4k+2（每輪 4 步 |
-| `theorem_decidable_fragment` | R11 | `graph_reach_lfp`, `step` | [R6] 可判定片段：1 維、時間不變、守衛單調 ⇒ 以守衛把狀態軸切成有限格， 每格內模式固定 ⇒ 可達性化約為有限圖可達性（Kleene） |
-| `theorem_galois_adjunction` | R11 | `graph_pre_universal` | [R2] 兩個正確的伴隨關係（此處修正了一個常見誤述）： (a) 存在式：post_∃(X) ∩ Y ≠ ∅ ⟺ X ∩ pre_∃(Y) ≠ ∅ （∃ |
-| `theorem_interval_soundness` | R11 | `hybrid_post_interval`, `step`, `uniform` | [R3] 抽象健全性：區間抽象 post# ⊇ post∘γ |
-| `theorem_kleene_fixpoint` | R11 | `graph_reach_lfp` | [R1] 不動點定理認證：對 DAG、有環、自環三種圖，檢查 (i) 不動點確實是不動點、(ii) 迭代步數 ≤ 節點數、(iii) 與暴力 BFS 結 |
-| `theorem_minsky_cycle` | R11 | `fail`, `minsky_cycle_witness`, `with_slack` | [R5] 不可判定性認證：以「自跳迴圈」機器展示週期見證 -> 判為 F（不停機） |
-| `theorem_sampling_incomplete` | R11 | — | [R4] 抽樣不完備定理：任意固定取樣步長 dt，都存在「寬度 < dt」的危險窗， 使任何 dt-取樣模擬完全略過違反 |
-| `center_x` | R13-15 | — | 格中心座標 |
-| `center_y` | R13-15 | — | — |
-| `controlled_invariant_kernel` | R13-15 | `next_cell` | [C1/C2] 最大控制不變核（Tarski 最大不動點） K₀ = S（安全集） K_{k+1} = { s ∈ K_k ／ ∃u ∈ U: post |
-| `design_pareto` | R13-15 | `pareto_front` | [P2'] 多目標目標函數的 Pareto 前緣（連續版）：以加權和掃描 + 支配篩選 對「彈簧-阻尼取捨」設計：f1 = 質量、f2 = 剛度倒數 |
-| `dominates` | R13-15 | — | [P3] 支配關係：z 弱支配 w ⟺ ∀i, z_i ≤ w_i（最小化慣例） |
-| `eval` | R13-15 | — | — |
-| `farkas_search` | R13-15 | — | — |
-| `kernel_stats` | R13-15 | — | 計算核的大小與其所佔安全集比例 |
-| `next_cell` | R13-15 | `center_x`, `center_y` | 一格的 successor 投影到格索引；越界回 -1 |
-| `opt_theorem_suite` | R13-15 | `theorem_barrier_invariance`, `theorem_dominance_partial_order`, `theorem_farkas`, `theorem_feasible_convex` +9 | 最佳化/不變性定理套件 |
-| `pareto_front` | R13-15 | `strictly_dominates` | 由有限點集計算 Pareto 前緣（最小化慣例；O(n²) 支配篩選） |
-| `pocs_project` | R13-15 | — | [I2] POCS 收斂定理：交替投影到各半空間收斂 ⟺ 交集非空 |
-| `scalarization_scan` | R13-15 | `pareto_front` | 以 w ∈ (0,1) 的加權和掃描，標記每個 Pareto 點是否為「支撐點」 |
-| `strictly_dominates` | R13-15 | `dominates` | 嚴格支配（至少一維嚴格小） |
-| `theorem_barrier_invariance` | R13-15 | `fail` | [C5] 屏障函數 ⇒ 正不變：以 RoB CBF-QP 在安全邊界上求最小修正量， 並檢查修正後控制量滿足 ḣ + αh ≥ 0（Nagumo 條件的 |
-| `theorem_dominance_partial_order` | R13-15 | `dominates` | [P3] 定理：支配關係具傳遞性與自反性，且反對稱於等價類 ⇒ 偏序 |
-| `theorem_farkas` | R13-15 | `farkas_search` | [I3] 定理：空集必找到 Farkas 憑證；非空集必找不到（雙向檢查） |
-| `theorem_feasible_convex` | R13-15 | `uniform` | [I1] 凸性定理：多面體上的最大違反量 v(x) = max_i (a_iᵀx - b_i) 為凸函數， 故 {v ≤ 0} 為凸集；隨機凸組合的三點 |
-| `theorem_kernel_matches_tank` | R13-15 | `center_x`, `control`, `kernel_stats` | [C4] 一維一致性：水位系統（1 維）的不變核恰為 [low, high] |
-| `theorem_kkt` | R13-15 | `fail`, `with_slack` | [I4] KKT 充分性：以 RoB `@rt.kkt_verify` 認證「可行 + 梯度 + 互補鬆弛」 |
-| `theorem_pareto_disconnected` | R13-15 | `pareto_front` | [P2] Pareto 集可不連通：兩團互不支配的點陣，中間由被支配點隔開 |
-| `theorem_pareto_monotone` | R13-15 | `dominates`, `pareto_front` | [P4] 可行集單調性：P ⊆ P' ⇒ Pareto(P) ⊆ Pareto(P') 的像（以包含檢查） |
-| `theorem_pareto_tradeoff` | R13-15 | `design_pareto`, `eval`, `strictly_dominates` | [P5] 多目標評估器：以「彈簧-阻尼設計」的兩個目標 f₁ = 質量 m、f₂ = 柔度 1/k 展示 Pareto 前緣，並檢查前緣點 (i) 互不 |
-| `theorem_pocs` | R13-15 | `pocs_project` | [I2] 定理：可行多面體必收斂；不可行多面體必在有限步內停止下降 |
-| `theorem_safety_equivalence` | R13-15 | `center_x`, `center_y`, `controlled_invariant_kernel`, `next_cell` | [C3] 安全性等價：存在安全控制器 ⟺ 初始狀態落在核內 |
-| `theorem_tarski_kernel` | R13-15 | `controlled_invariant_kernel`, `kernel_stats` | [C1] Tarski 收斂定理：迭代必在 ≤ ／S／ 步內穩定，且不動點確為最大控制不變集 |
-| `theorem_weighted_sum_gap` | R13-15 | `scalarization_scan` | [P1] 定理：存在非凸 Pareto 集使加權和法漏掉某些點 |
-| `binary_entropy` | R16-18 | — | 二進位熵（教學用的最小單位）：H₂(p) = −p log₂ p − (1−p) log₂(1−p) |
-| `interaction_greedy_select` | R16-18 | `entropy`, `mutual_info` | 交互資訊的「衍生算法」：把 I(X₁;…;X_n) 當作搜尋目標的冗餘消除器 |
-| `kl_vs_mi` | R16-18 | `mutual_info` | D_KL(P_XY ‖ P_X ⊗ P_Y) = I(X;Y)：以 RoB 的 `Dist` 直接算 KL， 左邊由聯合分布攤平成 `2·` 一維分佈， |
-| `multivar_interaction` | R16-18 | `entropy`, `pairwise_interaction_avg` | 多變量交互資訊（McGill 1954；容斥形式） |
-| `multivar_interaction_cond` | R16-18 | `cond_entropy` | 條件版多變量交互資訊 I(X₁;…;X_n ／ Z) |
-| `pairwise_interaction_avg` | R16-18 | `triple_mi` | 超過 4 個變數時的折衷：所有三元組交互資訊的平均 |
-| `theorem_cmi_identities` | R16-18 | `cond_entropy`, `cond_mutual_info`, `from_atoms`, `mutual_info` +1 | 條件互資訊的三個生死等式（全部可由「熵的加減」直接算出）： (a) 鏈式分解 `I(X;Y／Z) = I(X;YZ) − I(X;Z)`（互資訊的鏈式法 |
-| `theorem_interaction_info` | R16-18 | `cond_mutual_info`, `entropy`, `fail`, `from_atoms` +6 | 定理 `I1`–`I4`（多變量交互資訊的結構定理） |
-| `theorem_kl_properties` | R16-18 | `fail` | KL 散度的三個基本性質（一次列舉驗完）： (a) 非負性 `D(P‖Q) ≥ 0`（Gibbs 不等式），且 `= 0 ⟺ P = Q`； (b) 不 |
-| `total_correlation` | R16-18 | `entropy` | 總相關（Watanabe multi-information / total correlation）： `Σ_i H(X_i) − H(X₁…X_n) |
-| `affine_step` | R19-21 | `mat_exp`, `mat_scale` | 固定控制 u 下、以步長 `h` 做精確仿射流推進： `x(h) = e^{Ah}x + (∫₀^h e^{As}ds)·Bu`，其中積分項以級數計算  |
-| `clf_closed_loop` | R19-21 | `clf_sontag_control`, `ln_positive`, `mat_vec` | CLF 閉環模擬：`ẋ = Ax + Bu`，`u` 由 Sontag 公式給出（前向 Euler，小步長） |
-| `clf_decompose` | R19-21 | — | CLF 分解：給定 V(x)=xᵀPx 與 ẋ = f(x) + g(x)u，回傳 `(V, L_f V, L_g V)`，其中 `L_f V = ∇V |
-| `clf_sontag_control` | R19-21 | `clf_decompose` | Sontag 普遍公式（1989）：`u(x) = −(a + √(a² + ‖b‖⁴))/‖b‖² · b`， 其中 `a = L_f V(x) +  |
-| `ln_positive` | R19-21 | — | 正數自然對數（用 log2 · ln2，避免依賴 core 的函式命名） |
-| `lyap_residual` | R19-21 | — | 連續 Lyapunov 殘差 `‖AᵀP + PA + Q‖_F`（驗證解的正確性，不信任求解器） |
-| `lyap_solve_ct` | R19-21 | — | 解連續 Lyapunov 方程 `AᵀP + PA = −Q`（Kronecker 展平 + 直接求解，n 小時最穩） |
-| `mat_exp` | R19-21 | `mat_scale` | 矩陣指數 exp(M)：縮放平方法（Taylor 12 階 + k 次平方），供比較原理計算 e^{Wt} 用 |
-| `mat_scale` | R19-21 | — | 矩陣純量乘（RoB 沒有提供，屬本層小工具） |
-| `mat_vec` | R19-21 | — | 矩陣乘向量（對 `Result` 的薄封裝，供內部使用時省略 match 噪音） |
-| `simulate` | R19-21 | `mat_vec`, `values` | min-switching 閉環模擬（衍生算法）：每一步選 `argmin_i V_i`，並記錄 `V = min_i V_i` |
-| `theorem_clf` | R19-21 | `clf_sontag_control`, `fail`, `lyap_residual`, `lyap_solve_ct` +1 | 定理 `CL1`–`CL3`：控制李雅普諾夫函數的三個可執行定理 |
-| `theorem_clf_sampled` | R19-21 | `affine_step`, `clf_sontag_control`, `mat_vec` | 定理 `CL3`（取樣保持下的 CLF 條件）： 控制律 `u = −(a + √(a²+‖b‖⁴))/‖b‖²·bᵀ`（Sontag，`λ = 0`） |
-| `theorem_mlf` | R19-21 | `fail`, `lyap_solve_ct`, `mat_scale`, `simulate` +1 | 定理 `ML1`–`ML3`：多李雅普諾夫函數的結構定理與反例 |
-| `theorem_vlf` | R19-21 | `fail`, `mat_exp`, `mat_scale`, `mat_vec` +2 | 定理 `VL1`–`VL3`：向量李雅普諾夫的三個結構定理 |
-| `values` | R19-21 | `mat_vec` | 各模式在 x 處的李雅普諾夫值 `V_i(x)` 與各模式的李導數 `V̇_i(x)` |
-| `vlf_comparison_bound` | R19-21 | `mat_exp`, `mat_scale` | 向量李雅普諾夫函數（VLF）的比較原理： 給定 `V: ℝⁿ -> ℝ^k₊`、比較矩陣 `W`（Metzler：非對角元 ≥ 0）且 `W` Hurwi |
-| `double_integrator_cbf` | R22-24 | — | 標準範例：`ẍ = u` 的雙積分器 + 位置上界 `h = x_max − x₁`（相對階 2） |
-| `hocbf_u_max` | R22-24 | — | 高階 CBF（HOCBF）的 admissible 上界： `ψ₁ = ḣ + α₁(h)`、`ψ₂ = ψ̇₁ + α₂(ψ₁)`（相對階 2）， 代 |
-| `small_h_u` | R22-24 | `hocbf_u_max` | HOCBF 上界的純量版本（供比較用） |
-| `theorem_ecbf` | R22-24 | — | 定理 `CB3`：指數 CBF（ECBF）的閉環解析解 |
-| `theorem_hocbf` | R22-24 | `hocbf_u_max`, `uniform` | 定理 `CB4`–`CB5`：高階 CBF 與指數 CBF 的精確關係 |
-| `theorem_zocbf` | R22-24 | `fail`, `mat_vec`, `uniform` | 定理 `CB1`–`CB2`：零級 CBF 濾波器的正確性與單調保守性 |
-| `zocbf_filter` | R22-24 | — | 零級 CBF（ZOCBF）的安全濾波：給定標量控制 `u_nom`，回傳使 `ḣ + α(h) ≥ 0` 的最小修正量 |
-| `l2_interconnect_gain` | R25-27 | `uniform` | 非線性 L₂ 小增益（時域版）：對任意非線性算子 `Δ`（以函式給定）與線性系統 `G`， 若 `‖Δ‖₂ ≤ γ₂`、`‖G‖₂ ≤ γ₁` 且 `γ |
-| `loop_transform_shift` | R25-27 | — | 迴圈變換（loop transformation / loop shifting）： 對互連 `w = Δz + d`、`z = Gw`，把增益 `γ` |
-| `theorem_hinf` | R25-27 | `fail` | 定理 `H1`–`H3`：H∞ 次優性的三個等價刻面 |
-| `theorem_loop_transform` | R25-27 | `loop_transform_shift` | 定理 `LT1`–`LT2`：迴圈變換的三個不變量 |
-| `theorem_small_gain` | R25-27 | `l2_interconnect_gain` | 定理 `SG1`–`SG3`：非線性 L₂ 小增益的三個推論 |
-| `ctl_sat` | R28-30 | `ctl_sat_forall`, `graph_new`, `graph_pre_mask`, `graph_pre_universal_mask` | CTL 求值（狀態集合語義）：回傳滿足 `f` 的狀態遮罩 |
-| `ctl_sat_forall` | R28-30 | `ctl_sat`, `graph_new`, `graph_pre_universal_mask` | A 量化的求值（`AX/AF/AG/AU`）：所有路徑都要滿足； `AF` 用「最大不動點 + pre_∀」，`AG` 用「最大不動點」，`AU` 用  |
-| `graph_new` | R28-30 | — | 全狀態遮罩（`n ≤ 64`） |
-| `graph_pre_mask` | R28-30 | — | `pre_∃(S)`：存在一條轉移進入 `S` 的狀態集合（RoB `graph_pre` 的封裝） |
-| `graph_pre_universal_mask` | R28-30 | — | `pre_∀(S)`：所有後繼都落在 `S` 的狀態集合（全稱前驅，CTL 的 `AX`） |
-| `kripke_trace` | R28-30 | — | 由 Kripke 產出一條具體軌跡（給定起始狀態、依 BFS-可達性優先的確定性策略） |
-| `ltl_eval` | R28-30 | `ltl_eval_at` | LTL 求值（沿單一軌跡，`path[k]` 為第 k 步狀態，含環時自行截斷） |
-| `ltl_eval_at` | R28-30 | — | 位置 `t` 上的 LTL 求值（遞迴；有界視域） |
-| `new` | R28-30 | — | 建構（檢查維度） |
-| `stl_tolerance` | R28-30 | — | 由 STL 導出的新算法：最大可容忍擾動（sensitivity） |
-| `theorem_ltl_ctl` | R28-30 | `ctl_sat`, `fail`, `graph_new`, `graph_pre_universal_mask` +2 | 定理 `T1`–`T2`：LTL 與 CTL 的表達力關係 |
-| `theorem_stl` | R28-30 | `fail`, `uniform` | 定理 `T3`–`T4`：STL 的定量語義（RoB 實作） |
-| `theorem_stl_tolerance` | R28-30 | `fail`, `stl_tolerance`, `uniform` | 定理 `T5`：STL 靈敏度的可加性與界限 * `ε*(φ) = ρ(φ; sig)` 對「純閾值 + Always/Eventually」公式恰等於 |
-| `atan2_approx` | R31-38 | — | `atan2(y, x)`（標準庫無 @math.atan2 時的兩參數版本，回傳 (−π, π]） |
-| `bkwd_reach_bs` | R31-38 | — | 名詞 35：後向可達集（`Pre(X) = {x : f(x) ∈ X}` 的離散近似） 有限狀態：`Pre(S) = ⋃_u cpre_u(S)`，走 |
-| `center` | R31-38 | — | 盒子中心 |
-| `contains` | R31-38 | — | 點是否在盒內 |
-| `controllability_matrix` | R31-38 | — | 名詞 36：可控性與可達域 * 線性系統：Kalman 可控性矩陣 `C = [B, AB, …, A^{n−1}B]`，`rank C = n ⟺ 可 |
-| `forward_reach_linear` | R31-38 | — | 名詞 34：有限時間前向可達集 * 線性系統：`Reach_k = ⊕_{i<k} A^i (X₀ ⊕ 膨脹源)`，用 RoB `zono_flowpi |
-| `forward_reach_nonlinear` | R31-38 | `center`, `mat_vec`, `radii` | 非線性前向可達集（以「中心軌跡 + 誤差盒」的一階 Taylor 模型），回傳每步的 `Box` |
-| `hj_profile` | R31-38 | — | 名詞 32：Hamilton–Jacobi 可達集（半 Lagrangian 上風格式） |
-| `hj_reach_1d` | R31-38 | `hj_profile`, `hj_stats` | 名詞 32 的演算法入口：算 `(可達集長度, 是否觸及不安全集)` |
-| `hj_stats` | R31-38 | — | 由剖面統計「可達集長度」與「是否觸及不安全區間」 |
-| `inductive_invariant_holds` | R31-38 | `step` | 名詞 37：歸納不變量（`I ⊆ S`、`x₀ ∈ I`、`Post(I) ⊆ I`） 走 RoB `inv_check_step`（樣本上檢查 `P( |
-| `linear` | R31-38 | `mat_vec` | 線性系統 `ẋ = Ax + Bu` 的建構子（Jacobian 為常數 A） |
-| `radii` | R31-38 | — | 盒子半徑 |
-| `rank_numeric` | R31-38 | — | 數值秩（以列主元的高斯消去 + 容差判定） |
-| `support_box` | R31-38 | — | 名詞 33：支援函數 `h_K(ℓ) = sup_{x∈K} ℓᵀx`（Zonotope / 盒 / 多面體通吃） |
-| `support_polytope` | R31-38 | — | 多面體（`Ax ≤ b`）的支援函數：以 RoB `polytope_pgd_min` 解 `min cᵀx`（`c = −ℓ`，`Q = 0`， 即純 |
-| `support_zono` | R31-38 | — | Zonotope 的支援函數（閉式）：`ℓᵀc + Σ_j ／ℓᵀg_j／` |
-| `theorem_controllability` | R31-38 | `controllability_matrix`, `mat_vec`, `rank_numeric`, `uniform` | 定理 `CT1`–`CT3`：可控性的三個等價刻面 |
-| `theorem_forward_backward` | R31-38 | `bkwd_reach_bs`, `fail`, `radii`, `rand_int` +1 | 定理 `FW1`–`FW2` / `BW1`：前向與後向的可達性對偶 |
-| `theorem_hj` | R31-38 | `hj_profile`, `hj_stats` | 定理 `HJ1`–`HJ2`：HJ 可達集的兩個可算事實 |
-| `theorem_inductive_invariant` | R31-38 | `inductive_invariant_holds`, `rand_int` | 定理 `IN1`–`IN2`：歸納不變量的三種「強度」 |
-| `theorem_support_function` | R31-38 | `support_box`, `support_zono`, `uniform`, `zono_to_box` | 定理 `SF1`–`SF3`：支援函數是集合的「完整座標」 |
-| `theorem_zonotope` | R31-38 | `contains`, `mat_vec`, `uniform`, `zono_area_2d` +1 | 名詞 31 的定理 `Z1`–`Z3`：Zonotope 集合傳播的三個結構定理 |
-| `volume` | R31-38 | — | 盒子的體積（Lebesgue 測度） |
-| `zono_area_2d` | R31-38 | `atan2_approx` | Zonotope 的真實面積（2 維）：把 `2ᵖ` 個生成元組合依「極角排序」串成邊界多邊形， 以鞋帶公式求面積 —— 這正是 `c + Σ(−1,1 |
-| `zono_from_box` | R31-38 | `center`, `radii` | 以「中心 + 生成元」造 Zonotope（走 RoB `zono_new`） |
-| `zono_to_box` | R31-38 | — | Zonotope 的區間包絡（走 RoB `zono_interval_hull`）轉回 `Box` |
-| `nagumo_check` | R38-39 | — | 名詞 38：前向不變集（Nagumo 判準） 對多面體 `S = {x : aᵢᵀx ≤ bᵢ}`，`S` 前向不變 ⟺ 對每個「作用中的約束」（`aᵢ |
-| `theorem_control_invariant` | R38-39 | `fail`, `popcount`, `viability_kernel` | 定理 `CI1`–`CI3`：控制不變性的三個結構性結論 |
-| `theorem_forward_invariant` | R38-39 | `fail`, `nagumo_check`, `uniform` | 定理 `FI1`–`FI2`：Nagumo 條件是必要且充分的 |
-| `viability_kernel` | R38-39 | — | 名詞 39：控制不變集（viability kernel） 離散化：把 `S` 切成 `n×n` 網格，每個格點可選 4 個控制 `(±1, ±1)`  |
-| `global_lipschitz` | R40-42 | — | 全域 Lipschitz 常數（數值上界）：`max_{‖v‖=1, x∈samples} ‖J(x)v‖`，用 RoB `spectral_norm` |
-| `local_lipschitz` | R40-42 | `uniform` | 名詞 41：局部 Lipschitz 條件 在球 `B(x₀, r)` 上的常數 `L_B = sup_{x∈B} ‖J(x)‖`；隨 `r -> 0`  |
-| `one_sided_lipschitz` | R40-42 | — | 單側 Lipschitz 常數（數值）：`max_{x≠y} ⟨f(x)−f(y), x−y⟩ / ‖x−y‖²`（樣本最大值，可為負） |
-| `scalar_one_sided` | R40-42 | — | 純量函式的單側 Lipschitz 常數：`sup_{x≠y} (f(x)−f(y))/(x−y)`（在 `[lo, hi]` 上用細網格逼近） |
-| `theorem_lipschitz` | R40-42 | `global_lipschitz`, `one_sided_lipschitz`, `scalar_one_sided`, `uniform` +1 | 定理 `LP1`–`LP4`：Lipschitz 的譜結構 |
-| `verify_lipschitz_pairs` | R40-42 | — | 名詞 40 的驗證：以 RoB `lip_verify_pair` 對「函式在兩點上的實際比值」逐對檢查 `／f(x)−f(y)／ ≤ L／x−y／`， |
-| `conditional_coverage` | R43-45 | `interval_cover` | 名詞 44：條件覆蓋率（依 `x` 分層，每層用自己的 quantile） 對每個 stratum `k`，用該層自己的分數做 quantile，再量測 |
-| `interval_cover` | R43-45 | — | 單點預測集：`C(x) = [ŷ − q, ŷ + q]`（對稱 conformal） |
-| `marginal_coverage` | R43-45 | `interval_cover` | 名詞 43：邊際覆蓋率（有限樣本保證） 給 n 個校準點與 `α`，`q̂ = conformal_quantile(scores, α)`（RoB 內 |
-| `selective_risk_bound` | R43-45 | — | 名詞 45：選擇性風險界限 給定信心分數 `conf` 與閾值 `τ`，`g(x) = accept if conf ≥ τ`； 風險 `R(g) =  |
-| `sorted_copy` | R43-45 | — | 升冪排序副本（插入排序，`n ≤ 512` 足夠；避免依賴可變/不可變排序 API 差異） |
-| `stratum_coverage` | R43-45 | `interval_cover` | 給定單一 `q`（全域 quantile）時的分層覆蓋，回傳 `(最小層覆蓋, 最大層覆蓋, 落差)` |
-| `theorem_risk_coverage` | R43-45 | `conditional_coverage`, `fail`, `interval_cover`, `marginal_coverage` +5 | 定理 `RC1`–`RC4`：覆蓋率的三層資訊階梯 |
-| `add` | 報表 | — | — |
-| `bb1` | 報表 | `from_tuples` | 1 狀態 BB：A: 0->1RH |
-| `bb2` | 報表 | `from_tuples` | 2 狀態 BB（6 步） |
-| `cert_row` | 報表 | — | 單條憑證 -> 表格列（`table_theorems` 與擴充層共用，消除重複碼） |
-| `extension_theorems` | 報表 | `theorem_clf`, `theorem_clf_sampled`, `theorem_cmi_identities`, `theorem_ecbf` +12 | 擴充層（名詞 16–30）：一鍵彙總全部新定理 |
-| `extension_theorems3` | 報表 | `theorem_control_invariant`, `theorem_controllability`, `theorem_forward_backward`, `theorem_forward_invariant` +6 | 擴充層（名詞 31–45）：可達性／不變量／Lipschitz／風險 |
-| `fmt_b4` | 報表 | — | B₄ 的單字元代號 |
-| `render` | 報表 | — | — |
-| `render_plain` | 報表 | — | 純文字（等寬欄寬）表格 |
-| `render_report` | 報表 | `cert_row`, `extension_theorems`, `extension_theorems3`, `render` +11 | 完整報告（Markdown），由 CLI 印出 |
-| `suite_stats` | 報表 | `extension_theorems`, `extension_theorems3`, `table_theorems` | 供 CLI 計時用：回傳 (通過數, 總數) |
-| `table_busy_beaver` | 報表 | `run_bounded` | Busy Beaver 與停機問題數值表 |
-| `table_entropy_scan` | 報表 | `dfz_family`, `ingleton_diff`, `region_scan` | 熵域掃描：DFZ 四原子族的 Ingleton 分數 |
-| `table_extension` | 報表 | `extension_theorems`, `table_extension_fn` | 擴充層表格（16 條新定理，全部由執行產生） |
-| `table_extension3` | 報表 | `extension_theorems3`, `table_extension_fn` | 名詞 31–45 的定理表 |
-| `table_extension_fn` | 報表 | `cert_row` | 把 `(標籤, 憑證)` 清單攤成表格（16 條與 15 條共用，避免重複碼） |
-| `table_feasibility` | 報表 | `farkas_search`, `pocs_project` | 約束可行集（POCS / Farkas） |
-| `table_kernel` | 報表 | `controlled_invariant_kernel`, `kernel_stats` | 控制不變核的網格剖面（大小 / 迭代 / 極大性） |
-| `table_logic` | 報表 | `fmt_b4`, `fmt_k3`, `kand`, `kimplies` +5 | 三值/四值真值表（K₃ 與 B₄ 並列） |
-| `table_pareto` | 報表 | `design_pareto` | 帕累托前緣 |
-| `table_reach_accuracy` | 報表 | `hybrid_reach_hull`, `step` | 可達性抽象精度表（區間抽象 vs 精確模擬） |
-| `table_theorems` | 報表 | `b4_theorem_suite`, `entropy_theorem_suite`, `halting_theorem_suite`, `hybrid_theorem_suite` +5 | 定理總表（全部由執行產生） |
-| `requirements` | 名詞表 | — | 四十五個數學名詞總表（靜態定義；實測數值見 `table_theorems`） |
-| `table_requirements` | 名詞表 | `requirements` | 名詞總表（Markdown） |
+| # | 函式 / 方法 | 所屬模組 | 呼叫的本專案函式 | 用途摘要 |
+|---:|---|---|---|---|
+| 1 | `is_finite` | 核心 (`r_core.mbt`) | — | 是否為有限浮點（以 `x - x == 0` 判斷，避免依賴特定 core 版本 API） |
+| 2 | `safe_log2` | 核心 (`r_core.mbt`) | — | 安全 log2：p <= 0 一律回 0（熵的 0 log 0 = 0 慣例），非有限值回 0 |
+| 3 | `is_nan` | 核心 (`r_core.mbt`) | — | （見同檔定理或型別說明） |
+| 4 | `clamp` | 核心 (`r_core.mbt`) | — | （見同檔定理或型別說明） |
+| 5 | `near` | 核心 (`r_core.mbt`) | — | 近似相等（絕對 + 相對混合容差） |
+| 6 | `fmt_fixed` | 核心 (`r_core.mbt`) | `scale`, `neg` | 固定小數位格式化（不依賴 printf；四捨五入，支援負數與 digits = 0） |
+| 7 | `pad` | 核心 (`r_core.mbt`) | `width` | 寬度固定的字串補白（表格排版用） |
+| 8 | `pad_left` | 核心 (`r_core.mbt`) | `width` | 左補白（數值欄位右對齊） |
+| 9 | `Cert::ok` | 核心 (`r_core.mbt`) | — | （見同檔定理或型別說明） |
+| 10 | `Cert::with_slack` | 核心 (`r_core.mbt`) | — | （見同檔定理或型別說明） |
+| 11 | `Cert::fail` | 核心 (`r_core.mbt`) | — | （見同檔定理或型別說明） |
+| 12 | `cert_and` | 核心 (`r_core.mbt`) | — | 憑證串接：全部成立才算成立；slack 取最小（最緊的瓶頸） |
+| 13 | `Cert::line` | 核心 (`r_core.mbt`) | — | 憑證轉單行報表（表格用） |
+| 14 | `Rng::new` | 核心 (`r_core.mbt`) | — | （見同檔定理或型別說明） |
+| 15 | `Rng::next_u64` | 核心 (`r_core.mbt`) | — | （見同檔定理或型別說明） |
+| 16 | `Rng::next_double` | 核心 (`r_core.mbt`) | `next_u64` | [0,1) 均勻分布 |
+| 17 | `Rng::uniform` | 核心 (`r_core.mbt`) | `next_double` | [lo, hi) 均勻分布 |
+| 18 | `Rng::normal` | 核心 (`r_core.mbt`) | `next_double` | 標準常態（Box–Muller，一階結果即可；測試僅需統計性質） |
+| 19 | `Rng::rand_int` | 核心 (`r_core.mbt`) | `next_u64` | 從整數 [0, n) 抽樣 |
+| 20 | `popcount` | 核心 (`r_core.mbt`) | — | 位元計數（UInt64）：`popcount`。放在核心層是因為名詞 37（k-歸納）與 |
+| 21 | `SumEv::from_atoms` | 核心 (`r_core.mbt`) | — | 由 n 個離散變數的原子權重建構子集熵向量。 |
+| 22 | `SumEv::from_bits` | 核心 (`r_core.mbt`) | `from_atoms` | 由「位元字串列表 + 權重」建構（方便寫測試與教學） |
+| 23 | `SumEv::entropy` | 核心 (`r_core.mbt`) | — | H(X_mask) |
+| 24 | `SumEv::cond_entropy` | 核心 (`r_core.mbt`) | `u`, `entropy` | [REQ-07] H(X_A ｜ X_B) = H(A ∪ B) - H(B)（Shannon 條件熵，Shannon 單位） |
+| 25 | `SumEv::chain_residual` | 核心 (`r_core.mbt`) | `entropy`, `cond_entropy` | [REQ-08] 鏈式法則殘差：H(X_A, X_B) - [H(X_A) + H(X_B ｜ X_A)]，應恆為 0 |
+| 26 | `SumEv::chain_residual3` | 核心 (`r_core.mbt`) | `entropy`, `cond_entropy` | [REQ-08] 三元鏈式分解殘差：H(A,B,C) = H(A) + H(B｜A) + H(C｜A,B) |
+| 27 | `SumEv::mutual_info` | 核心 (`r_core.mbt`) | `entropy` | 互資訊 I(X_A; X_B) = H(A) + H(B) - H(A ∪ B)（可能因浮點略負，夾回 0） |
+| 28 | `SumEv::cond_mutual_info` | 核心 (`r_core.mbt`) | `cond_entropy` | 條件互資訊 I(X_A; X_B ｜ X_C) |
+| 29 | `SumEv::triple_mi` | 核心 (`r_core.mbt`) | `entropy` | 三元互動資訊 I(A;B;C) = H(A)+H(B)+H(C)-H(AB)-H(AC)-H(BC)+H(ABC) |
+| 30 | `SumEv::ingleton_diff` | 核心 (`r_core.mbt`) | `cond_mutual_info`, `mutual_info` | [REQ-12] Ingleton 差 d(A,B,C,D) = I(A;B｜C) + I(A;B｜D) + I(C;D) - I(A;B)。 |
+| 31 | `SumEv::ingleton_score` | 核心 (`r_core.mbt`) | `entropy`, `ingleton_diff` | Ingleton 分數（Dougherty 等定義）：d / H(ABCD)，用於比較不同分布的「違反強度」 |
+| 32 | `SumEv::zhang_yeung_slack` | 核心 (`r_core.mbt`) | `mutual_info`, `entropy`, `cond_mutual_info` | [REQ-12] Zhang–Yeung 非 Shannon 型不等式裕度： |
+| 33 | `SumEv::convex_mix` | 核心 (`r_core.mbt`) | — | 時間共享（time-sharing）凸組合：熵域是凸錐，故 h_λ = λh₁ + (1−λ)h₂ 亦為（幾乎）熵向量。 |
+| 34 | `SumEv::dist_l1` | 核心 (`r_core.mbt`) | — | 熵向量的 L1 距離（用於「凸組合 / 時間共享」等定理的數值驗證） |
+| 35 | `SumEv::lin_form` | 核心 (`r_core.mbt`) | — | 以線性權重向量內積熵向量：sum_mask alpha[mask] * h[mask] |
+| 36 | `now_ms` | 核心 (`r_core.mbt`) | — | 舊版相容函式：固定回傳 499500，並非時鐘，不可用於計時。CLI 不再使用。 |
+| 37 | `K3::to_b4` | 01 Kleene (`r_kleene.mbt`) | — | K₃ → B₄ 嵌入（K₃ 的 B 在 K₃ 中不合法，但型別上保留以便與 B₄ 共用編碼） |
+| 38 | `B4::to_k3` | 01 Kleene (`r_kleene.mbt`) | — | B₄ → K₃：B（矛盾）投影為 U（未知）——「一致化投影」，是 B₄ 上的保守近似 |
+| 39 | `K3::encode` | 01 Kleene (`r_kleene.mbt`) | — | （見同檔定理或型別說明） |
+| 40 | `K3::decode` | 01 Kleene (`r_kleene.mbt`) | — | （見同檔定理或型別說明） |
+| 41 | `K3::new` | 01 Kleene (`r_kleene.mbt`) | `encode` | 建構並寫入 R1（與 RoB `@rt.trit_new` 相同暫存器語義） |
+| 42 | `of_bool` | 01 Kleene (`r_kleene.mbt`) | — | 從古典布林提升：true ↦ T，false ↦ F |
+| 43 | `K3::to_bool` | 01 Kleene (`r_kleene.mbt`) | — | 降回布林：只接受 T/F；U 以 `strict = true` 拒絕（回 None），否則回 None |
+| 44 | `K3::knot` | 01 Kleene (`r_kleene.mbt`) | `to_k3`, `to_b4` | 弱否認（weak negation, Kleene）：¬x |
+| 45 | `K3::kand` | 01 Kleene (`r_kleene.mbt`) | `to_k3`, `to_b4` | 強合取（min）：x ∧ y（委派 B₄，見 B4.4 子格封閉性） |
+| 46 | `K3::kor` | 01 Kleene (`r_kleene.mbt`) | `to_k3`, `to_b4` | 強析取（max）：x ∨ y（委派 B₄） |
+| 47 | `K3::kimplies` | 01 Kleene (`r_kleene.mbt`) | `knot`, `kor` | Kleene 蘊涵 x → y ≡ ¬x ∨ y（K₃ 的標準定義） |
+| 48 | `K3::kiff` | 01 Kleene (`r_kleene.mbt`) | `kimplies`, `kand` | 等價 x ↔ y ≡ (x → y) ∧ (y → x) |
+| 49 | `K3::le` | 01 Kleene (`r_kleene.mbt`) | `encode` | 資訊序（truth order ⊑）：U ⊑ T ⊑ B、U ⊑ F ⊑ B。 |
+| 50 | `theorem_involution` | 01 Kleene (`r_kleene.mbt`) | `ok`, `knot` | K3.1 對合定理：¬¬x = x（對全部三值列舉驗證） |
+| 51 | `theorem_de_morgan` | 01 Kleene (`r_kleene.mbt`) | `ok`, `kand`, `knot`, `kor` | K3.2 De Morgan 定理：¬(x ∧ y) = ¬x ∨ ¬y 且 ¬(x ∨ y) = ¬x ∧ ¬y |
+| 52 | `theorem_distributive` | 01 Kleene (`r_kleene.mbt`) | `ok`, `kand`, `kor` | K3.3 分配律：x ∧ (y ∨ z) = (x ∧ y) ∨ (x ∧ z) |
+| 53 | `theorem_excluded_middle` | 01 Kleene (`r_kleene.mbt`) | `u`, `kor`, `knot`, `t`, `f`, `ok` | K3.4 排中律失效：x ∨ ¬x = U 當 x = U；= T 當 x ∈ {T,F}。 |
+| 54 | `theorem_monotone` | 01 Kleene (`r_kleene.mbt`) | `ok`, `le`, `kand`, `kor` | K3.5 單調性：x ⊑ y ⇒ (x ∧ z) ⊑ (y ∧ z) 與 (x ∨ z) ⊑ (y ∨ z) |
+| 55 | `k3_fold` | 01 Kleene (`r_kleene.mbt`) | `kand`, `kor` | 三值向量的水平摺疊（forall = 合取、exists = 析取）。 |
+| 56 | `theorem_fold_split` | 01 Kleene (`r_kleene.mbt`) | `k3_fold`, `kand`, `ok` | K3.6 摺疊的么半群定理：合取摺疊具結合律與單位元 T； |
+| 57 | `theorem_classical_embedding` | 01 Kleene (`r_kleene.mbt`) | `ok`, `of_bool`, `kand`, `to_bool`, `kor`, `knot` | K3.7 古典嵌入定理：把 T/F 解讀為 Bool 後，∧/∨/¬ 與古典邏輯一致。 |
+| 58 | `k3_gate` | 01 Kleene (`r_kleene.mbt`) | — | 三值路由閘門：T/F/U 各路由一路，B 矛盾態拒絕（回 Err）。 |
+| 59 | `K3::to_rt` | 01 Kleene (`r_kleene.mbt`) | — | 與 RoB 執行期互轉：K₃ → @rt.Trit（同編碼，零轉換成本語義） |
+| 60 | `of_rt` | 01 Kleene (`r_kleene.mbt`) | `t` | @rt.Trit → K₃ |
+| 61 | `cross_check_rt` | 01 Kleene (`r_kleene.mbt`) | `ok`, `to_rt`, `of_rt`, `kand`, `kor`, `knot` | K3.10 與 RoB 執行期的等價性（限定於閉合域）： |
+| 62 | `theorem_closure_domain` | 01 Kleene (`r_kleene.mbt`) | `knot`, `kand`, `kor`, `to_rt`, `of_rt` | K3.9 閉合域與雙實作差異定理： |
+| 63 | `theorem_iff_consistency` | 01 Kleene (`r_kleene.mbt`) | `ok`, `kiff` | K3.8 等價的一致性（Kleene 等價 = 「值相等」的弱形式）： |
+| 64 | `k3_theorem_suite` | 01 Kleene (`r_kleene.mbt`) | `theorem_involution`, `theorem_de_morgan`, `theorem_distributive`, `theorem_excluded_middle`, `theorem_monotone`, `theorem_fold_split` +… | 一次跑完 K₃ 全部定理，回傳清單（報表用） |
+| 65 | `fmt_k3` | 01 Kleene (`r_kleene.mbt`) | — | K₃ 的單字元代號（CLI 輸出與報告表格用） |
+| 66 | `L3::of` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | — | （見同檔定理或型別說明） |
+| 67 | `L3::f` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | — | （見同檔定理或型別說明） |
+| 68 | `L3::u` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | — | （見同檔定理或型別說明） |
+| 69 | `L3::t` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | — | （見同檔定理或型別說明） |
+| 70 | `L3::of_k3` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | `f`, `u`, `t` | 從 K₃ 映射到 Ł₃：F↦0、U↦½、T↦1（B 無對應 ⇒ Err） |
+| 71 | `L3::to_k3` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | — | 三值化（以 ½ 為界）：> ⅔ ⇒ T、< ⅓ ⇒ F、否則 U（用於從連續結果取回三值） |
+| 72 | `luka_tnorm` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | — | 強合取（Łukasiewicz t-norm）：x ⊙ y = max(0, x + y − 1) |
+| 73 | `luka_and_min` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | — | 弱合取（min）：Ł₃ 的另一個合取（Kleene 式） |
+| 74 | `luka_or` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | — | 析取（max） |
+| 75 | `luka_not` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | — | 否定 ¬x = 1 − x |
+| 76 | `luka_implies` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | — | 蘊涵（residuum）x → y = min(1, 1 − x + y) |
+| 77 | `luka_iff` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | `luka_implies`, `luka_tnorm` | 雙條件（x → y) ⊙ (y → x) |
+| 78 | `theorem_residuation` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | `ok`, `luka_tnorm`, `luka_implies` | L1 伴隨（residuation）定理：x ⊙ y ≤ z ⟺ y ≤ (x → z)，在 [0,1]² × [0,1] 網格上全枚舉 |
+| 79 | `theorem_tnorm_monoid` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | `ok`, `luka_tnorm` | L2 t-norm 么半群定理：⊙ 交換、結合、單位元 1、零化元 0 |
+| 80 | `theorem_maximality` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | `ok`, `luka_implies`, `luka_tnorm` | L3 前伴隨的最大性：x → y 是使 x ⊙ z ≤ y 的最大 z |
+| 81 | `theorem_double_negation` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | `ok`, `luka_not` | L4 對合定理：¬¬x = x |
+| 82 | `theorem_excluded_middle_degree` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | `ok`, `luka_or`, `luka_not` | L5 排中律以程度成立：x ∨ ¬x = max(x, 1−x) ≥ ½（僅在 x ∈ {0,1} 時等於 1） |
+| 83 | `theorem_k3_vs_l3` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | `kand`, `luka_tnorm`, `kor`, `luka_or`, `kiff`, `luka_iff` +… | L6 與 Kleene 的差異定理：在三值 {0,½,1} 上， |
+| 84 | `theorem_discretization_closed` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | `fail`, `ok`, `luka_tnorm`, `luka_implies` | L7 連續化定理：把 [0,1] 切成 n 等份，對 n = 2 得到經典三值 Ł₃； |
+| 85 | `cross_check_rt_luka` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | `ok`, `luka_implies` | 與 RoB 執行期的一致性（差異測試）：robmath 的 `luka_implies` 與 |
+| 86 | `l3_truth_table` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | `luka_and_min`, `luka_tnorm`, `luka_or`, `luka_implies` | （見同檔定理或型別說明） |
+| 87 | `luka_theorem_suite` | 02 Łukasiewicz (`r_lukasiewicz.mbt`) | `theorem_residuation`, `theorem_tnorm_monoid`, `theorem_maximality`, `theorem_double_negation`, `theorem_excluded_middle_degree`, `theorem_k3_vs_l3` +… | Łukasiewicz 定理套件 |
+| 88 | `B4::encode` | 03 Belnap (`r_belnap.mbt`) | — | （見同檔定理或型別說明） |
+| 89 | `B4::decode` | 03 Belnap (`r_belnap.mbt`) | — | （見同檔定理或型別說明） |
+| 90 | `B4::pos` | 03 Belnap (`r_belnap.mbt`) | `encode` | （見同檔定理或型別說明） |
+| 91 | `B4::neg` | 03 Belnap (`r_belnap.mbt`) | `encode` | （見同檔定理或型別說明） |
+| 92 | `B4::new` | 03 Belnap (`r_belnap.mbt`) | `encode` | （見同檔定理或型別說明） |
+| 93 | `B4::knot` | 03 Belnap (`r_belnap.mbt`) | `decode`, `neg`, `pos` | 四值否定（De Morgan 否定）：交換 pos / neg |
+| 94 | `B4::kand` | 03 Belnap (`r_belnap.mbt`) | `encode`, `pos`, `neg`, `decode` | 真值序合取（meet_t） |
+| 95 | `B4::kor` | 03 Belnap (`r_belnap.mbt`) | `encode`, `pos`, `neg`, `decode` | 真值序析取（join_t） |
+| 96 | `B4::kimplies` | 03 Belnap (`r_belnap.mbt`) | `knot`, `kor` | 蘊涵 x → y ≡ ¬x ∨ y（B₄ 的 material implication） |
+| 97 | `B4::oplus` | 03 Belnap (`r_belnap.mbt`) | `decode`, `encode` | 知識序併集 ⊕：證據取聯集（consensus / 累積觀測） |
+| 98 | `B4::otimes` | 03 Belnap (`r_belnap.mbt`) | `decode`, `encode` | 知識序交集 ⊗：只保留一致證據（gullibility / 交叉確認） |
+| 99 | `B4::le_t` | 03 Belnap (`r_belnap.mbt`) | `pos`, `neg` | 真值序 ≤_t |
+| 100 | `B4::le_k` | 03 Belnap (`r_belnap.mbt`) | `pos`, `neg` | 知識序 ≤_k（證據包含） |
+| 101 | `B4::info_rank` | 03 Belnap (`r_belnap.mbt`) | `pos`, `neg` | 知識序高度（到 U 的距離）：0,1,2 —— 有限鏈長度見證 |
+| 102 | `theorem_truth_lattice` | 03 Belnap (`r_belnap.mbt`) | `ok`, `kand`, `kor` | B4.1a 分配格：(B₄,∧,∨) 滿足交換、結合、吸收、分配（4³ = 64 組全枚舉） |
+| 103 | `theorem_knowledge_lattice` | 03 Belnap (`r_belnap.mbt`) | `ok`, `oplus`, `otimes` | B4.1b 知識格：(B₄,⊕,⊗) 亦為分配格 —— 同一位元平面上的第二個格結構 |
+| 104 | `theorem_de_morgan_b4` | 03 Belnap (`r_belnap.mbt`) | `ok`, `knot`, `kand`, `kor`, `le_t`, `pos` +… | B4.2 De Morgan + 對合：¬ 保 ≤_k（pos/neg 皆被交換後次序一致）， |
+| 105 | `theorem_interlacing` | 03 Belnap (`r_belnap.mbt`) | `ok`, `le_k`, `kand`, `le_t`, `oplus` | B4.3 交錯性：∧ 對 ≤_k 單調、⊕ 對 ≤_t 單調 —— 雙格的「黏合」性質 |
+| 106 | `theorem_k3_sublattice` | 03 Belnap (`r_belnap.mbt`) | `ok`, `knot`, `kand`, `kor` | B4.4 K₃ ⊂ B₄：去掉 B 後封閉於 ∧/∨/¬ |
+| 107 | `theorem_accumulation_converges` | 03 Belnap (`r_belnap.mbt`) | `ok`, `oplus`, `le_k`, `info_rank` | B4.5 證據累積收斂：對任意起始值與任意輸入序列， |
+| 108 | `theorem_chain_length` | 03 Belnap (`r_belnap.mbt`) | `le_k` | B4.6 知識序鏈長 ≤ 3：U ⊑ F,T ⊑ B（任何 ≤_k 上升鏈長度 ≤ 3） |
+| 109 | `theorem_projection` | 03 Belnap (`r_belnap.mbt`) | `ok`, `to_k3`, `kand`, `kor`, `knot` | B4.7 保守投影 τ : B₄ → K₃（B ↦ U）。 |
+| 110 | `b4_theorem_suite` | 03 Belnap (`r_belnap.mbt`) | `theorem_truth_lattice`, `theorem_knowledge_lattice`, `theorem_de_morgan_b4`, `theorem_interlacing`, `theorem_k3_sublattice`, `theorem_accumulation_converges` +… | B₄ 全部定理套件 |
+| 111 | `b4_vote` | 03 Belnap (`r_belnap.mbt`) | `oplus` | 四值「多數表決」：把 n 個觀測以 ⊕ 累積後做知識投影。 |
+| 112 | `theorem_vote_monotone` | 03 Belnap (`r_belnap.mbt`) | `ok`, `b4_vote`, `le_k` | 衍生定理（投票單調性）：增加觀測只會使知識序上升，永不倒退 |
+| 113 | `Hybrid::new` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | — | [REQ-04/05/06] 構造混成系統（守衛需嚴格遞增，模式數 = 守衛數 + 1） |
+| 114 | `Hybrid::mode_of` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | — | [REQ-06] 模式選擇律（state-feedback switching law）：守衛帶間距 = 模式 |
+| 115 | `Hybrid::flow_step` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | — | [REQ-04] 在固定模式下演化一步（連續流之離散化）：x⁺ = a_m x + b_m |
+| 116 | `Hybrid::step` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `mode_of`, `flow_step` | [REQ-05] 離散跳變映射（jump map）：流一步 + 依守衛重選模式， |
+| 117 | `switch_control_law` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | — | [REQ-06] 受控切換（controlled switching）：外部命令 mode_cmd 與最小駐留時間 dwell_min |
+| 118 | `Hybrid::simulate` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `mode_of`, `step` | 模擬 n 步，回傳軌跡 [(state, mode)] |
+| 119 | `Hybrid::analyze` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `mode_of`, `step`, `grow` | 軌跡分析（不含列印，方便測試） |
+| 120 | `theorem_flow_semigroup` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `t`, `mid`, `with_slack` | H1 流么半群定理：對模式 (a,b)，φ_t 以「t 步」表示， |
+| 121 | `theorem_scaling_commutes` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `with_slack` | H2 縮放交換律：把「大步 m」細分為 k 小步後，終點與一次性大步一致 |
+| 122 | `theorem_dwell_bounded_switching` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `rand_int`, `switch_control_law` | H3 駐留時間 ⇒ 切換次數上界：任何滿足 dwell ≥ d_min 的軌跡， |
+| 123 | `theorem_switching_partition` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `ok`, `mode_of` | H4 模式為狀態的階梯函數：mode_of 在守衛之外為常數，於守衛處恰跳一階。 |
+| 124 | `theorem_bounded_or_escape` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `analyze`, `ok` | H6 收斂/逃逸二分：若所有模式 ｜a_m｜ ≤ 1 且 ｜b_m｜ 有界，則軌跡有界； |
+| 125 | `Hybrid::hybrid_post_interval` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | — | 1 維區間可達上近似：J⁺ = hull( ⋃_m (a_m·J + b_m) ) ∪ (守衛落在 J 內者) |
+| 126 | `Hybrid::hybrid_reach_hull` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `hybrid_post_interval` | H7 可達集上近似（不動點迭代）：反覆 J ← hull(J, post(J)) 直到收斂或燃料耗盡。 |
+| 127 | `theorem_reach_not_monotone` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `step`, `hybrid_post_interval` | H8 抽象間隙定理：逐點後繼映射 step: S → S 不是單調的 |
+| 128 | `WaterTank::new` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | — | （見同檔定理或型別說明） |
+| 129 | `WaterTank::control` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | — | [REQ-06] 滯環控制律（離散安全版）：回傳 (泵開關 σ, 下一水位)。 |
+| 130 | `WaterTank::simulate` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `control` | 模擬水位控制 n 步 |
+| 131 | `tank_invariance` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `ok` | H5 正不變性（Nagumo）：以 RoB 的 `@rt.nagumo_pos_inv` 在區間 [low, high] |
+| 132 | `theorem_discrete_overshoot` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `ok`, `uniform`, `simulate` | H5' 離散取樣的可不變性條件：以 300 組隨機 (dt·inflow, high-low) 組合， |
+| 133 | `theorem_bounded_horizon_gap` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | — | H9 有限步可達 ≠ 可達（Zhang 型）：取 x⁺ = x + 1/(x+2) 這類「每步變小但總和發散」的 |
+| 134 | `doubling_map` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | — | 離散跳變映射（[REQ-05] 的純離散面）：倍角映射 x ↦ (2x) mod 1 |
+| 135 | `iterate_map` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `f` | （見同檔定理或型別說明） |
+| 136 | `lyapunov_estimate` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `f` | 數值 Lyapunov 指數估計（用相鄰軌道分離率，renormalize 每步） |
+| 137 | `theorem_chaos_vs_contraction` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `lyapunov_estimate`, `doubling_map`, `ok` | H10 混沌見證：倍角映射的 Lyapunov 指數 ≈ ln 2；反之收縮映射 ≈ ln 0.5。 |
+| 138 | `hybrid_theorem_suite` | 04-06 混成/跳變/切換 (`r_hybrid.mbt`) | `theorem_flow_semigroup`, `theorem_scaling_commutes`, `theorem_dwell_bounded_switching`, `theorem_switching_partition`, `theorem_bounded_or_escape`, `theorem_reach_not_monotone` +… | 混成系統全部定理性質套件 |
+| 139 | `joint_transpose` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | — | [REQ-07] 條件香農熵 H(X｜Y)、[REQ-08] 熵鏈式法則、 |
+| 140 | `cond_entropy_xy` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `cond_entropy`, `joint_transpose` | [REQ-07] H(X｜Y)：以「轉置 + RoB 官方實作」精確計算，避免自寫一份而失去交叉驗證價值 |
+| 141 | `cond_entropy_yx` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `cond_entropy` | H(Y｜X)：直接呼叫 RoB（其 nx 為「給定」變數） |
+| 142 | `chain_cert` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `cond_entropy_xy`, `cond_entropy_yx`, `mutual_info` | 對任意離散聯合分布計算 E2/E4，全部以 RoB 執行期為基準 |
+| 143 | `theorem_cond_entropy_nonneg` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `chain_cert`, `with_slack` | E1 非負性定理：任意離散聯合分布上 H(X｜Y) ≥ 0 且 H(Y｜X) ≥ 0 |
+| 144 | `theorem_chain_rule` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `chain_cert`, `with_slack` | E2 鏈式法則定理（兩個方向） |
+| 145 | `theorem_cond_entropy_symmetry` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `chain_cert`, `with_slack` | E4 對稱差定理：H(X｜Y) - H(Y｜X) = H(X) - H(Y) |
+| 146 | `theorem_conditioning_reduces` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `chain_cert`, `mutual_info` | E3 條件化不增熵：H(X｜Y) ≤ H(X) ⟺ I(X;Y) ≥ 0 |
+| 147 | `theorem_dpi` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `mutual_info`, `with_slack`, `fail` | E8 資料處理不等式（DPI）：以馬可夫鏈 X → Y → Z 構造三次，驗證 I(X;Z) ≤ I(X;Y) |
+| 148 | `gaussian_entropy` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `mat_det_1` | 多維高斯：h = ½ ln((2πe)^n det Σ) |
+| 149 | `mat_det_1` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `f` | 以高斯消去法算行列式（附部分選主元）；維度上限 4，避免引入大型依賴 |
+| 150 | `schur_complement_2x2` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | — | 2×2 分塊 Schur 補：Σ_{X｜Y} = Σ_XX - Σ_XY Σ_YY⁻¹ Σ_YX |
+| 151 | `diff_chain_cert` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `at`, `schur_complement_2x2`, `gaussian_entropy`, `chain_residual` | 對 4 維高斯（X 為前 2 維、Y 為後 2 維）計算 E5/E6 |
+| 152 | `theorem_diff_chain` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `diff_chain_cert`, `with_slack`, `chain_residual`, `fail` | E5 差分熵鏈式法則定理 |
+| 153 | `theorem_fischer` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `diff_chain_cert`, `with_slack`, `fail` | E6 Fischer 不等式（Hadamard 推廣）：det Σ ≤ det Σ_XX · det Σ_YY |
+| 154 | `theorem_diff_entropy_negative` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `gaussian_entropy` | E1' 連續熵可為負：高斯 N(0, σ²) 的 h = ½ ln(2πeσ²) < 0 ⟺ σ² < 1/(2πe)。 |
+| 155 | `theorem_linear_transform_shift` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `at`, `gaussian_entropy`, `mat_det_1`, `with_slack` | E7 線性變換平移定理：h(AX) = h(X) + ln｜det A｜（以 2 維高斯驗證） |
+| 156 | `region_probe` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `entropy`, `t`, `ingleton_diff`, `ingleton_score`, `zhang_yeung_slack` | （見同檔定理或型別說明） |
+| 157 | `dfz_family` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `t`, `from_atoms` | Dougherty–Freiling–Zeger 四原子分布族（參數 t ∈ [0, 0.5]）： |
+| 158 | `theorem_ingleton_not_shannon` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `dfz_family`, `region_probe`, `ingleton_diff`, `zhang_yeung_slack`, `ingleton_score`, `fail` | E9 定理：在 t=0.15 的分布上，Shannon 型全成立、Ingleton 為負 |
+| 159 | `region_scan` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `t`, `dfz_family`, `ingleton_score` | E10 熵域「非多面體」的計算呈現（Matúš 2007）： |
+| 160 | `region_min_score` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `region_scan`, `t` | 掃描中最小的 Ingleton 分數（(t*, score*)） |
+| 161 | `theorem_entropy_region_convex` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `neg`, `dfz_family`, `fail`, `from_atoms`, `ingleton_diff`, `ok` +… | E11 熵域凸性定理：λh₁ + (1−λ)h₂ 仍為熵向量（時間共享）， |
+| 162 | `theorem_triple_interaction_negative` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `from_atoms`, `triple_mi`, `mutual_info`, `fail` | E12 三元互動資訊可為負：I(A;B;C) = H(A)+H(B)+H(C)−H(AB)−H(AC)−H(BC)+H(ABC)。 |
+| 163 | `theorem_entropy_metric` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `dfz_family`, `fail`, `dist_l1`, `with_slack` | E13 熵向量的 L1 度量三角不等式：以 3 個分布檢查 d(h₁,h₃) ≤ d(h₁,h₂)+d(h₂,h₃)。 |
+| 164 | `theorem_from_bits_equivalence` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `dfz_family`, `fail`, `from_bits`, `dist_l1`, `with_slack`, `from_atoms` | E14 位元原子輸入 API 的正確性：`from_bits` 與 `from_atoms` 必須給出同一個熵向量 |
+| 165 | `entropy_theorem_suite` | 07-09 條件熵/鏈式/差分熵 (`r_entropy.mbt`) | `theorem_cond_entropy_nonneg`, `theorem_chain_rule`, `theorem_cond_entropy_symmetry`, `theorem_conditioning_reduces`, `theorem_dpi`, `theorem_diff_chain` +… | 熵相關定理套件 |
+| 166 | `TM::new` | 10 停機問題 (`r_halting.mbt`) | — | （見同檔定理或型別說明） |
+| 167 | `TM::from_tuples` | 10 停機問題 (`r_halting.mbt`) | — | 從可讀的 5 元組陣列建構（便於在報告中並列展示） |
+| 168 | `bb3` | 10 停機問題 (`r_halting.mbt`) | `from_tuples` | [D1] BB(3) 冠軍（Radó S 慣例：14 步、6 個 1） |
+| 169 | `bb4` | 10 停機問題 (`r_halting.mbt`) | `from_tuples` | [D1] BB(4) 冠軍（Brady 1966）：107 步、13 個 1 |
+| 170 | `bb5` | 10 停機問題 (`r_halting.mbt`) | `from_tuples` | [D1] BB(5) 冠軍（Marxen–Buntrock）：47,176,870 步、4098 個 1 |
+| 171 | `timer_machine` | 10 停機問題 (`r_halting.mbt`) | `from_tuples` | 「計時器」機器：恰在第 k 步停機（k 個狀態，鏈式前進） |
+| 172 | `RunVerdict::to_k3` | 10 停機問題 (`r_halting.mbt`) | — | 核心洞見：停機判定的輸出天然是 K₃ 值，而非布林值。 |
+| 173 | `Tape::blank` | 10 停機問題 (`r_halting.mbt`) | — | （見同檔定理或型別說明） |
+| 174 | `Tape::at` | 10 停機問題 (`r_halting.mbt`) | — | （見同檔定理或型別說明） |
+| 175 | `Tape::grow` | 10 停機問題 (`r_halting.mbt`) | — | （見同檔定理或型別說明） |
+| 176 | `Tape::write_head` | 10 停機問題 (`r_halting.mbt`) | `grow` | （見同檔定理或型別說明） |
+| 177 | `Tape::ones` | 10 停機問題 (`r_halting.mbt`) | — | （見同檔定理或型別說明） |
+| 178 | `TM::config_hash` | 10 停機問題 (`r_halting.mbt`) | — | 配置雜湊（含紙帶內容、磁頭位置、狀態）；用於週期偵測 |
+| 179 | `TM::run_bounded` | 10 停機問題 (`r_halting.mbt`) | `blank`, `at`, `write_head`, `ones` | 有界執行（不做週期偵測）：用於 Busy Beaver 驗證等「大步數」場合 |
+| 180 | `TM::run_with_cycle` | 10 停機問題 (`r_halting.mbt`) | `blank`, `config_hash`, `at`, `write_head`, `ones` | 帶週期偵測的執行：只要配置重複即認證不停機（回傳週期長度）。 |
+| 181 | `semi_halt_decide` | 10 停機問題 (`r_halting.mbt`) | `run_with_cycle`, `to_k3`, `encode` | 半判定器：只回報 T / F（有見證時）與 U（其餘），並在 RoB 的燃料機制下運作。 |
+| 182 | `theorem_busy_beaver` | 10 停機問題 (`r_halting.mbt`) | `bb3`, `run_bounded`, `bb4`, `with_slack`, `fail` | [D1] Busy Beaver 數值定理：以模擬結果核對文獻值 |
+| 183 | `theorem_bb5` | 10 停機問題 (`r_halting.mbt`) | `bb5`, `run_bounded`, `with_slack`, `fail` | [D1+] BB(5) 冠軍：47,176,870 步 —— 首度呼叫實跑 47,176,870 步並快取結果，消除同行程內報表與統計重複重跑 |
+| 184 | `theorem_bb_implies_halt_decider` | 10 停機問題 (`r_halting.mbt`) | `ok`, `timer_machine`, `t`, `fail`, `run_bounded` | [D2] BB 不可計算定理（可執行版）： |
+| 185 | `theorem_bounded_decider_fails` | 10 停機問題 (`r_halting.mbt`) | `ok`, `timer_machine`, `t`, `fail`, `run_bounded`, `to_k3` | [D3] 有界判定器必錯定理：對任意燃料 B（1..24）， |
+| 186 | `theorem_bb_strictly_increasing` | 10 停機問題 (`r_halting.mbt`) | `ok` | 反鴿籠 / 加速定理：對所有 n，S(n+1) > S(n)（BB 嚴格遞增） |
+| 187 | `omega_lower_bound` | 10 停機問題 (`r_halting.mbt`) | `int_pow`, `ceil_log2`, `decode_machine`, `run_bounded` | [D5] Chaitin Ω 的計算下界： |
+| 188 | `int_pow` | 10 停機問題 (`r_halting.mbt`) | — | 整數次方（避免浮點誤差影響枚舉上界） |
+| 189 | `ceil_log2` | 10 停機問題 (`r_halting.mbt`) | — | ⌈log₂(x)⌉（x ≥ 1） |
+| 190 | `decode_machine` | 10 停機問題 (`r_halting.mbt`) | — | 由編號 e 解碼出 n 狀態機器：第 i 格 = e 的 4(n+1) 進位展開 |
+| 191 | `theorem_omega_monotone` | 10 停機問題 (`r_halting.mbt`) | `omega_lower_bound`, `ok` | [D5] Ω 下界單調定理：L_1 ≤ L_2 ≤ … ≤ 1 |
+| 192 | `rice_bridge` | 10 停機問題 (`r_halting.mbt`) | — | [D6] Rice 定理橋接：以 RoB 的 `@rt.rice_overapprox` 把 |
+| 193 | `halting_theorem_suite` | 10 停機問題 (`r_halting.mbt`) | `theorem_busy_beaver`, `theorem_bb_implies_halt_decider`, `theorem_bounded_decider_fails`, `theorem_bb_strictly_increasing`, `theorem_omega_monotone`, `rice_bridge` | 停機問題定理套件（不含 D1+ 的 4700 萬步模擬） |
+| 194 | `graph_reach_lfp` | 11 混成可達性 (`r_reach.mbt`) | — | [REQ-11] 非線性混成系統可達性不可判定性 |
+| 195 | `graph_co_reach` | 11 混成可達性 (`r_reach.mbt`) | — | [R1] 反向可達（能到達 target 的狀態集）：同樣是最大不動點 |
+| 196 | `theorem_kleene_fixpoint` | 11 混成可達性 (`r_reach.mbt`) | `ok`, `graph_reach_lfp` | [R1] 不動點定理認證：對 DAG、有環、自環三種圖，檢查 |
+| 197 | `theorem_galois_adjunction` | 11 混成可達性 (`r_reach.mbt`) | `graph_pre_universal` | [R2] 兩個正確的伴隨關係（此處修正了一個常見誤述）： |
+| 198 | `graph_pre_universal` | 11 混成可達性 (`r_reach.mbt`) | `u` | 全稱前驅：pre_∀(Y) = {u ｜ adj[u] ⊆ Y} |
+| 199 | `theorem_interval_soundness` | 11 混成可達性 (`r_reach.mbt`) | `ok`, `uniform`, `hybrid_post_interval`, `step` | [R3] 抽象健全性：區間抽象 post# ⊇ post∘γ。 |
+| 200 | `theorem_sampling_incomplete` | 11 混成可達性 (`r_reach.mbt`) | `t` | [R4] 抽樣不完備定理：任意固定取樣步長 dt，都存在「寬度 < dt」的危險窗， |
+| 201 | `Minsky::new` | 11 混成可達性 (`r_reach.mbt`) | `t` | （見同檔定理或型別說明） |
+| 202 | `Minsky::step` | 11 混成可達性 (`r_reach.mbt`) | `t` | 單步：回傳 (下一步狀態, 是否已停機) |
+| 203 | `Minsky::run_from` | 11 混成可達性 (`r_reach.mbt`) | `step` | 由指定初始計數值執行（用於把輸入載入計數器，避免「前導 Inc 使跳躍目標位移」的陷阱） |
+| 204 | `Minsky::run` | 11 混成可達性 (`r_reach.mbt`) | `step` | 有界執行（回傳 (pc, c0, c1, 是否停機, 已跑步數)） |
+| 205 | `counter_doubler` | 11 混成可達性 (`r_reach.mbt`) | — | [R5] 不可判定性歸約（建構式）： |
+| 206 | `theorem_counter_doubler` | 11 混成可達性 (`r_reach.mbt`) | `counter_doubler`, `ok`, `run_from` | [R5] 定理：`counter_doubler` 對所有輸入 c0 = k（0..12）皆停機，且 c1 = 2k， |
+| 207 | `minsky_cycle_witness` | 11 混成可達性 (`r_reach.mbt`) | `step` | 計數器機器的不停機見證：`DecJz(0,0)` 在 c0=0 時自跳 ⇒ 無限迴圈， |
+| 208 | `theorem_minsky_cycle` | 11 混成可達性 (`r_reach.mbt`) | `minsky_cycle_witness`, `with_slack`, `fail` | [R5] 不可判定性認證：以「自跳迴圈」機器展示週期見證 → 判為 F（不停機） |
+| 209 | `theorem_decidable_fragment` | 11 混成可達性 (`r_reach.mbt`) | `graph_reach_lfp`, `ok`, `step` | [R6] 可判定片段：1 維、時間不變、守衛單調 ⇒ 以守衛把狀態軸切成有限格， |
+| 210 | `reach_theorem_suite` | 11 混成可達性 (`r_reach.mbt`) | `theorem_kleene_fixpoint`, `theorem_galois_adjunction`, `theorem_interval_soundness`, `theorem_sampling_incomplete`, `theorem_counter_doubler`, `theorem_minsky_cycle` +… | 可達性定理套件（把全部定理一次跑完） |
+| 211 | `theorem_cegar_terminates` | 11 混成可達性 (`r_reach.mbt`) | `ok`, `cegar_loop`, `step` | [R7] CEGAR 終止定理：細分只會使抽象更精確，故在有限精度下必終止； |
+| 212 | `concrete_counterexample` | 11 混成可達性 (`r_reach.mbt`) | `step` | CEGAR 骨架（反例導引抽象細化）： |
+| 213 | `cegar_loop` | 11 混成可達性 (`r_reach.mbt`) | `hybrid_reach_hull`, `concrete_counterexample` | （見同檔定理或型別說明） |
+| 214 | `MultiObjective::eval` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `f` | （見同檔定理或型別說明） |
+| 215 | `theorem_feasible_convex` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `ok`, `uniform` | [I1] 凸性定理：多面體上的最大違反量 v(x) = max_i (a_iᵀx - b_i) 為凸函數， |
+| 216 | `pocs_project` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `at` | [I2] POCS 收斂定理：交替投影到各半空間收斂 ⟺ 交集非空。 |
+| 217 | `theorem_pocs` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `pocs_project` | [I2] 定理：可行多面體必收斂；不可行多面體必在有限步內停止下降。 |
+| 218 | `farkas_search` | 13-14 可行集/帕累托 (`r_opt.mbt`) | — | （見同檔定理或型別說明） |
+| 219 | `theorem_farkas` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `farkas_search` | [I3] 定理：空集必找到 Farkas 憑證；非空集必找不到（雙向檢查） |
+| 220 | `theorem_kkt` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `t`, `at`, `with_slack`, `fail` | [I4] KKT 充分性：以 RoB `@rt.kkt_verify` 認證「可行 + 梯度 + 互補鬆弛」 |
+| 221 | `dominates` | 13-14 可行集/帕累托 (`r_opt.mbt`) | — | [P3] 支配關係：z 弱支配 w ⟺ ∀i, z_i ≤ w_i（最小化慣例） |
+| 222 | `strictly_dominates` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `dominates` | 嚴格支配（至少一維嚴格小） |
+| 223 | `theorem_dominance_partial_order` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `ok`, `dominates` | [P3] 定理：支配關係具傳遞性與自反性，且反對稱於等價類 ⇒ 偏序 |
+| 224 | `pareto_front` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `strictly_dominates` | 由有限點集計算 Pareto 前緣（最小化慣例；O(n²) 支配篩選） |
+| 225 | `scalarization_scan` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `pareto_front` | 以 w ∈ (0,1) 的加權和掃描，標記每個 Pareto 點是否為「支撐點」 |
+| 226 | `theorem_weighted_sum_gap` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `scalarization_scan` | [P1] 定理：存在非凸 Pareto 集使加權和法漏掉某些點 |
+| 227 | `theorem_pareto_disconnected` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `pareto_front` | [P2] Pareto 集可不連通：兩團互不支配的點陣，中間由被支配點隔開 |
+| 228 | `design_pareto` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `pareto_front` | [P2'] 多目標目標函數的 Pareto 前緣（連續版）：以加權和掃描 + 支配篩選 |
+| 229 | `theorem_pareto_monotone` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `pareto_front`, `ok`, `dominates` | [P4] 可行集單調性：P ⊆ P' ⇒ Pareto(P) ⊆ Pareto(P') 的像（以包含檢查） |
+| 230 | `GridGame::new` | 13-14 可行集/帕累托 (`r_opt.mbt`) | — | 建立 2 維網格控制系統（含邊界與動作集） |
+| 231 | `GridGame::center_x` | 13-14 可行集/帕累托 (`r_opt.mbt`) | — | 格中心座標 |
+| 232 | `GridGame::center_y` | 13-14 可行集/帕累托 (`r_opt.mbt`) | — | （見同檔定理或型別說明） |
+| 233 | `GridGame::next_cell` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `u`, `center_x`, `center_y` | 一格的 successor 投影到格索引；越界回 -1 |
+| 234 | `controlled_invariant_kernel` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `u`, `t`, `next_cell` | [C1/C2] 最大控制不變核（Tarski 最大不動點） |
+| 235 | `kernel_stats` | 13-14 可行集/帕累托 (`r_opt.mbt`) | — | 計算核的大小與其所佔安全集比例 |
+| 236 | `theorem_tarski_kernel` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `controlled_invariant_kernel`, `kernel_stats` | [C1] Tarski 收斂定理：迭代必在 ≤ ｜S｜ 步內穩定，且不動點確為最大控制不變集 |
+| 237 | `theorem_safety_equivalence` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `center_x`, `center_y`, `controlled_invariant_kernel`, `u`, `t`, `next_cell` | [C3] 安全性等價：存在安全控制器 ⟺ 初始狀態落在核內。 |
+| 238 | `theorem_kernel_matches_tank` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `center_x`, `ok`, `control`, `kernel_stats` | [C4] 一維一致性：水位系統（1 維）的不變核恰為 [low, high]。 |
+| 239 | `theorem_barrier_invariance` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `u`, `fail` | [C5] 屏障函數 ⇒ 正不變：以 RoB CBF-QP 在安全邊界上求最小修正量， |
+| 240 | `theorem_pareto_tradeoff` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `design_pareto`, `f`, `ok`, `eval`, `strictly_dominates` | [P5] 多目標評估器：以「彈簧-阻尼設計」的兩個目標 |
+| 241 | `opt_theorem_suite` | 13-14 可行集/帕累托 (`r_opt.mbt`) | `theorem_feasible_convex`, `theorem_pocs`, `theorem_farkas`, `theorem_kkt`, `theorem_dominance_partial_order`, `theorem_weighted_sum_gap` +… | 最佳化/不變性定理套件 |
+| 242 | `kl_vs_mi` | 16-18 KL/CMI/交互資訊 (`r_info2.mbt`) | `mutual_info` | 三者共用同一個計算骨架：先用 `SumEv` 把「原子權重」變成子集熵向量， |
+| 243 | `theorem_kl_properties` | 16-18 KL/CMI/交互資訊 (`r_info2.mbt`) | `fail` | KL 散度的三個基本性質（一次列舉驗完）： |
+| 244 | `theorem_cmi_identities` | 16-18 KL/CMI/交互資訊 (`r_info2.mbt`) | `next_double`, `from_atoms`, `cond_mutual_info`, `mutual_info`, `cond_entropy` | 條件互資訊的三個生死等式（全部可由「熵的加減」直接算出）： |
+| 245 | `SumEv::multivar_interaction` | 16-18 KL/CMI/交互資訊 (`r_info2.mbt`) | `pairwise_interaction_avg`, `entropy` | 多變量交互資訊（McGill 1954；容斥形式）。 |
+| 246 | `SumEv::pairwise_interaction_avg` | 16-18 KL/CMI/交互資訊 (`r_info2.mbt`) | `triple_mi` | 超過 4 個變數時的折衷：所有三元組交互資訊的平均。 |
+| 247 | `SumEv::total_correlation` | 16-18 KL/CMI/交互資訊 (`r_info2.mbt`) | `entropy` | 總相關（Watanabe multi-information / total correlation）： |
+| 248 | `SumEv::multivar_interaction_cond` | 16-18 KL/CMI/交互資訊 (`r_info2.mbt`) | `cond_entropy` | 條件版多變量交互資訊 I(X₁;…;X_n ｜ Z)。 |
+| 249 | `binary_entropy` | 16-18 KL/CMI/交互資訊 (`r_info2.mbt`) | — | 二進位熵（教學用的最小單位）：H₂(p) = −p log₂ p − (1−p) log₂(1−p)。 |
+| 250 | `theorem_interaction_info` | 16-18 KL/CMI/交互資訊 (`r_info2.mbt`) | `from_bits`, `fail`, `triple_mi`, `from_atoms`, `next_double`, `entropy` +… | 定理 `I1`–`I4`（多變量交互資訊的結構定理）。 |
+| 251 | `SumEv::interaction_greedy_select` | 16-18 KL/CMI/交互資訊 (`r_info2.mbt`) | `mutual_info`, `entropy` | 交互資訊的「衍生算法」：把 I(X₁;…;X_n) 當作搜尋目標的冗餘消除器。 |
+| 252 | `mat_scale` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | `at` | 三個名詞的關係（本檔的核心洞見）： |
+| 253 | `ln_positive` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | — | 正數自然對數（用 log2 · ln2，避免依賴 core 的函式命名） |
+| 254 | `mat_exp` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | `scale`, `mat_scale` | 矩陣指數 exp(M)：縮放平方法（Taylor 12 階 + k 次平方），供比較原理計算 e^{Wt} 用。 |
+| 255 | `lyap_solve_ct` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | `at` | 解連續 Lyapunov 方程 `AᵀP + PA = −Q`（Kronecker 展平 + 直接求解，n 小時最穩）。 |
+| 256 | `lyap_residual` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | `at` | 連續 Lyapunov 殘差 `‖AᵀP + PA + Q‖_F`（驗證解的正確性，不信任求解器） |
+| 257 | `clf_decompose` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | — | CLF 分解：給定 V(x)=xᵀPx 與 ẋ = f(x) + g(x)u，回傳 |
+| 258 | `clf_sontag_control` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | `clf_decompose`, `t`, `u` | Sontag 普遍公式（1989）：`u(x) = −(a + √(a² + ‖b‖⁴))/‖b‖² · b`， |
+| 259 | `theorem_clf` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | `fail`, `uniform`, `u`, `clf_sontag_control`, `t`, `at` +… | 定理 `CL1`–`CL3`：控制李雅普諾夫函數的三個可執行定理 |
+| 260 | `affine_step` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | `u`, `mat_scale`, `mat_exp`, `step` | 固定控制 u 下、以步長 `h` 做精確仿射流推進： |
+| 261 | `theorem_clf_sampled` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | `u`, `t`, `mat_vec`, `clf_sontag_control`, `affine_step` | 定理 `CL3`（取樣保持下的 CLF 條件）： |
+| 262 | `mat_vec` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | — | 矩陣乘向量（對 `Result` 的薄封裝，供內部使用時省略 match 噪音） |
+| 263 | `clf_closed_loop` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | `mat_vec`, `u`, `clf_sontag_control`, `t`, `ln_positive` | CLF 閉環模擬：`ẋ = Ax + Bu`，`u` 由 Sontag 公式給出（前向 Euler，小步長）。 |
+| 264 | `vlf_comparison_bound` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | `t`, `continuous_comparison_bound`, `mat_exp`, `mat_scale` | 向量李雅普諾夫函數（VLF）的比較原理： |
+| 265 | `theorem_vlf` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | `fail`, `vlf_comparison_bound`, `t`, `mat_exp`, `at`, `discrete_comparison_bound` +… | 定理 `VL1`–`VL3`：向量李雅普諾夫的三個結構定理 |
+| 266 | `SwitchedLyap::new` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | — | 建構：檢查 `A_i` 與 `P_i`（同維方陣）數量一致。 |
+| 267 | `SwitchedLyap::values` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | `t`, `mat_vec` | 各模式在 x 處的李雅普諾夫值 `V_i(x)` 與各模式的李導數 `V̇_i(x)`。 |
+| 268 | `SwitchedLyap::simulate` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | `values`, `t`, `mat_vec` | min-switching 閉環模擬（衍生算法）：每一步選 `argmin_i V_i`，並記錄 `V = min_i V_i`。 |
+| 269 | `theorem_mlf` | 19-21 CLF/VLF/MLF (`r_lyap2.mbt`) | `fail`, `lyap_solve_ct`, `at`, `mat_scale`, `ok`, `simulate` +… | 定理 `ML1`–`ML3`：多李雅普諾夫函數的結構定理與反例 |
+| 270 | `CbfSystem::new` | 22-24 ZOCBF/ECBF/HOCBF (`r_cbf2.mbt`) | `f` | 建構並檢查維度（`G` 的列數必須等於狀態維度）。 |
+| 271 | `double_integrator_cbf` | 22-24 ZOCBF/ECBF/HOCBF (`r_cbf2.mbt`) | — | 標準範例：`ẍ = u` 的雙積分器 + 位置上界 `h = x_max − x₁`（相對階 2）。 |
+| 272 | `zocbf_filter` | 22-24 ZOCBF/ECBF/HOCBF (`r_cbf2.mbt`) | `u` | 零級 CBF（ZOCBF）的安全濾波：給定標量控制 `u_nom`，回傳使 `ḣ + α(h) ≥ 0` 的最小修正量。 |
+| 273 | `theorem_zocbf` | 22-24 ZOCBF/ECBF/HOCBF (`r_cbf2.mbt`) | `fail`, `ok`, `uniform`, `t`, `mat_vec`, `u` | 定理 `CB1`–`CB2`：零級 CBF 濾波器的正確性與單調保守性 |
+| 274 | `theorem_ecbf` | 22-24 ZOCBF/ECBF/HOCBF (`r_cbf2.mbt`) | `t`, `u` | 定理 `CB3`：指數 CBF（ECBF）的閉環解析解 |
+| 275 | `hocbf_u_max` | 22-24 ZOCBF/ECBF/HOCBF (`r_cbf2.mbt`) | `u` | 高階 CBF（HOCBF）的 admissible 上界： |
+| 276 | `theorem_hocbf` | 22-24 ZOCBF/ECBF/HOCBF (`r_cbf2.mbt`) | `uniform`, `hocbf_u_max`, `u` | 定理 `CB4`–`CB5`：高階 CBF 與指數 CBF 的精確關係 |
+| 277 | `theorem_hinf` | 25-27 H∞/迴圈/小增益 (`r_hinf2.mbt`) | `fail`, `t` | 三者的邏輯鏈（本檔的主線）： |
+| 278 | `loop_transform_shift` | 25-27 H∞/迴圈/小增益 (`r_hinf2.mbt`) | `at` | 迴圈變換（loop transformation / loop shifting）： |
+| 279 | `theorem_loop_transform` | 25-27 H∞/迴圈/小增益 (`r_hinf2.mbt`) | `loop_transform_shift`, `t` | 定理 `LT1`–`LT2`：迴圈變換的三個不變量 |
+| 280 | `l2_interconnect_gain` | 25-27 H∞/迴圈/小增益 (`r_hinf2.mbt`) | `uniform`, `ok`, `t` | 非線性 L₂ 小增益（時域版）：對任意非線性算子 `Δ`（以函式給定）與線性系統 `G`， |
+| 281 | `theorem_small_gain` | 25-27 H∞/迴圈/小增益 (`r_hinf2.mbt`) | `ok`, `l2_interconnect_gain` | 定理 `SG1`–`SG3`：非線性 L₂ 小增益的三個推論 |
+| 282 | `Kripke::new` | 28-30 LTL/CTL/STL (`r_temporal2.mbt`) | — | 建構（檢查維度）。 |
+| 283 | `ltl_eval` | 28-30 LTL/CTL/STL (`r_temporal2.mbt`) | `f`, `ltl_eval_at` | LTL 求值（沿單一軌跡，`path[k]` 為第 k 步狀態，含環時自行截斷）。 |
+| 284 | `ltl_eval_at` | 28-30 LTL/CTL/STL (`r_temporal2.mbt`) | `f`, `t`, `ok` | 位置 `t` 上的 LTL 求值（遞迴；有界視域）。 |
+| 285 | `ctl_sat` | 28-30 LTL/CTL/STL (`r_temporal2.mbt`) | `f`, `graph_new`, `ctl_sat_forall`, `graph_pre_mask`, `graph_pre_universal_mask` | CTL 求值（狀態集合語義）：回傳滿足 `f` 的狀態遮罩。 |
+| 286 | `ctl_sat_forall` | 28-30 LTL/CTL/STL (`r_temporal2.mbt`) | `f`, `ctl_sat`, `graph_pre_universal_mask`, `graph_new` | A 量化的求值（`AX/AF/AG/AU`）：所有路徑都要滿足； |
+| 287 | `graph_new` | 28-30 LTL/CTL/STL (`r_temporal2.mbt`) | — | 全狀態遮罩（`n ≤ 64`）。 |
+| 288 | `graph_pre_mask` | 28-30 LTL/CTL/STL (`r_temporal2.mbt`) | — | `pre_∃(S)`：存在一條轉移進入 `S` 的狀態集合（RoB `graph_pre` 的封裝）。 |
+| 289 | `graph_pre_universal_mask` | 28-30 LTL/CTL/STL (`r_temporal2.mbt`) | — | `pre_∀(S)`：所有後繼都落在 `S` 的狀態集合（全稱前驅，CTL 的 `AX`）。 |
+| 290 | `kripke_trace` | 28-30 LTL/CTL/STL (`r_temporal2.mbt`) | — | 由 Kripke 產出一條具體軌跡（給定起始狀態、依 BFS-可達性優先的確定性策略）。 |
+| 291 | `theorem_ltl_ctl` | 28-30 LTL/CTL/STL (`r_temporal2.mbt`) | `fail`, `ctl_sat`, `kripke_trace`, `ltl_eval`, `graph_new`, `graph_pre_universal_mask` | 定理 `T1`–`T2`：LTL 與 CTL 的表達力關係 |
+| 292 | `theorem_stl` | 28-30 LTL/CTL/STL (`r_temporal2.mbt`) | `f`, `fail`, `uniform` | 定理 `T3`–`T4`：STL 的定量語義（RoB 實作） |
+| 293 | `stl_tolerance` | 28-30 LTL/CTL/STL (`r_temporal2.mbt`) | `f`, `mid` | 由 STL 導出的新算法：最大可容忍擾動（sensitivity）。 |
+| 294 | `theorem_stl_tolerance` | 28-30 LTL/CTL/STL (`r_temporal2.mbt`) | `uniform`, `f`, `stl_tolerance`, `t`, `fail` | 定理 `T5`：STL 靈敏度的可加性與界限 |
+| 295 | `DynSys::new` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `f` | 建構（檢查維度一致性）。 |
+| 296 | `DynSys::linear` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `mat_vec` | 線性系統 `ẋ = Ax + Bu` 的建構子（Jacobian 為常數 A）。 |
+| 297 | `Box::new` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | — | 由界向量建構盒（檢查 `lo ≤ hi`）。 |
+| 298 | `Box::center` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | — | 盒子中心。 |
+| 299 | `Box::radii` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | — | 盒子半徑。 |
+| 300 | `Box::volume` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | — | 盒子的體積（Lebesgue 測度）。 |
+| 301 | `Box::contains` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | — | 點是否在盒內。 |
+| 302 | `Box::to_ivs` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | — | 將多維 `Box` 轉為第 4 回合區間向量 `Array[Iv]`（無損雙向橋接）。 |
+| 303 | `Box::from_ivs` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | — | 由區間向量 `Array[Iv]` 還原為 `Box`（無損雙向橋接）。 |
+| 304 | `zono_from_box` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `radii`, `center` | 以「中心 + 生成元」造 Zonotope（走 RoB `zono_new`）。 |
+| 305 | `zono_to_box` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | — | Zonotope 的區間包絡（走 RoB `zono_interval_hull`）轉回 `Box`。 |
+| 306 | `zono_area_2d` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `center`, `at` | Zonotope 的真實面積（2 維）：若 `Z=c+Σ[-1,1]gⱼ`，則 |
+| 307 | `atan2_approx` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | — | `atan2(y, x)`（標準庫無 @math.atan2 時的兩參數版本，回傳 (−π, π]）。 |
+| 308 | `theorem_zonotope` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `uniform`, `mat_vec`, `center`, `at`, `zono_to_box`, `contains` +… | 名詞 31 的定理 `Z1`–`Z3`：Zonotope 集合傳播的三個結構定理 |
+| 309 | `hj_profile` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `f` | 名詞 32：Hamilton–Jacobi 可達集（半 Lagrangian 上風格式） |
+| 310 | `hj_stats` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | — | 由剖面統計「可達集長度」與「是否觸及不安全區間」。 |
+| 311 | `hj_reach_1d` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `f`, `hj_profile`, `hj_stats` | 名詞 32 的演算法入口：算 `(可達集長度, 是否觸及不安全集)`。 |
+| 312 | `theorem_hj` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `f`, `hj_profile`, `hj_stats` | 定理 `HJ1`–`HJ2`：HJ 可達集的兩個可算事實 |
+| 313 | `support_box` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | — | 名詞 33：支援函數 `h_K(ℓ) = sup_{x∈K} ℓᵀx`（Zonotope / 盒 / 多面體通吃）。 |
+| 314 | `support_zono` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `center`, `at` | Zonotope 的支援函數（閉式）：`ℓᵀc + Σ_j ｜ℓᵀg_j｜`。 |
+| 315 | `support_polytope` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `t` | 多面體（`Ax ≤ b`）的支援函數：以 RoB `polytope_pgd_min` 解 `min cᵀx`（`c = −ℓ`，`Q = 0`， |
+| 316 | `theorem_support_function` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `uniform`, `support_zono`, `zono_to_box`, `support_box` | 定理 `SF1`–`SF3`：支援函數是集合的「完整座標」 |
+| 317 | `forward_reach_linear` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | — | 名詞 34：有限時間前向可達集 |
+| 318 | `forward_reach_nonlinear` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `center`, `radii`, `f`, `mat_vec` | 非線性前向可達集（以「中心軌跡 + 誤差盒」的一階 Taylor 模型），回傳每步的 `Box`。 |
+| 319 | `bkwd_reach_bs` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | — | 名詞 35：後向可達集（`Pre(X) = {x : f(x) ∈ X}` 的離散近似） |
+| 320 | `theorem_forward_backward` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `fail`, `zono_to_box`, `radii`, `u`, `rand_int`, `bkwd_reach_bs` | 定理 `FW1`–`FW2` / `BW1`：前向與後向的可達性對偶 |
+| 321 | `controllability_matrix` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `at` | 名詞 36：可控性與可達域 |
+| 322 | `rank_numeric` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `at`, `f` | 數值秩（以列主元的高斯消去 + 容差判定）。 |
+| 323 | `theorem_controllability` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `controllability_matrix`, `rank_numeric`, `at`, `u`, `uniform`, `mat_vec` | 定理 `CT1`–`CT3`：可控性的三個等價刻面 |
+| 324 | `inductive_invariant_holds` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `step` | 名詞 37：歸納不變量（`I ⊆ S`、`x₀ ∈ I`、`Post(I) ⊆ I`） |
+| 325 | `theorem_inductive_invariant` | 31-36 Zonotope/HJ/支援/前後向/可控 (`r_reach3.mbt`) | `step`, `inductive_invariant_holds`, `u`, `rand_int`, `ok` | 定理 `IN1`–`IN2`：歸納不變量的三種「強度」 |
+| 326 | `nagumo_check` | 37-39 歸納/前向/控制不變 (`r_inv3.mbt`) | — | 名詞 37（歸納不變量）是「命題層面的不變」，本檔把它提升到集合層面： |
+| 327 | `theorem_forward_invariant` | 37-39 歸納/前向/控制不變 (`r_inv3.mbt`) | `f`, `fail`, `t`, `mid`, `nagumo_check`, `uniform` | 定理 `FI1`–`FI2`：Nagumo 條件是必要且充分的 |
+| 328 | `viability_kernel` | 37-39 歸納/前向/控制不變 (`r_inv3.mbt`) | `u` | 名詞 39：控制不變集（viability kernel） |
+| 329 | `theorem_control_invariant` | 37-39 歸納/前向/控制不變 (`r_inv3.mbt`) | `viability_kernel`, `t`, `fail`, `u`, `popcount` | 定理 `CI1`–`CI3`：控制不變性的三個結構性結論 |
+| 330 | `global_lipschitz` | 40-42 全域/局部/單側 Lipschitz (`r_lip3.mbt`) | — | Lipschitz 是「連續性可量化」的形式，也是可達集膨脹誤差、Banach 不動點收斂、 |
+| 331 | `local_lipschitz` | 40-42 全域/局部/單側 Lipschitz (`r_lip3.mbt`) | `uniform` | 名詞 41：局部 Lipschitz 條件 |
+| 332 | `verify_lipschitz_pairs` | 40-42 全域/局部/單側 Lipschitz (`r_lip3.mbt`) | `f`, `ok`, `t` | 名詞 40 的驗證：以 RoB `lip_verify_pair` 對「函式在兩點上的實際比值」逐對檢查 |
+| 333 | `one_sided_lipschitz` | 40-42 全域/局部/單側 Lipschitz (`r_lip3.mbt`) | `f` | 單側 Lipschitz 常數（數值）：`max_{x≠y} ⟨f(x)−f(y), x−y⟩ / ‖x−y‖²`（樣本最大值，可為負）。 |
+| 334 | `scalar_one_sided` | 40-42 全域/局部/單側 Lipschitz (`r_lip3.mbt`) | `f` | 純量函式的單側 Lipschitz 常數：`sup_{x≠y} (f(x)−f(y))/(x−y)`（在 `[lo, hi]` 上用細網格逼近）。 |
+| 335 | `theorem_lipschitz` | 40-42 全域/局部/單側 Lipschitz (`r_lip3.mbt`) | `f`, `global_lipschitz`, `uniform`, `one_sided_lipschitz`, `verify_lipschitz_pairs`, `ok` +… | 定理 `LP1`–`LP4`：Lipschitz 的譜結構 |
+| 336 | `interval_cover` | 43-45 邊際/條件覆蓋/選擇性風險 (`r_risk3.mbt`) | — | 三個名詞是同一條「覆蓋率」主線的三層： |
+| 337 | `marginal_coverage` | 43-45 邊際/條件覆蓋/選擇性風險 (`r_risk3.mbt`) | `interval_cover` | 名詞 43：邊際覆蓋率（有限樣本保證） |
+| 338 | `stratum_coverage` | 43-45 邊際/條件覆蓋/選擇性風險 (`r_risk3.mbt`) | `interval_cover` | 給定單一 `q`（全域 quantile）時的分層覆蓋，回傳 `(最小層覆蓋, 最大層覆蓋, 落差)`。 |
+| 339 | `conditional_coverage` | 43-45 邊際/條件覆蓋/選擇性風險 (`r_risk3.mbt`) | `interval_cover` | 名詞 44：條件覆蓋率（依 `x` 分層，每層用自己的 quantile） |
+| 340 | `selective_risk_bound` | 43-45 邊際/條件覆蓋/選擇性風險 (`r_risk3.mbt`) | `t` | 名詞 45：選擇性風險界限 |
+| 341 | `theorem_risk_coverage` | 43-45 邊際/條件覆蓋/選擇性風險 (`r_risk3.mbt`) | `uniform`, `normal`, `marginal_coverage`, `t`, `fail`, `sorted_copy` +… | 定理 `RC1`–`RC4`：覆蓋率的三層資訊階梯 |
+| 342 | `sorted_copy` | 43-45 邊際/條件覆蓋/選擇性風險 (`r_risk3.mbt`) | — | 升冪排序副本（插入排序，`n ≤ 512` 足夠；避免依賴可變/不可變排序 API 差異）。 |
+| 343 | `Iv::new` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | 建立合法區間；`lo>hi` 回傳 Err。 |
+| 344 | `Iv::exact` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | 點區間。 |
+| 345 | `Iv::width` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | （見同檔定理或型別說明） |
+| 346 | `Iv::mid` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | 區間中點 `(lo + hi) / 2`。 |
+| 347 | `Iv::contains` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | （見同檔定理或型別說明） |
+| 348 | `Iv::add` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | （見同檔定理或型別說明） |
+| 349 | `Iv::sub` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | （見同檔定理或型別說明） |
+| 350 | `Iv::mul` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | （見同檔定理或型別說明） |
+| 351 | `Iv::div` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `mul` | 區間除法；除數區間跨零時回 Err（不回傳假無限區間）。 |
+| 352 | `Iv::intersect` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | 區間交集；空交回 Err。 |
+| 353 | `Iv::hull` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | 區間 hull。 |
+| 354 | `Iv::square` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | 區間平方（非負端點可精確收緊）。 |
+| 355 | `iv_dot` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `exact`, `add`, `mul` | 區間向量內積。 |
+| 356 | `iv_mat_vec` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `iv_dot` | 區間矩陣–向量乘積（每一列獨立做區間內積）。 |
+| 357 | `iv_frob_bound` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | 以 Frobenius 上界包住譜範數：‖A‖₂ ≤ ‖A‖_F。 |
+| 358 | `iv_sin_bound` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `mid`, `intersect` | 正弦的健全區間包絡：`｜sin x − sin(mid)｜ ≤ ｜x−mid｜`，再與 [−1,1] 相交。 |
+| 359 | `iv_cos_bound` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `mid`, `intersect` | 餘弦的健全區間包絡：`｜cos x − cos(mid)｜ ≤ ｜x−mid｜`，再與 [−1,1] 相交。 |
+| 360 | `iv_sin_cos_jacobian` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `iv_cos_bound`, `exact`, `iv_sin_bound` | 針對 `f(x,y)=(sin x+0.3y, cos y−0.2x)` 的 Jacobian 區間包絡。 |
+| 361 | `iv_box_width` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `width` | 盒子的最大寬度。 |
+| 362 | `iv_split_box` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `width`, `mid` | 沿最寬維度二分。 |
+| 363 | `iv_cegar` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `f`, `iv_box_width`, `iv_split_box` | 多維盒 CEGAR：用區間包絡把葉節點分成安全／不安全／未知； |
+| 364 | `iv_leaf_volume` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `width` | 由葉節點計算安全／不安全盒體積（未知盒不偷算成任何一邊）。 |
+| 365 | `MPoly::new` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | 多項式建構；不要求呼叫者先正規化。 |
+| 366 | `MPoly::constant` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | （見同檔定理或型別說明） |
+| 367 | `MPoly::variable` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | （見同檔定理或型別說明） |
+| 368 | `MPoly::scale` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `t` | 純量乘。 |
+| 369 | `MPoly::add` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `t` | 加法（不立即化簡）。 |
+| 370 | `MPoly::sub` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `add`, `scale` | 減法 `self − other`。 |
+| 371 | `MPoly::mul` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | 乘法。 |
+| 372 | `MPoly::normalize` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `t` | 合併同類項、刪零；多項式等式判定只比較正規形。 |
+| 373 | `MPoly::near_equal` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `normalize` | 多項式在容差下相等。 |
+| 374 | `MPoly::eval` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `t` | 多項式求值。 |
+| 375 | `MPoly::partial` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `constant`, `t`, `normalize` | 多項式形式偏微分 `∂p/∂x_{var_idx}`。 |
+| 376 | `mpoly_grad` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `partial` | 多項式形式梯度向量 `∇p = (∂₀p, …, ∂_{n−1}p)`。 |
+| 377 | `mpoly_lie_derivative` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `mpoly_grad`, `constant`, `add`, `mul`, `normalize` | 多項式向量場 `f(x)` 下之形式李導數 `L_f V(x) = Σ_i (∂V/∂x_i) · f_i(x)`。 |
+| 378 | `sos_verify` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `constant`, `add`, `mul`, `near_equal` | SOS 驗證：`target = Σ squares_i²`。 |
+| 379 | `psatz_verify` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `constant`, `add`, `mul`, `near_equal` | 檢查 Positivstellensatz 多項式恆等式。 |
+| 380 | `hoeffding_radius` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | Hoeffding 半徑：`P(｜p̂−p｜≥ε) ≤ 2exp(−2nε²)` 的反解。 |
+| 381 | `bonferroni_radius` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `hoeffding_radius` | Bonferroni 同時化：m 個檢定各用 δ/m。 |
+| 382 | `empirical_bernstein_radius` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | Empirical Bernstein 半徑（單邊、截斷到 [0,1] 損失）。 |
+| 383 | `dkw_radius` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | DKW 不等式：經驗 CDF 的一致上界。 |
+| 384 | `simultaneous_tau_risk` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `bonferroni_radius` | 對 τ 掃描做同時風險上界（Bonferroni 修正），回傳 `(τ, n_accept, risk, ucb)`。 |
+| 385 | `is_metzler` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `at` | Metzler 矩陣判定：非對角元全部非負。 |
+| 386 | `mat_nonneg` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | 矩陣是否全部非負。 |
+| 387 | `discrete_comparison_bound` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `at`, `mat_nonneg` | 離散比較原理：若 `W` Metzler 且 `I+dt W ≥ 0`， |
+| 388 | `continuous_comparison_bound` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `t`, `is_metzler`, `mat_exp`, `mat_scale`, `mat_nonneg` | 連續比較原理的矩陣指數路徑（Metzler ⇒ `e^{Wt} ≥ 0`）。 |
+| 389 | `boolset_eq` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | 檢查兩個布林狀態集是否逐點相等。 |
+| 390 | `boolset_lfp` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `step`, `boolset_eq` | 有限布林格上之最小不動點組合子 `lfp(step)`：由 `init`（通常為 `⊥` 或種子集）單調聯集展開至穩定。 |
+| 391 | `boolset_gfp` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | `step`, `boolset_eq` | 有限布林格上之最大不動點組合子 `gfp(step)`：由 `init`（通常為 `⊤` 或安全集）單調交集收縮至穩定。 |
+| 392 | `boolset_to_mask` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | 將長度 `≤ 64` 的 `Array[Bool]` 轉為 `UInt64` 位元遮罩（格同構映射）。 |
+| 393 | `mask_to_boolset` | 證明基礎（區間/SOS/統計/比較） (`r_proof4.mbt`) | — | 將 `UInt64` 位元遮罩轉為長度 `n` 的 `Array[Bool]`（格同構逆映射）。 |
+| 394 | `knn_entropy_1d` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `sorted_copy` | 一維 kNN 差分熵估計（Kozachenko–Leonenko 型）： |
+| 395 | `knn_entropy` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `sorted_copy` | d 維 kNN 差分熵（d=1,2；歐氏距離，單位球體積 V₁=2、V₂=π）： |
+| 396 | `theorem_entropy_nongaussian` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `uniform`, `u`, `normal`, `knn_entropy_1d`, `fail`, `knn_entropy` | 差分熵消解實驗：Uniform / Laplace（非高斯）與 Gaussian（解析對照）。 |
+| 397 | `bounded_halting_refutation` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `timer_machine`, `from_tuples`, `run_bounded` | 對任意燃料 B，構造一個 B+1 步後才停機的計時器；有界判定器只能回 U。 |
+| 398 | `evidence_project_k3` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | — | 參數化證據投影：正／負證據皆在 `[0,1]`。 |
+| 399 | `b4_evidence_project` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `evidence_project_k3` | B4 的四值是「無程度」特例：T=(1,0)、F=(0,1)、U=(0,0)、B=(1,1)。 |
+| 400 | `theorem_tau_projection` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `pos`, `neg`, `t`, `evidence_project_k3`, `b4_evidence_project` | 投影的單調性與否定對稱性：τ↑ ⇒ T/F 不增加，且投影與 ¬ 可交換。 |
+| 401 | `theorem_mlf_multimode` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `lyap_solve_ct`, `fail`, `simulate` | 建立 3 維、4 模式 min-switching MLF，驗證一般模式數與狀態維度。 |
+| 402 | `elementary_symmetric` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | — | 基本對稱多項式 `e_0..e_m`，其中 `∏(D+k_r)=Σ e_{m-j}D^j`。 |
+| 403 | `hocbf_chain_u_max` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `elementary_symmetric`, `u` | m 階積分器鏈的 HOCBF 上界。 |
+| 404 | `hocbf_chain_simulate` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `t`, `hocbf_chain_u_max`, `u`, `elementary_symmetric` | m 階 HOCBF 模擬：名义控制取 100，安全濾波只允許 `u≤u_max`。 |
+| 405 | `theorem_hocbf_relative_degree` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `ok`, `hocbf_chain_simulate`, `fail` | 相對階 1..5 的 HOCBF；由比較原理 `ψ̇_i+k_iψ_i≥0` 保證安全。 |
+| 406 | `brl_verify` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `at`, `mat_scale` | 驗證連續時間有界實引理；任何維度都適用，不再限一階系統。 |
+| 407 | `diagonal_brl_certificate` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | — | 對角 n 維系統的解析 Riccati 對角 P；作為 n 維 BRL 合成例子。 |
+| 408 | `theorem_brl_ndim` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `diagonal_brl_certificate`, `fail`, `ok`, `brl_verify` | 2 維 BRL：γ=2.5 可行、γ=1.5 不可行，並以掃頻交叉檢查。 |
+| 409 | `SparseKripke::new` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | — | （見同檔定理或型別說明） |
+| 410 | `sparse_ctl_sat` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `f` | 稀疏 CTL 標記算法；與 `ctl_sat` 使用同一 `Ctl` 語法，但沒有 64-state 限制。 |
+| 411 | `theorem_sparse_ctl` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `f`, `sparse_ctl_sat`, `ctl_sat` | 稀疏 CTL 與 64-bit 版交叉驗證，並在 130 狀態環上執行。 |
+| 412 | `hj2d_grid` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | — | 建立 n×n 週期網格。 |
+| 413 | `hj2d_step` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | — | 雙線性半 Lagrangian 步；每點是四個值的凸組合，故為單調非擴張格式。 |
+| 414 | `hj2d_exact` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `t` | 常係數平流的精確解。 |
+| 415 | `hj2d_l1` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | — | （見同檔定理或型別說明） |
+| 416 | `hj2d_linf` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | — | （見同檔定理或型別說明） |
+| 417 | `theorem_hj2d` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `hj2d_grid`, `hj2d_step`, `exact`, `hj2d_exact`, `hj2d_l1`, `hj2d_linf` | 2D HJ 定理：精確平流誤差、非擴張，以及三組初值／速度的收斂階區間。 |
+| 418 | `zono_area_vertices_2d` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `center`, `at`, `t`, `hull` | 獨立頂點枚舉面積：列出全部 `2ᵖ` 個頂點，做凸包後鞋帶公式。 |
+| 419 | `zono_box_ratio_exact` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `zono_area_2d`, `hull` | 盒包絡體積／精確面积；只有真正退化（面积 0）才回 Err。 |
+| 420 | `theorem_zono_exact` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `t`, `uniform`, `exact`, `zono_area_2d`, `zono_area_vertices_2d`, `zono_box_ratio_exact` | 精確行列式公式與獨立頂點枚舉交叉檢查；近平行樣本不再被任意剔除。 |
+| 421 | `stl_robust_bounds` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `t`, `u` | 在 `｜δ_t｜≤eps` 的時變擾動下，回傳 robustness 的下／上界。 |
+| 422 | `stl_tolerance_tv` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `mid`, `stl_robust_bounds` | 以時變區間下界做二分，求最大可容忍擾動半徑。 |
+| 423 | `theorem_stl_time_varying` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `stl_tolerance_tv`, `fail`, `stl_robust_bounds`, `t`, `uniform`, `stl_tolerance` | 驗證時變擾動下界：隨機 δ 逐一滿足 `ρ(sig+δ) ≥ lower`；正片段的半徑與舊全局平移一致。 |
+| 424 | `viability_kernel_sparse` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `boolset_gfp` | 稀疏最大不動點；可處理 10×10、16×16 乃至更大，不再受 UInt64 限制。 |
+| 425 | `theorem_viability_sparse` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `viability_kernel`, `fail`, `viability_kernel_sparse`, `popcount` | 稀疏核與 64-bit 核在 5×5 對帳，再在 12×12 執行。 |
+| 426 | `controllability_gramian` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `at` | 離散可控性 Gramian：`Σ_{k=0}^{n−1} A^k BBᵀ(Aᵀ)^k`。 |
+| 427 | `rank_scaled` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `scale`, `at`, `rank_numeric` | 欄尺度化後再求秩，避免固定絕對容差在病態尺度下誤判。 |
+| 428 | `pbh_diagonal` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `at`, `rank_numeric` | 對角矩陣的 PBH（特徵值即對角元）；維度不限。 |
+| 429 | `theorem_controllability_ndim` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `controllability_matrix`, `fail`, `controllability_gramian`, `rank_numeric`, `rank_scaled`, `pbh_diagonal` | 6 維可控性：Kalman / Gramian / PBH 三路徑；病態尺度用 scaled rank。 |
+| 430 | `psatz_diamond_nagumo` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `u`, `scale`, `add`, `constant`, `psatz_verify` | 菱形四象限的 Nagumo 憑證： |
+| 431 | `iv_nagumo_eccentric_refute` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `mul`, `exact` | 偏心盒 x=1 作用面上，`a=(-1,0)`、`aᵀf=1.3x ∈[1.3,2.6] >0`，嚴格反駁。 |
+| 432 | `theorem_nagumo_certificate` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `psatz_diamond_nagumo`, `iv_nagumo_eccentric_refute`, `variable`, `mul`, `add`, `constant` +… | （見同檔定理或型別說明） |
+| 433 | `theorem_lipschitz_interval` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `iv_sin_cos_jacobian`, `iv_frob_bound` | 任意半徑球／盒都能回傳確定性 Lipschitz 上界；同時與隨機樣本下界對帳。 |
+| 434 | `theorem_risk_replication` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `fail`, `sorted_copy`, `interval_cover`, `hoeffding_radius`, `dkw_radius` | 三資料集 × 四層的分層 conformal；每層檢查 rank 公式與有限樣本下界。 |
+| 435 | `theorem_selective_tau_sweep` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `uniform`, `next_double`, `simultaneous_tau_risk`, `fail`, `empirical_bernstein_radius` | 21 個 τ 的同時風險界；在獨立大測試集上核對 UCB 是否保守。 |
+| 436 | `theorem_interval_cegar_nd` | 限制消解（R1–R3 通用化） (`r_limits4.mbt`) | `f`, `square`, `add`, `sub`, `exact`, `iv_cegar` +… | 2D 圓盤守衛的區間 CEGAR；安全／不安全／未知三值，未知只發生在邊界。 |
+| 437 | `mat_with_intercept` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | `at` | 在資料矩陣左側加入截距欄。 |
+| 438 | `ols_fit` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | — | OLS：回傳係數 `(X'X)⁻¹X'y`；不做靜默降階，奇異時明確回 Err。 |
+| 439 | `mat_sym` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | `at` | 矩陣對稱化（長程 Kalman 遞推後消除浮點非對稱）。 |
+| 440 | `spd_logdet` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | `mat_sym`, `at` | SPD 矩陣 log(det)；Cholesky 同時充當正性憑證。 |
+| 441 | `quad_form` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | — | 二次型 `x' A x`。 |
+| 442 | `scm_confounded_model` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | — | 三節點線性 SCM：`Z → X → Y`、`Z → Y`。 |
+| 443 | `scm_simulate` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | `next_double`, `u`, `normal` | 從結構方程生成觀測資料（不是直接指定聯合分布）。 |
+| 444 | `scm_observational_slope` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | `ols_fit`, `mat_with_intercept` | 觀測的 Y~X 斜率（含截距）。 |
+| 445 | `scm_interventional_effect` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | `u` | 干預的 Y~do(X) 斜率：對同一批外生雜訊做兩次圖手術，取平均差。 |
+| 446 | `scm_backdoor_gformula` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | `at`, `ols_fit`, `mat_with_intercept` | 後門 g-formula（二元 Z）：在每層做 Y~X 的線性迴歸，再以 P(Z=z) 加權。 |
+| 447 | `scm_counterfactual_contrast` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | — | 反事實一致性：`do(X=x)` 在觀測值 x 本身上不應改變任何節點； |
+| 448 | `theorem_scm` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | `scm_confounded_model`, `fail`, `scm_simulate`, `scm_observational_slope`, `scm_interventional_effect`, `scm_backdoor_gformula` +… | 定理 SCM1–SCM4 |
+| 449 | `IvData::new` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | — | 建立並檢查 IV 資料維度。 |
+| 450 | `two_stage_least_squares` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | `mat_with_intercept`, `ols_fit`, `at` | 2SLS 主算法：第一階段投影到工具空間，第二階段用投影後內生變數做 OLS。 |
+| 451 | `wald_iv` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | — | 恰好識別時的 Wald 估計：`Cov(z,y)/Cov(z,d)`（含截距的置中公式）。 |
+| 452 | `theorem_two_sls` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | `fail`, `two_stage_least_squares`, `f`, `wald_iv` | 定理 2SLS1–2SLS5 |
+| 453 | `DsemModel::new` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | — | 建立 DSEM 並檢查維度、同期無環、Q/R 正定性。 |
+| 454 | `dsem_reduced_form` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | `f`, `mat_sym` | 結構式 → 簡約式：`F=(I−B)⁻¹A`、`c*=(I−B)⁻¹c`、`Q*=(I−B)⁻¹Q(I−B)⁻ᵀ`。 |
+| 455 | `dsem_simulate` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | `dsem_reduced_form`, `t`, `normal`, `f` | 模擬 DSEM；回傳結構雜訊，供「同一杂噪」反事實與 SCM 展開對帳。 |
+| 456 | `dsem_kalman_filter` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | `dsem_reduced_form`, `f`, `mat_sym`, `spd_logdet`, `quad_form`, `at` | Kalman 濾波與高斯對數概似；同時輸出預測／濾波共變跡，供比較原理驗證。 |
+| 457 | `dsem_do_path` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | `dsem_reduced_form`, `t`, `f` | DSEM 的動態 `do`：在 `do_time` 覆寫狀態，之後沿用同一組簡約式雜訊。 |
+| 458 | `dsem_unroll_scm` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | `t`, `at` | 把 T 期 DSEM 展開成等價的靜態 SCM（節點按時間排列）。 |
+| 459 | `theorem_dsem` | 49-51 SCM/2SLS/DSEM (`r_causal4.mbt`) | `fail`, `dsem_reduced_form`, `dsem_simulate`, `t`, `dsem_unroll_scm`, `dsem_kalman_filter` +… | 定理 DSEM1–DSEM5 |
+| 460 | `refine_scalar` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | — | 名詞 46：純量精煉守衛（Refinement Type Guard）。 |
+| 461 | `refine_interval` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `mid` | 區間精煉守衛（Interval Refinement Type）： |
+| 462 | `pi_box_bridge` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `to_ivs` | 名詞 47：依賴維度區間盒橋接（Π-Type Box–Iv Bridge）。 |
+| 463 | `dim_safe_matmul` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | — | 依賴維度安全矩陣乘法鏈（Π-Indexed Matrix Chain）： |
+| 464 | `cert_to_sigma` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | — | 名詞 48：證明對偶包轉換（`Cert` ↔ `@rt.SigmaPair` 同構）。 |
+| 465 | `sigma_to_cert` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | — | SigmaPair 是可公開構造的資料，標籤不能作為證明。未重新驗證時返回未證實的 Cert。 |
+| 466 | `sigma_to_cert_checked` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `ok` | 按呼叫者給出的可執行規格重新檢查 SigmaPair 與見證；這只是該謂詞的執行結果，非獨立形式證明。 |
+| 467 | `theorem_refinement_subtyping` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `refine_scalar`, `div`, `refine_interval` | 定理 `TY1`（名詞 46）：精煉型別子型別單調傳遞與零跨越區間除法保護 |
+| 468 | `theorem_pi_dependent_dimension` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `pi_box_bridge`, `t`, `fail`, `from_ivs`, `hj2d_linf`, `dim_safe_matmul` | 定理 `TY2`（名詞 47）：依賴積型別 Π-Type 維度守恆與 `Box ↔ Array[Iv]` 無損同構 |
+| 469 | `theorem_sigma_witness_duality` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `cert_to_sigma`, `fail`, `sigma_to_cert_checked` | 定理 `TY3`（名詞 48）：依賴和型別 Σ-Type 證明對偶包、擦除定律與偽憑證攔截 |
+| 470 | `iv_linear_step` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `exact`, `at`, `iv_mat_vec` | 將實數矩陣 `A` 提升為精確區間矩陣 `Array[Array[Iv]]`，並以 `iv_mat_vec` 計算盒像 `A^{\text{iv}} x |
+| 471 | `zono_cegar_reach` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `zono_from_box`, `zono_to_box`, `iv_cegar`, `to_ivs` | 衍生演算法 `zono_cegar_reach`： |
+| 472 | `theorem_interval_zono_cegar_bridge` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `iv_linear_step`, `zono_to_box`, `to_ivs`, `fail`, `zono_from_box`, `width` +… | 定理 `ARCH1`：區間盒—Zonotope 單步精確同構、多步包裹效應反例與 `zono_cegar_reach` 健全性 |
+| 473 | `boolset_dual_step` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `step` | 單調算子 `step` 之 De Morgan / Park 對偶算子：`F^∂(X) = ¬F(¬X)`。 |
+| 474 | `theorem_tarski_park_duality` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `u`, `boolset_gfp`, `boolset_lfp`, `boolset_dual_step`, `boolset_to_mask`, `mask_to_boolset` +… | 定理 `ARCH2`：Knaster–Tarski / Park 不動點對偶定理與 Bitmask↔Sparse 同構 |
+| 475 | `sos_lyapunov_cert` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `sos_verify`, `mpoly_lie_derivative`, `scale`, `sub` | 代數 SOS 李雅普諾夫憑證檢驗器（`sos_lyapunov_cert`）： |
+| 476 | `psatz_cbf_cert` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `mpoly_lie_derivative`, `add`, `scale`, `psatz_verify` | 代數 Positivstellensatz 控制屏障憑證檢驗器（`psatz_cbf_cert`）： |
+| 477 | `hocbf_comparison_matrix` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | — | HOCBF 微分鏈之 Metzler 比較矩陣建構子（`hocbf_comparison_matrix`）： |
+| 478 | `theorem_symbolic_lyap_cbf_comparison` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `variable`, `mul`, `add`, `scale`, `sub`, `sos_lyapunov_cert` +… | 定理 `ARCH3`：形式李導數、全域 SOS 李雅普諾夫、Positivstellensatz 屏障與 HOCBF–Metzler 比較橋樑 |
+| 479 | `scm_neumann_resolv` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `u` | SCM 結構冪零解算子（Neumann Resolvent `(I − Wᵀ)⁻¹ = Σ_{k=0}^{n−1} (Wᵀ)^k`）： |
+| 480 | `scm_iv_model` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | — | 4 節點工具變數結構因果模型（`scm_iv_model`）： |
+| 481 | `dsem_stationary_cov` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `dsem_reduced_form`, `f`, `mat_sym`, `spd_logdet` | DSEM 穩態協方差與高斯互資訊率（`dsem_stationary_cov`）： |
+| 482 | `theorem_causal_iv_dsem_unification` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `scm_iv_model`, `scm_neumann_resolv`, `hj2d_linf`, `normal`, `scm_interventional_effect`, `ols_fit` +… | 定理 `ARCH4`：SCM 冪零解算子 `(I−B)⁻¹`、SCM→2SLS 因果恢復定理與 DSEM 穩態高斯資訊率 |
+| 483 | `adaptive_selective_ucb` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `refine_scalar`, `hoeffding_radius`, `empirical_bernstein_radius`, `cert_to_sigma` | 衍生演算法 `adaptive_selective_ucb`（自適應變異數感知選擇性風險上界）： |
+| 484 | `dkw_conformal_band` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `sorted_copy`, `u`, `dkw_radius` | DKW 一致經驗分佈包絡檢驗（`dkw_conformal_band`）： |
+| 485 | `theorem_adaptive_risk_and_dkw` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `hoeffding_radius`, `empirical_bernstein_radius`, `next_double`, `adaptive_selective_ucb`, `t`, `fail` +… | 定理 `ARCH5`：Bernstein–Hoeffding 變異數相變定理、自適應 UCB 與 DKW 全分位數同時保證 |
+| 486 | `arch5_theorem_suite` | 46-48 精煉/Π/Σ 型別與跨輪結構編排 (`r_arch5.mbt`) | `theorem_refinement_subtyping`, `theorem_pi_dependent_dimension`, `theorem_sigma_witness_duality`, `theorem_interval_zono_cegar_bridge`, `theorem_tarski_park_duality`, `theorem_symbolic_lyap_cbf_comparison` +… | 第五輪（名詞 46–48 與跨回合結構編排 ARCH1–ARCH5）定理套件（共 8 條）。 |
+| 487 | `heyting_implies` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | `t` | 線性 Gödel–Heyting 代數 `[0,1]` 上的相對偽補（Heyting 蘊涵）： |
+| 488 | `heyting_neg` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | `heyting_implies` | Heyting 偽補（直覺主義否定）：`¬_H a = (a ⇒_H 0)`。 |
+| 489 | `HeytingPoset::new` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | `u` | 建立並校驗有限偏序集（檢查自反性 `w ≼ w` 與傳遞性 `w ≼ u ∧ u ≼ v ⇒ w ≼ v`）。 |
+| 490 | `HeytingPoset::is_upset` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | `u` | 檢查子集遮罩 `u` 是否為上閉集（upset / 滿足直覺主義持續性 heredity）： |
+| 491 | `HeytingPoset::upset_implies` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | `u` | Kripke 上閉集 Heyting 蘊涵： |
+| 492 | `HeytingPoset::upset_neg` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | `upset_implies`, `u` | Kripke 上閉集直覺主義否定：`¬_H U = (U ⇒_H ∅)`。 |
+| 493 | `glivenko_double_neg_check` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | `is_upset`, `upset_neg` | 衍生算法（Glivenko 雙重否定翻譯檢驗器）： |
+| 494 | `theorem_heyting_ipl` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | `heyting_neg`, `heyting_implies`, `glivenko_double_neg_check`, `upset_neg`, `upset_implies` | 定理 52（`HEY52`）：Heyting 伴隨律、相對偽補最大性、排中律反例與 Glivenko 雙重否定定理。 |
+| 495 | `mv_oplus` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | — | MV-代數強析取（截斷和）：`x ⊕ y = min(1, x + y) = ¬x →_L y`，直接委派 `@rt.trit_luka`。 |
+| 496 | `mv_odot` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | — | MV-代數強合取（Łukasiewicz t-norm）：`x ⊙ y = max(0, x + y − 1)`，直接委派 `@rt.trit_luka |
+| 497 | `mv_join` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | — | MV-代數誘導格上確界（Chang 特徵包絡）： |
+| 498 | `mv_meet` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | `mv_odot` | MV-代數誘導格下確界： |
+| 499 | `mv_distance` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | `mv_odot`, `mv_oplus` | Chang MV-距離：`d(x, y) = (x ⊙ ¬y) ⊕ (¬x ⊙ y) = ｜x − y｜`。 |
+| 500 | `mundici_gamma` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | `u` | Mundici 範疇等價函子 `Γ(ℝ, u)`： |
+| 501 | `theorem_mv_algebra` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | `mv_oplus`, `mv_odot`, `mv_join`, `mv_meet`, `le`, `mv_distance` +… | 定理 53（`MV53`）：Chang MV-代數公理、誘導格包絡、布林極值冪等判準、Chang 度量三角不等式與 Mundici 函子同構。 |
+| 502 | `b4_is_designated` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | — | 次協調指定真值判定（Designated values `D = {T, B}`）： |
+| 503 | `b4_consistency_op` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | — | 古典一致性算子（Consistency operator `∘p`）： |
+| 504 | `paraconsistent_entails_2var` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | `b4_is_designated` | 枚舉全部 `4² = 16` 組 `(p, q) ∈ B₄ × B₄` 指派，檢驗雙變數次協調推論： |
+| 505 | `paraconsistent_kb_closure` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | `oplus`, `b4_is_designated` | 衍生算法（次協調知識庫不動點閉包與安全控制閘）： |
+| 506 | `theorem_paraconsistent` | 52-54 Heyting/MV-代數/Paraconsistent (`r_alglogic6.mbt`) | `paraconsistent_entails_2var`, `knot`, `kor`, `b4_consistency_op`, `paraconsistent_kb_closure` | 定理 54（`PARA54`）：爆炸原理（ECQ）反例、無守衛選言三段論（DS）反例、一致守衛 `∘p` 恢復 DS 定理，以及次協調知識庫局部矛盾隔離 |
+| 507 | `event_trigger_threshold_max` | 55-57 事件觸發/滑動模態/受控 Markov 核 (`r_dyn6.mbt`) | — | Tabuada 事件觸發臨界閾值：`σ* = λ_min(Q) / (2 · ‖P B K‖_F)`。 |
+| 508 | `event_triggered_simulate` | 55-57 事件觸發/滑動模態/受控 Markov 核 (`r_dyn6.mbt`) | `mat_scale`, `t`, `u` | 事件觸發狀態空間模擬器： |
+| 509 | `theorem_event_triggered` | 55-57 事件觸發/滑動模態/受控 Markov 核 (`r_dyn6.mbt`) | `lyap_solve_ct`, `fail`, `event_trigger_threshold_max`, `event_triggered_simulate` | 定理 55（`ETS55`）：Tabuada 事件觸發穩定性、最小事件間隔（MIET > 0 無 Zeno）與通訊節省率 vs 超臨界失穩反例。 |
+| 510 | `sliding_projector` | 55-57 事件觸發/滑動模態/受控 Markov 核 (`r_dyn6.mbt`) | `at` | 构造滑動模態斜投影算子 `P_s = I − (b cᵀ) / (cᵀ b)`。 |
+| 511 | `utkin_equivalent_control` | 55-57 事件觸發/滑動模態/受控 Markov 核 (`r_dyn6.mbt`) | — | Utkin 等效控制：`u_eq(x) = −(cᵀ A x) / (cᵀ b)`，使滑動面上 `ṡ = cᵀ(Ax + b u_eq) = 0`。 |
+| 512 | `sliding_mode_simulate` | 55-57 事件觸發/滑動模態/受控 Markov 核 (`r_dyn6.mbt`) | `mat_scale`, `utkin_equivalent_control`, `u` | 滑動模態模擬： |
+| 513 | `theorem_sliding_mode` | 55-57 事件觸發/滑動模態/受控 Markov 核 (`r_dyn6.mbt`) | `u`, `sliding_projector`, `fail`, `sliding_mode_simulate` | 定理 56（`SMC56`）：Filippov 斜投影冪等／零空間正交定理、有限時間到達上界 `t_r ≤ ｜s(0)｜/η` 與邊界層消抖振定理。 |
+| 514 | `MdpKernel::new` | 55-57 事件觸發/滑動模態/受控 Markov 核 (`r_dyn6.mbt`) | — | 建立受控 Markov 決策核並以 `@rt.dist_new` 校驗所有狀態-動作轉移分佈。 |
+| 515 | `mdp_bellman_step` | 55-57 事件觸發/滑動模態/受控 Markov 核 (`r_dyn6.mbt`) | `at` | 單步 Bellman 最優算子 `(T* V)(s) = max_a { R(s,a) + γ Σ_{s'} P(s'｜s,a) V(s') }`， |
+| 516 | `mdp_value_iteration` | 55-57 事件觸發/滑動模態/受控 Markov 核 (`r_dyn6.mbt`) | `mdp_bellman_step`, `hj2d_linf` | 值迭代（Value Iteration）：反覆套用 `mdp_bellman_step` 並以 `@rt.banach_contract` 給出先驗誤差 |
+| 517 | `mdp_policy_iteration` | 55-57 事件觸發/滑動模態/受控 Markov 核 (`r_dyn6.mbt`) | `at`, `mdp_bellman_step` | 衍生算法（Howard 策略迭代 Policy Iteration）： |
+| 518 | `theorem_mdp_kernel` | 55-57 事件觸發/滑動模態/受控 Markov 核 (`r_dyn6.mbt`) | `fail`, `u`, `uniform`, `hj2d_linf`, `mdp_bellman_step`, `mdp_value_iteration` +… | 定理 57（`MDP57`）：Bellman 最優算子 `γ`-壓縮定理、Howard 策略迭代單調超線性收斂與值迭代對帳。 |
+| 519 | `cond_cross_entropy_direct` | 58-60 條件交叉熵/條件最小熵/序列條件熵率 (`r_condent6.mbt`) | — | 直接由聯合分佈 `P(X,Y)` 與模型分佈 `Q(X,Y)` 計算有條件交叉熵： |
+| 520 | `cond_cross_entropy_decomposed` | 58-60 條件交叉熵/條件最小熵/序列條件熵率 (`r_condent6.mbt`) | `cond_entropy` | 透過條件 Gibbs 分解計算有條件交叉熵（呼叫 `@rt.cond_entropy` 與 `@rt.kl_divergence`）： |
+| 521 | `cond_ce_temperature_calibrate` | 58-60 條件交叉熵/條件最小熵/序列條件熵率 (`r_condent6.mbt`) | `t`, `at`, `cond_cross_entropy_decomposed` | 衍生算法（條件交叉熵溫度校準器 Temperature Scaling Calibration）： |
+| 522 | `theorem_cond_cross_entropy` | 58-60 條件交叉熵/條件最小熵/序列條件熵率 (`r_condent6.mbt`) | `uniform`, `cond_cross_entropy_direct`, `cond_cross_entropy_decomposed`, `cond_ce_temperature_calibrate` | 定理 58（`CCE58`）：條件交叉熵雙路徑恆等式、條件 Gibbs 不等式、鏈式分解與溫度校準降損定理。 |
+| 523 | `map_guessing_probability` | 58-60 條件交叉熵/條件最小熵/序列條件熵率 (`r_condent6.mbt`) | — | 計算給定觀測 `X`（列）下對目標 `Y`（行）的最佳单次猜測成功率（MAP Guessing Probability）： |
+| 524 | `cond_min_entropy` | 58-60 條件交叉熵/條件最小熵/序列條件熵率 (`r_condent6.mbt`) | `map_guessing_probability` | König–Renner 有條件最小熵：`H_∞(Y ｜ X) = −log₂ P_guess(Y ｜ X)`。 |
+| 525 | `spike_uniform_leakage_channel` | 58-60 條件交叉熵/條件最小熵/序列條件熵率 (`r_condent6.mbt`) | — | 構造「針尖-均勻混合分佈（Spike-and-Uniform）」反例： |
+| 526 | `theorem_cond_min_entropy` | 58-60 條件交叉熵/條件最小熵/序列條件熵率 (`r_condent6.mbt`) | `uniform`, `cond_entropy`, `cond_min_entropy`, `map_guessing_probability`, `spike_uniform_leakage_channel` | 定理 59（`CME59`）：Rényi 階層 `H_∞(Y｜X) ≤ H(Y｜X)`、觀測單調性 `H_∞(Y｜X) ≤ H_∞(Y)`、Bayes  |
+| 527 | `markov_stationary_dist` | 58-60 條件交叉熵/條件最小熵/序列條件熵率 (`r_condent6.mbt`) | `at`, `hj2d_linf` | 計算有限狀態齊次 Markov 鏈轉移矩陣 `P` 的唯一平穩分佈 `π`（滿足 `πᵀ P = πᵀ`）， |
+| 528 | `markov_entropy_rate` | 58-60 條件交叉熵/條件最小熵/序列條件熵率 (`r_condent6.mbt`) | `markov_stationary_dist`, `at`, `cond_entropy` | 計算齊次 Markov 鏈之解析序列條件熵率： |
+| 529 | `markov_block_entropy_avg` | 58-60 條件交叉熵/條件最小熵/序列條件熵率 (`r_condent6.mbt`) | `at`, `cond_entropy` | 計算任意初始分佈 `μ₀` 下前 `horizon` 步的平均塊熵： |
+| 530 | `markov_aep_empirical_rate` | 58-60 條件交叉熵/條件最小熵/序列條件熵率 (`r_condent6.mbt`) | `u`, `next_double`, `at` | 衍生算法（Shannon–McMillan–Breiman AEP 單軌跡經驗熵率估計器）： |
+| 531 | `theorem_seq_entropy_rate` | 58-60 條件交叉熵/條件最小熵/序列條件熵率 (`r_condent6.mbt`) | `markov_entropy_rate`, `fail`, `hj2d_linf`, `markov_block_entropy_avg`, `markov_aep_empirical_rate` | 定理 60（`SER60`）：序列條件熵率 Cesàro 收斂、平穩不變性、`ℋ(𝒳) ≤ H(π)` 界與 AEP 單軌跡遍歷收斂。 |
+| 532 | `pcp_prefix_compatible` | 61-63 PCP/LRA-NRA 邊界/非線性 Lyapunov 邊界 (`r_bound6.mbt`) | `u` | 檢查兩個字串是否前綴相容（即較短者為較長者的前綴）。 |
+| 533 | `pcp_invariant_refute` | 61-63 PCP/LRA-NRA 邊界/非線性 Lyapunov 邊界 (`r_bound6.mbt`) | — | 代數不變量快速反證器（健全過近似 `@rt.rice_overapprox`）： |
+| 534 | `pcp_unary_decide` | 61-63 PCP/LRA-NRA 邊界/非線性 Lyapunov 邊界 (`r_bound6.mbt`) | — | 可判定子類：一元字母表 PCP（Unary PCP, `｜Σ｜ = 1`）完全判定器。 |
+| 535 | `pcp_semi_decide` | 61-63 PCP/LRA-NRA 邊界/非線性 Lyapunov 邊界 (`r_bound6.mbt`) | `pcp_invariant_refute`, `u`, `pcp_prefix_compatible` | PCP 有界前綴剪枝半判定器： |
+| 536 | `pcp_timer_instance` | 61-63 PCP/LRA-NRA 邊界/非線性 Lyapunov 邊界 (`r_bound6.mbt`) | — | 對任意正整數 `b`，構造唯一最短解長度為 `b + 2` 的計時器骨牌組： |
+| 537 | `theorem_pcp` | 61-63 PCP/LRA-NRA 邊界/非線性 Lyapunov 邊界 (`r_bound6.mbt`) | `pcp_semi_decide`, `pcp_invariant_refute`, `pcp_timer_instance`, `pcp_unary_decide` | 定理 61（`PCP61`）：PCP 正例求解、代數不變量與前綴剪枝反證、一元可判定性，以及有界深度 `B` 反證定理。 |
+| 538 | `fourier_motzkin_2d_decide` | 61-63 PCP/LRA-NRA 邊界/非線性 Lyapunov 邊界 (`r_bound6.mbt`) | `at`, `u`, `farkas_search` | 2 維 Fourier–Motzkin 量詞消去與 Farkas 對偶完全判定器： |
+| 539 | `nonlinear_delta_decide` | 61-63 PCP/LRA-NRA 邊界/非線性 Lyapunov 邊界 (`r_bound6.mbt`) | `iv_cegar`, `exact`, `mid` | 非線性實數約束 `g(x) ≤ 0`（`x ∈ B₀`）的區間 CEGAR `δ`-判定器： |
+| 540 | `theorem_lra_nonlinear_boundary` | 61-63 PCP/LRA-NRA 邊界/非線性 Lyapunov 邊界 (`r_bound6.mbt`) | `fourier_motzkin_2d_decide`, `farkas_search`, `nonlinear_delta_decide`, `square`, `add`, `sub` +… | 定理 62（`LRA62`）：LRA Fourier–Motzkin + Farkas 完全可判定性（零未知灰區）vs 非線性擴展 `δ`-判定與超越週 |
+| 541 | `verify_local_roa_vs_global_escape` | 61-63 PCP/LRA-NRA 邊界/非線性 Lyapunov 邊界 (`r_bound6.mbt`) | `radii` | 檢驗雙曲局部穩定但全域有限逃逸之系統 `ẋᵢ = −xᵢ + xᵢ³`： |
+| 542 | `theorem_nonlinear_lyap_boundary` | 61-63 PCP/LRA-NRA 邊界/非線性 Lyapunov 邊界 (`r_bound6.mbt`) | `verify_local_roa_vs_global_escape`, `fail`, `lyap_solve_ct`, `variable`, `mul`, `f` +… | 定理 63（`LYB63`）：非線性 Lyapunov 穩定性三大邊界： |
+| 543 | `componentwise_strictly_dominates` | 64-66 弱帕累托/機會約束/遞迴可行域 (`r_feas6.mbt`) | — | 強支配（Componentwise Strict Dominance `a ≺_s b`）：在所有目標維度上皆嚴格更小（`∀i, a[i] < b[i] |
+| 544 | `weak_pareto_front` | 64-66 弱帕累托/機會約束/遞迴可行域 (`r_feas6.mbt`) | `componentwise_strictly_dominates` | 計算弱帕累托集 `𝒫_w(Y) = {y ∈ Y ｜ ∄y' ∈ Y, y' ≺_s y}`。 |
+| 545 | `chebyshev_pareto_scan` | 64-66 弱帕累托/機會約束/遞迴可行域 (`r_feas6.mbt`) | `t` | 衍生算法（Steuer 擴增 Chebyshev `L_∞` 純量化掃描器）： |
+| 546 | `theorem_efficient_weak_pareto` | 64-66 弱帕累托/機會約束/遞迴可行域 (`r_feas6.mbt`) | `pareto_front`, `weak_pareto_front`, `scalarization_scan`, `chebyshev_pareto_scan` | 定理 64（`EWP64`）：`𝒫(Y) ⊊ 𝒫_w(Y)` 平台退化分離反例、非凸有效前沿之線性加權盲區 vs 擴增 Chebyshev 完全恢復，以 |
+| 547 | `cantelli_safety_factor` | 64-66 弱帕累托/機會約束/遞迴可行域 (`r_feas6.mbt`) | `refine_scalar` | 分佈穩健 Cantelli 安全係數：`κ_DR(α) = √((1 − α) / α)`。 |
+| 548 | `chance_tightened_polytope` | 64-66 弱帕累托/機會約束/遞迴可行域 (`r_feas6.mbt`) | — | 構造加性隨機約束 `aᵢᵀ x + ξᵢ ≤ bᵢ`（`Std(ξᵢ) = σᵢ`）在安全係數 `z` 下的確定性收緊多面體： |
+| 549 | `soc_chance_margin` | 64-66 弱帕累托/機會約束/遞迴可行域 (`r_feas6.mbt`) | — | 二階錐（SOCP）機會約束裕度： |
+| 550 | `theorem_chance_constrained` | 64-66 弱帕累托/機會約束/遞迴可行域 (`r_feas6.mbt`) | `cantelli_safety_factor`, `chance_tightened_polytope`, `soc_chance_margin` | 定理 65（`CCF65`）：機會約束單調嵌套、`α ≤ 0.5` 二階錐凸性 vs `α > 0.5` 非凸反例，以及極端偏態分佈下 Cantelli |
+| 551 | `mpc_nstep_feasible_sets` | 64-66 弱帕累托/機會約束/遞迴可行域 (`r_feas6.mbt`) | `boolset_to_mask` | 計算給定安全集 `safe` 與終端集 `terminal` 下，視域 `k = 0..horizon` 的 `k` 步可行狀態集序列： |
+| 552 | `boolset_cardinality_and_subset` | 64-66 弱帕累托/機會約束/遞迴可行域 (`r_feas6.mbt`) | `sub` | 計算布林集合的基數 `｜S｜` 與子集關係 `A ⊆ B`。 |
+| 553 | `theorem_recursive_feasibility` | 64-66 弱帕累托/機會約束/遞迴可行域 (`r_feas6.mbt`) | `mpc_nstep_feasible_sets`, `boolset_cardinality_and_subset`, `viability_kernel_sparse` | 定理 66（`REC66`）：Kerrigan–Mayne 遞迴可行性定理： |
+| 554 | `f_generator_eval` | 67-68 f-互資訊/定向互資訊 (`r_genmi6.mbt`) | `u`, `t` | 計算 Csiszár 生成函數 `f(t)` 在 `t ≥ 0` 處的值（自動處理 `t = 0` 之右極限 `f(0⁺)`）。 |
+| 555 | `f_mutual_info` | 67-68 f-互資訊/定向互資訊 (`r_genmi6.mbt`) | `f_generator_eval` | 計算 Csiszár `f`-互資訊： |
+| 556 | `markov_channel_pushforward` | 67-68 f-互資訊/定向互資訊 (`r_genmi6.mbt`) | `stochastic_rows9`, `at` | 沿隨機 Markov 通道 `W(z ｜ y)`（`ny × nz` 列隨機矩陣）推進聯合分佈 `P(X,Y)`， |
+| 557 | `theorem_f_mutual_info` | 67-68 f-互資訊/定向互資訊 (`r_genmi6.mbt`) | `f_mutual_info`, `mutual_info`, `uniform`, `markov_channel_pushforward` | 定理 67（`FMI67`）：五大 `f`-互資訊之非負性、`FKL == @rt.mutual_info`、泛化資料處理不等式（Generalized |
+| 558 | `directed_info_2step` | 67-68 f-互資訊/定向互資訊 (`r_genmi6.mbt`) | `from_atoms`, `mutual_info`, `cond_mutual_info` | 計算雙時間步 16 原子聯合分佈 `probs`（索引 `b = x₁ ｜ (y₁<<1) ｜ (x₂<<2) ｜ (y₂<<3)`）的 |
+| 559 | `build_causal_2step_dist` | 67-68 f-互資訊/定向互資訊 (`r_genmi6.mbt`) | — | 衍生算法（根據轉移機制構造雙步因果通道並判定因果流向）： |
+| 560 | `theorem_directed_info` | 67-68 f-互資訊/定向互資訊 (`r_genmi6.mbt`) | `cond_mutual_info`, `uniform`, `directed_info_2step`, `build_causal_2step_dist` | 定理 68（`DMI68`）：Massey–Kramer 資訊守恆分解律 `I(X²→Y²) + I(Y¹→X²) = I(X²;Y²)`， |
+| 561 | `requirements` | 需求表 (`r_requirements.mbt`) | `kand`, `kor`, `knot`, `luka_tnorm`, `luka_implies`, `oplus` +… | 全部 102 條需求（01–102），每條皆對應實際執行的 MoonBit 函式與定理。 |
+| 562 | `render_requirements_md` | 需求表 (`r_requirements.mbt`) | `requirements` | 輸出為 Markdown 表格（供 CLI 與報告共用） |
+| 563 | `table_requirements` | 需求表 (`r_requirements.mbt`) | `t`, `requirements`, `add` | 輸出為 MdTable（供 CLI 與報告產生器共用） |
+| 564 | `MdTable::new` | 報表 (`r_report.mbt`) | — | （見同檔定理或型別說明） |
+| 565 | `MdTable::add` | 報表 (`r_report.mbt`) | — | （見同檔定理或型別說明） |
+| 566 | `MdTable::render` | 報表 (`r_report.mbt`) | — | （見同檔定理或型別說明） |
+| 567 | `render_plain` | 報表 (`r_report.mbt`) | — | 純文字（等寬欄寬）表格 |
+| 568 | `table_theorems` | 報表 (`r_report.mbt`) | `k3_theorem_suite`, `luka_theorem_suite`, `b4_theorem_suite`, `hybrid_theorem_suite`, `entropy_theorem_suite`, `halting_theorem_suite` +… | （見同檔定理或型別說明） |
+| 569 | `table_logic` | 報表 (`r_report.mbt`) | `t`, `kand`, `kor`, `knot`, `kimplies`, `add` +… | （見同檔定理或型別說明） |
+| 570 | `fmt_b4` | 報表 (`r_report.mbt`) | — | B₄ 的單字元代號 |
+| 571 | `table_busy_beaver` | 報表 (`r_report.mbt`) | `t`, `bb1`, `bb2`, `bb3`, `bb4`, `run_bounded` +… | （見同檔定理或型別說明） |
+| 572 | `bb1` | 報表 (`r_report.mbt`) | `from_tuples` | 1 狀態 BB：A: 0→1RH |
+| 573 | `bb2` | 報表 (`r_report.mbt`) | `from_tuples` | 2 狀態 BB（6 步） |
+| 574 | `table_entropy_scan` | 報表 (`r_report.mbt`) | `t`, `region_scan`, `dfz_family`, `ingleton_diff`, `add` | （見同檔定理或型別說明） |
+| 575 | `table_kernel` | 報表 (`r_report.mbt`) | `t`, `controlled_invariant_kernel`, `kernel_stats`, `add` | （見同檔定理或型別說明） |
+| 576 | `table_reach_accuracy` | 報表 (`r_report.mbt`) | `t`, `hybrid_reach_hull`, `step`, `add` | （見同檔定理或型別說明） |
+| 577 | `table_pareto` | 報表 (`r_report.mbt`) | `t`, `design_pareto`, `add` | （見同檔定理或型別說明） |
+| 578 | `table_feasibility` | 報表 (`r_report.mbt`) | `t`, `ok`, `pocs_project`, `at`, `farkas_search`, `add` | （見同檔定理或型別說明） |
+| 579 | `render_report` | 報表 (`r_report.mbt`) | `run`, `requirements`, `table_requirements`, `render`, `table_logic`, `table_busy_beaver` +… | 完整報告（Markdown），由 CLI 印出 |
+| 580 | `extension_theorems` | 報表 (`r_report.mbt`) | `theorem_kl_properties`, `theorem_cmi_identities`, `theorem_interaction_info`, `theorem_clf`, `theorem_clf_sampled`, `theorem_vlf` +… | （見同檔定理或型別說明） |
+| 581 | `extension_theorems3` | 報表 (`r_report.mbt`) | `theorem_zonotope`, `theorem_hj`, `theorem_support_function`, `theorem_forward_backward`, `theorem_controllability`, `theorem_inductive_invariant` +… | （見同檔定理或型別說明） |
+| 582 | `table_extension3` | 報表 (`r_report.mbt`) | `table_extension_fn`, `extension_theorems3` | 名詞 31–45 的定理表 |
+| 583 | `cert_row` | 報表 (`r_report.mbt`) | — | 單條憑證 → 表格列（`table_theorems` 與擴充層共用，消除重複碼） |
+| 584 | `table_extension_fn` | 報表 (`r_report.mbt`) | `t`, `add`, `cert_row` | 把 `(標籤, 憑證)` 清單攤成表格（16 條與 15 條共用，避免重複碼） |
+| 585 | `table_extension` | 報表 (`r_report.mbt`) | `table_extension_fn`, `extension_theorems` | 擴充層表格（16 條新定理，全部由執行產生） |
+| 586 | `suite_stats` | 報表 (`r_report.mbt`) | `table_theorems`, `extension_theorems`, `extension_theorems3`, `extension_theorems4`, `extension_theorems5`, `extension_theorems6` +… | 供 CLI 計時用：回傳 (通過數, 總數) |
+| 587 | `limitation_resolutions4` | 第 4 回合報表 (`r_report4.mbt`) | `theorem_interval_cegar_nd`, `theorem_entropy_nongaussian`, `bounded_halting_refutation`, `theorem_tau_projection`, `theorem_mlf_multimode`, `theorem_hocbf_relative_degree` +… | # 第四輪報告：限制消解 + 名詞 49–51 |
+| 588 | `causal_theorems4` | 第 4 回合報表 (`r_report4.mbt`) | `theorem_scm`, `theorem_two_sls`, `theorem_dsem` | 名詞 49–51 的三個主定理。 |
+| 589 | `extension_theorems4` | 第 4 回合報表 (`r_report4.mbt`) | `causal_theorems4`, `limitation_resolutions4` | 全部第四輪定理（20 條）：3 條新名詞 + 17 條限制消解。 |
+| 590 | `table_limitations4` | 第 4 回合報表 (`r_report4.mbt`) | `t`, `limitation_resolutions4`, `add` | 限制消解表（含方法與狀態）。 |
+| 591 | `table_causal4` | 第 4 回合報表 (`r_report4.mbt`) | `table_extension_fn`, `causal_theorems4` | 名詞 49–51 定理表。 |
+| 592 | `table_extension4` | 第 4 回合報表 (`r_report4.mbt`) | `table_extension_fn`, `extension_theorems4` | 第四輪定理表（20 條）。 |
+| 593 | `table_functions4` | 第 4 回合報表 (`r_report4.mbt`) | `t`, `scm_confounded_model`, `scm_simulate`, `scm_observational_slope`, `scm_interventional_effect`, `scm_backdoor_gformula` +… | 核心新函式表：功用、依賴函式、相關定理。 |
+| 594 | `render_report4` | 第 4 回合報表 (`r_report4.mbt`) | `run`, `causal_theorems4`, `limitation_resolutions4`, `table_extension_fn`, `render`, `add` +… | 產生 `report4.md`：簡文、限制消解表、函式表、名詞 49–51 定理表。 |
+| 595 | `extension_theorems5` | 第 5 回合報表 (`r_report5.mbt`) | `theorem_refinement_subtyping`, `theorem_pi_dependent_dimension`, `theorem_sigma_witness_duality`, `theorem_interval_zono_cegar_bridge`, `theorem_tarski_park_duality`, `theorem_symbolic_lyap_cbf_comparison` +… | # 第五輪報表（`report5.md`）：停用 Python、精煉／依賴型別（46–48）與跨回合結構定形 |
+| 596 | `table_extension5` | 第 5 回合報表 (`r_report5.mbt`) | `table_extension_fn`, `extension_theorems5` | 第五輪定理匯總表。 |
+| 597 | `table_arch5_pillars` | 第 5 回合報表 (`r_report5.mbt`) | `t`, `theorem_refinement_subtyping`, `theorem_pi_dependent_dimension`, `theorem_sigma_witness_duality`, `theorem_interval_zono_cegar_bridge`, `theorem_tarski_park_duality` +… | 五大跨回合結構支柱與型別契約骨幹對照表。 |
+| 598 | `table_functions5` | 第 5 回合報表 (`r_report5.mbt`) | `t`, `requirements`, `to_ivs`, `from_ivs`, `partial`, `mpoly_grad` +… | 第五輪新增與結構重構之函式總表（含功用、依賴函式、相關定理）。 |
+| 599 | `render_report5` | 第 5 回合報表 (`r_report5.mbt`) | `extension_theorems5`, `requirements`, `run`, `iv_dot`, `iv_mat_vec`, `div` +… | 產生第五輪完整報告（`report5.md` 內容）。 |
+| 600 | `extension_theorems6` | 第 6 回合報表 (`r_report6.mbt`) | `theorem_heyting_ipl`, `theorem_mv_algebra`, `theorem_paraconsistent`, `theorem_event_triggered`, `theorem_sliding_mode`, `theorem_mdp_kernel` +… | # 第六輪報告產生器（`report6.md`）：名詞 52–68（代數邏輯、事件／滑動／Markov 轉變、條件熵家族、可判定邊界、帕累托／機會／遞迴 |
+| 601 | `table_extension6` | 第 6 回合報表 (`r_report6.mbt`) | `table_extension_fn`, `extension_theorems6` | 第六輪定理憑證 Markdown 表格。 |
+| 602 | `table_terms6_overview` | 第 6 回合報表 (`r_report6.mbt`) | `t`, `heyting_implies`, `heyting_neg`, `upset_implies`, `glivenko_double_neg_check`, `mv_oplus` +… | 第六輪 17 個數學名詞（52–68）之「數學結構 × 計算機定義 × 衍生算法 × 推論定理」總覽表。 |
+| 603 | `table_functions6` | 第 6 回合報表 (`r_report6.mbt`) | `t`, `heyting_implies`, `heyting_neg`, `is_upset`, `upset_implies`, `upset_neg` +… | 第六輪全部新公開函式總表（函式名稱 × 所屬模組 × 功用說明 × 依賴函式 × 相關定理）。 |
+| 604 | `table_audit6` | 第 6 回合報表 (`r_report6.mbt`) | `t`, `lyap_solve_ct`, `mat_scale`, `hj2d_linf`, `farkas_search`, `iv_cegar` +… | 第六輪除錯、去重、減技術債與清死碼審計表。 |
+| 605 | `render_report6` | 第 6 回合報表 (`r_report6.mbt`) | `extension_theorems6`, `run`, `mid`, `le`, `glivenko_double_neg_check`, `oplus` +… | 產生第六輪完整報告（`report6.md` 內容）。 |
+| 606 | `hinf_riccati_lmi_synthesis` | 76-78 魯棒控制與小增益 (`r_robust7.mbt`) | `mat_scale`, `at` | $H_\infty$ 黎卡提不等式與换元 LMI 綜合器（`hinf_riccati_lmi_synthesis`）： |
+| 607 | `theorem_riccati_lmi_hinf` | 76-78 魯棒控制與小增益 (`r_robust7.mbt`) | `hinf_riccati_lmi_synthesis`, `brl_verify`, `t` | 定理 76（`RIC76`）：開環不穩定系統之 $H_\infty$ 黎卡提／LMI 狀態回饋鎮定、閉環 BRL 與頻域對帳、以及離散 `@rt.sol |
+| 608 | `ssv_2x2_exact` | 76-78 魯棒控制與小增益 (`r_robust7.mbt`) | `at` | 計算非負 $2\times 2$ 實數互連矩陣 $M$ 在對角結構不確定性 $\Delta = \operatorname{diag}(\delta_1 |
+| 609 | `ssv_d_scale_minimize` | 76-78 魯棒控制與小增益 (`r_robust7.mbt`) | `at` | D-Scaling 上界最小化演算法（`ssv_d_scale_minimize`）： |
+| 610 | `theorem_mu_ssv` | 76-78 魯棒控制與小增益 (`r_robust7.mbt`) | `ssv_2x2_exact`, `ssv_d_scale_minimize`, `at` | 定理 77（`SSV77`）：結構奇異值夾擠鏈 $\rho(M) \le \mu_{\mathbf{\Delta}}(M) = \inf_D \bar{ |
+| 611 | `non_euclidean_small_gain_weights` | 76-78 魯棒控制與小增益 (`r_robust7.mbt`) | `mat_nonneg` | 非歐幾里得加權最大範數小增益權重綜合器（`non_euclidean_small_gain_weights`）： |
+| 612 | `theorem_non_euclidean_small_gain` | 76-78 魯棒控制與小增益 (`r_robust7.mbt`) | `non_euclidean_small_gain_weights`, `is_metzler` | 定理 78（`NESG78`）：歐幾里得譜範數 $\｜\Gamma\｜_2 > 1$ 失效 vs 非歐幾里得加權範數 $\｜\Gamma\｜_{w,\i |
+| 613 | `dl_box_eval` | 79-81 差分、機率及截斷時態邏輯 (`r_logics7.mbt`) | `step` | $\text{d}\mathcal{L}$ 盒模態最弱前置條件求值器（`dl_box_eval`）： |
+| 614 | `dl_verify_di_dc` | 79-81 差分、機率及截斷時態邏輯 (`r_logics7.mbt`) | `mpoly_lie_derivative`, `eval`, `sos_verify`, `psatz_verify` | 微分不變量（DI）與微分切割（DC）符號證明檢驗器（`dl_verify_di_dc`）： |
+| 615 | `theorem_differential_dynamic_logic` | 79-81 差分、機率及截斷時態邏輯 (`r_logics7.mbt`) | `dl_box_eval`, `variable`, `mul`, `dl_verify_di_dc`, `constant` | 定理 79（`DL79`）：混成列車自動煞車（ATP）公理化最弱前置條件、`@rt.loop_inv_verify` 迴圈不變量，以及「直接 DI 失敗 |
+| 616 | `pctl_until_probs` | 79-81 差分、機率及截斷時態邏輯 (`r_logics7.mbt`) | `markov_kernel_valid9`, `boolset_lfp`, `at`, `hj2d_linf` | PCTL「直到（Until）」機率向量求解器（`pctl_until_probs`）： |
+| 617 | `pctl_check_threshold` | 79-81 差分、機率及截斷時態邏輯 (`r_logics7.mbt`) | — | 將輸入數值直接依 `>= threshold` 比較；不將近似值當作精確機率的認證。 |
+| 618 | `theorem_pctl` | 79-81 差分、機率及截斷時態邏輯 (`r_logics7.mbt`) | `pctl_until_probs`, `pctl_qualitative9`, `sparse_ctl_sat` | 定理 80（`PCTL80`）：有界步數單調收斂、貝爾曼不動點零殘差，以及「CTL 全稱路徑 $\mathbf{A}[\Phi_1\,\mathbf{U |
+| 619 | `tltl_eval_trace` | 79-81 差分、機率及截斷時態邏輯 (`r_logics7.mbt`) | `sub`, `t` | 計算 TLTL 公式在有限軌跡 `sig` 全時間點 $t \in [0, T]$ 上的魯棒度序列， |
+| 620 | `tltl_robustness` | 79-81 差分、機率及截斷時態邏輯 (`r_logics7.mbt`) | `tltl_eval_trace` | 計算有限軌跡起點 $t=0$ 之 TLTL 量化魯棒度 $\rho(\phi, s_{0:T})$。 |
+| 621 | `tltl_smooth_extrema` | 79-81 差分、機率及截斷時態邏輯 (`r_logics7.mbt`) | — | 衍生算法（Log-Sum-Exp 光滑可微 TLTL 魯棒度近似）： |
+| 622 | `theorem_truncated_ltl` | 79-81 差分、機率及截斷時態邏輯 (`r_logics7.mbt`) | `tltl_robustness`, `tltl_smooth_extrema` | 定理 81（`TLTL81`）：TLTL 與 RoB `@rt.stl_*` 對帳、Until–Release 對偶零殘差、平移靈敏度律 $\rho(\ |
+| 623 | `linear_mediation8` | 96-98 中介與測量、混合模型 (`r_causal8.mbt`) | — | 96：線性無交互中介 SCM：M=aX+uM，Y=cX+bM+uY。 |
+| 624 | `measurement_invariance8` | 96-98 中介與測量、混合模型 (`r_causal8.mbt`) | — | 97：配置、度量、截距、嚴格測量恆等性之巢狀檢驗。 |
+| 625 | `mixture_mediation8` | 96-98 中介與測量、混合模型 (`r_causal8.mbt`) | — | 98：已知潛在類別權重與各類中介係數下，計算類別平均效果。 |
+| 626 | `disturbed_graph8` | 85-90 擾動可達與不變量 (`r_reach_inv8.mbt`) | — | 驗證非阻塞有限轉移關係；複製各列以避免呼叫者修改。 |
+| 627 | `disturbed_post8` | 85-90 擾動可達與不變量 (`r_reach_inv8.mbt`) | — | 87：一步存在前向映像；聯集控制與擾動的所有後繼。 |
+| 628 | `disturbed_forward8` | 85-90 擾動可達與不變量 (`r_reach_inv8.mbt`) | `disturbed_post8` | 85、87：含初態的 0..k 前向映像序列；所有動作、擾動的可能軌跡皆被包含。 |
+| 629 | `robust_eventual8` | 85-90 擾動可達與不變量 (`r_reach_inv8.mbt`) | — | 86：在至多 k 步必達 target 的狀態。量詞次序 ∃ 控制 ∀ 擾動； |
+| 630 | `kinduction8` | 85-90 擾動可達與不變量 (`r_reach_inv8.mbt`) | — | 88：以完整有限圖驗 k 歸納；基地含 0..k−1 步，步進量化所有長 k 安全路徑。 |
+| 631 | `invariant_algebra8` | 85-90 擾動可達與不變量 (`r_reach_inv8.mbt`) | `mpoly_lie_derivative`, `sos_verify` | 89：以已有 SOS／Positivstellensatz 恆等式檢查代數與半代數不變量的連續流導數。 |
+| 632 | `sorted_length_invariant8` | 85-90 擾動可達與不變量 (`r_reach_inv8.mbt`) | — | 90：檢驗排序與長度契約；此為執行期檢查，不是靜態依賴型別。 |
+| 633 | `robust_policy8` | 85-90 擾動可達與不變量 (`r_reach_inv8.mbt`) | `robust_eventual8` | 提取「至多 k 步必達」時的首步策略：已在目標或不在集合用 -1； |
+| 634 | `sorted_insert8` | 85-90 擾動可達與不變量 (`r_reach_inv8.mbt`) | `sorted_length_invariant8` | 排序陣列插入，保持非降順序及長度加一；先拒絕無效輸入。 |
+| 635 | `certify_bounded8` | 99-101 值參數化契約 (`r_types8.mbt`) | — | 使用值參數 limit 建立規格 0≤value≤limit；非靜態依賴型別。 |
+| 636 | `extract_bounded8` | 99-101 值參數化契約 (`r_types8.mbt`) | `certify_bounded8` | 重新驗證後提取值；模擬型別擦除的語義，不宣稱零執行期成本。 |
+| 637 | `bounded_spec8` | 99-101 值參數化契約 (`r_types8.mbt`) | `certify_bounded8` | 100：提取可執行的、由參數決定的規格判定器。 |
+| 638 | `erase_certificate8` | 99-101 值參數化契約 (`r_types8.mbt`) | `extract_bounded8` | 99：擦除只回傳資料，必須先驗證證書；不保證編譯器消除檢查或配置。 |
+| 639 | `lipschitz_compose8` | 91-92、102 連續性和梯度 (`r_lip8.mbt`) | — | 91：若 f、g 在所指定域分別具有常數 Lf、Lg 且 f 的值域位於 g 的域，則 g∘f 常數至多 Lg·Lf。 |
+| 640 | `holder_samples8` | 91-92、102 連續性和梯度 (`r_lip8.mbt`) | — | 92：檢查一組有限樣本的 Hölder 成對不等式；通過不代表全域證明。 |
+| 641 | `smooth_descent_upper8` | 91-92、102 連續性和梯度 (`r_lip8.mbt`) | `linear` | 102：L-Lipschitz 梯度下的下降引理上界 f(x)+∇f(x)·(y−x)+L/2‖y−x‖²。 |
+| 642 | `extension_theorems7` | 第 7 回合報表 (`r_report7.mbt`) | `theorem_mine_variational`, `theorem_iss_lyapunov`, `theorem_composite_quadratic_lyap`, `theorem_lasalle_invariance`, `theorem_safety_filter_qp`, `theorem_adaptive_cbf` +… | 第七輪可執行案例憑證：數值實例不是一般定理的形式證明。 |
+| 643 | `table_terms7` | 第 7 回合報表 (`r_report7.mbt`) | `t`, `add`, `variational_dv_bound`, `variational_nwj_bound`, `infonce_bound_eval`, `mine_natural_gradient_ascent` +… | 數學結構、函式、依賴及相關性質。 |
+| 644 | `render_report7` | 第 7 回合報表 (`r_report7.mbt`) | `table_terms7`, `render`, `t`, `extension_theorems7`, `theorem_mine_variational`, `theorem_iss_lyapunov` +… | 生成第七輪報告。 |
+| 645 | `round8_examples` | 第八輪案例 (`r_examples8.mbt`) | `disturbed_graph8`, `disturbed_post8`, `disturbed_forward8`, `robust_eventual8`, `robust_policy8`, `kinduction8` +… | 第八輪案例（不是一般定理的形式化證明）。 |
+| 646 | `selective_eval8` | 93-95 選擇分類與線上覆蓋 (`r_risk8.mbt`) | — | 93：依信心分數棄權；返回（選擇風險、覆蓋率）。全棄權時風險未定義而回傳 Err。 |
+| 647 | `selective_optimal_threshold8` | 93-95 選擇分類與線上覆蓋 (`r_risk8.mbt`) | — | 95：所有不同信心分數與全棄權策略上最小化經驗成本 |
+| 648 | `online_radius_new8` | 93-95 選擇分類與線上覆蓋 (`r_risk8.mbt`) | — | 建立線上狀態。 |
+| 649 | `online_radius_observe8` | 93-95 選擇分類與線上覆蓋 (`r_risk8.mbt`) | — | 消耗新分數之前的半徑；記錄覆蓋，再更新狀態。 |
+| 650 | `online_telescope_error8` | 93-95 選擇分類與線上覆蓋 (`r_risk8.mbt`) | — | 線上更新望遠鏡恆等式殘差；非機率覆蓋保證。 |
+| 651 | `rolling_conformal8` | 93-95 選擇分類與線上覆蓋 (`r_risk8.mbt`) | — | 固定長度滾動 split-conformal 校準：僅使用目前以前提供的分數。 |
+| 652 | `sparse_game9` | r_pillar9.mbt (`r_pillar9.mbt`) | `t` | 建立並驗證非阻塞有限擾動博弈，複製轉移以降低別名風險。 |
+| 653 | `sparse_post9` | r_pillar9.mbt (`r_pillar9.mbt`) | `t` | 不限 64 個狀態：計算每一步的存在前向映像（所有動作及擾動取聯集）。 |
+| 654 | `sparse_cpre9` | r_pillar9.mbt (`r_pillar9.mbt`) | `t` | 稀疏受控前驅：∃ 控制 a，∀ 後繼 t∈Post(s,a)，t∈T。 |
+| 655 | `sparse_must_reach9` | r_pillar9.mbt (`r_pillar9.mbt`) | `sparse_cpre9` | 至多 k 步目標集的逐層動態規劃。每一步策略對所有擾動均有效。 |
+| 656 | `graph_simulation9` | r_pillar9.mbt (`r_pillar9.mbt`) | `t`, `u` | 精化／仿真關係的局部證書：給定函數抽象 map，逐條檢查具體邊的抽象對應邊； |
+| 657 | `invariant_cegis9` | r_pillar9.mbt (`r_pillar9.mbt`) | `t` | 有限候選不變量的反例導引篩選：每候選須含全部初態、包含於 safe、對所有動作擾動閉合。 |
+| 658 | `cegar_status9` | r_pillar9.mbt (`r_pillar9.mbt`) | `cegar_verify_loop` | 包裝舊 CEGAR，將抽象安全、具體不安全、預算耗盡區分；仍會計算完整有限具體可達集。 |
+| 659 | `strong_bisimulation9` | r_pillar9.mbt (`r_pillar9.mbt`) | — | 餘歸納支柱：計算有限標記轉移系統上的最大強雙模擬關係。 |
+| 660 | `simulation_safety9` | r_pillar9.mbt (`r_pillar9.mbt`) | `graph_simulation9` | 安全精化證書：檢查邊模擬、初態映射，以及具體危險狀態皆映入抽象危險狀態， |
+| 661 | `round9_examples` | r_examples9.mbt (`r_examples9.mbt`) | `sparse_game9`, `sparse_cpre9`, `invariant_cegis9`, `pctl_qualitative9`, `maximal_coupling9`, `at` +… | 第九輪支柱煙霧案例；數值與具體案例並不構成一般定理的機器形式證明。 |
+| 662 | `safety_filter_qp_solve` | 73-75 安全濾波與障蔽函數 (`r_cbf7.mbt`) | `u` | 雙約束安全濾波器二次規劃求解器（`safety_filter_qp_solve`）： |
+| 663 | `theorem_safety_filter_qp` | 73-75 安全濾波與障蔽函數 (`r_cbf7.mbt`) | `safety_filter_qp_solve`, `hj2d_linf`, `u`, `f` | 定理 73（`SFQP73`）：CBF-CLF-QP 與 `@rt.cbf_qp_project` 退化一致性、硬衝突下鬆弛可行性與 KKT 認證、以及 |
+| 664 | `acbf_step_control` | 73-75 安全濾波與障蔽函數 (`r_cbf7.mbt`) | `u` | 自適應控制障蔽函數（aCBF）單步控制器與參數適應律（`acbf_step_control`）： |
+| 665 | `theorem_adaptive_cbf` | 73-75 安全濾波與障蔽函數 (`r_cbf7.mbt`) | `f`, `u`, `acbf_step_control` | 定理 74（`ACBF74`）：Taylor–Ames 自適應李導數對消恆等式（殘差 $= 0$）、未知強漂移下名義 CBF 越界反例 vs aCBF  |
+| 666 | `dd_cbf_uncertainty_lcb` | 73-75 安全濾波與障蔽函數 (`r_cbf7.mbt`) | — | 數據驅動李導數下界：取最近觀測值減去 Lipschitz 常數乘距離及逐點噪聲上界。 |
+| 667 | `dd_cbf_filter_step` | 73-75 安全濾波與障蔽函數 (`r_cbf7.mbt`) | `dd_cbf_uncertainty_lcb`, `u` | 結合 `dd_cbf_uncertainty_lcb` 與 `@rt.cbf_qp_project` 之數據驅動安全濾波單步求解。 |
+| 668 | `theorem_data_driven_cbf` | 73-75 安全濾波與障蔽函數 (`r_cbf7.mbt`) | `next_double`, `dd_cbf_uncertainty_lcb`, `dd_cbf_filter_step` | 定理 75（`DDCBF75`）：數據驅動下界 100% 包絡覆蓋（`@rt.empirical_coverage`）、樣本數 $N=5\to 25\t |
+| 669 | `infonce_exact9` | r_information9.mbt (`r_information9.mbt`) | `at` | 有限字母表、固定 critic 的 InfoNCE 精確期望（以浮點枚舉全部負樣本序列）。 |
+| 670 | `cegar_verify_loop` | 82-84 抽象精化、多項式 zonotope 與流管 (`r_setreach7.mbt`) | — | 反例導引抽象精化（CEGAR）驗證迴圈（`cegar_verify_loop`）： |
+| 671 | `theorem_cegar_refinement` | 82-84 抽象精化、多項式 zonotope 與流管 (`r_setreach7.mbt`) | `cegar_verify_loop` | 定理 82（`CEGAR82`）：粗粒度抽象產生虛假危險反例、CEGAR 自動分裂混合塊消除虛假路徑並在精化後以 `@rt.graph_fixpoint |
+| 672 | `poly_zono_eval` | 82-84 抽象精化、多項式 zonotope 與流管 (`r_setreach7.mbt`) | — | 在給定因子 $\alpha \in [-1,1]^p$ 與 $\beta \in [-1,1]^q$ 下精確求值多項式 Zonotope 內部點。 |
+| 673 | `poly_zono_to_zonotope` | 82-84 抽象精化、多項式 zonotope 與流管 (`r_setreach7.mbt`) | `hull` | 多項式 Zonotope 轉緊緻仿射 Zonotope 包絡算子（`poly_zono_to_zonotope`）： |
+| 674 | `theorem_polynomial_zonotope` | 82-84 抽象精化、多項式 zonotope 與流管 (`r_setreach7.mbt`) | `poly_zono_to_zonotope`, `poly_zono_eval` | 定理 83（`PZ83`）：非線性映射 $f(x_1) = x_1 - x_1^2$ 下區間算術（`@rt.interval_new`、`@rt.int |
+| 675 | `flowpipe_face_stepping` | 82-84 抽象精化、多項式 zonotope 與流管 (`r_setreach7.mbt`) | `f`, `at`, `center` | 無包裹流管步進與樸素區間包裹效應對照器（`flowpipe_face_stepping`）： |
+| 676 | `theorem_face_flowpipe_stepping` | 82-84 抽象精化、多項式 zonotope 與流管 (`r_setreach7.mbt`) | `flowpipe_face_stepping` | 定理 84（`FLOW84`）：2D 阻尼旋轉系統在樸素區間包裹步進下因 $\rho(｜\Phi｜) > 1$ 發生 $> 100\times$ 指數爆 |
+| 677 | `table_terms8` | 第八輪報告 (`r_report8.mbt`) | `t`, `add`, `disturbed_forward8`, `disturbed_post8`, `robust_eventual8`, `robust_policy8` +… | 第八輪名詞、核心函式、數學規格及限制。 |
+| 678 | `render_report8` | 第八輪報告 (`r_report8.mbt`) | `table_terms8`, `render`, `disturbed_graph8`, `round8_examples`, `psatz_verify`, `t` +… | 依目前計算結果生成第八輪報告。 |
+| 679 | `stochastic_rows9` | r_prob9.mbt (`r_prob9.mbt`) | `at` | 檢查有限狀態轉移核。由於 Float 近似，每列和容許 1e-12 的誤差， |
+| 680 | `markov_kernel_valid9` | r_prob9.mbt (`r_prob9.mbt`) | `stochastic_rows9` | 方陣馬可夫核檢查，委派共用的列隨機性契約。 |
+| 681 | `pctl_qualitative9` | r_prob9.mbt (`r_prob9.mbt`) | `markov_kernel_valid9`, `boolset_lfp`, `at` | 對有限 DTMC 的 P[phi1 U phi2] 作定性判定： |
+| 682 | `maximal_coupling9` | r_prob9.mbt (`r_prob9.mbt`) | `at` | 構造有限離散分佈的最大耦合矩陣 Γ，對角放 min(pᵢ,qᵢ)，剩餘質量按外積分配。 |
+| 683 | `local_lemma_check9` | r_prob9.mbt (`r_prob9.mbt`) | — | Lovász 局部引理的非對稱條件數值檢查器。neighbors 必須為對稱、無自迴圈的依賴圖； |
+| 684 | `variational_dv_bound` | 69-72 互資訊、ISS、複合 Lyapunov、LaSalle (`r_mi_iss7.mbt`) | `at` | Donsker–Varadhan (DV / MINE) 變分下界（單位：bits，對齊 `@rt.mutual_info`）： |
+| 685 | `variational_nwj_bound` | 69-72 互資訊、ISS、複合 Lyapunov、LaSalle (`r_mi_iss7.mbt`) | `at` | Nguyen–Wainwright–Jordan (NWJ / $f$-GAN) 變分下界（單位：bits）： |
+| 686 | `infonce_bound_eval` | 69-72 互資訊、ISS、複合 Lyapunov、LaSalle (`r_mi_iss7.mbt`) | `f` | InfoNCE 對比下界（批次大小 $K \ge 2$，含 1 個正樣本與 $K-1$ 個獨立邊際負樣本，單位：bits）： |
+| 687 | `mine_natural_gradient_ascent` | 69-72 互資訊、ISS、複合 Lyapunov、LaSalle (`r_mi_iss7.mbt`) | `at`, `variational_dv_bound` | 衍生算法（MINE 表格 critic 對角預條件梯度上升）： |
+| 688 | `theorem_mine_variational` | 69-72 互資訊、ISS、複合 Lyapunov、LaSalle (`r_mi_iss7.mbt`) | `mutual_info`, `next_double`, `variational_dv_bound`, `variational_nwj_bound`, `mine_natural_gradient_ascent`, `infonce_bound_eval` | 定理 69（`MINE69`）：NWJ ≤ DV ≤ $I(X;Y)$ 變分夾擠鏈、點互資訊最優評分緊緻性、平移不變性分離、MINE 梯度收斂與 Inf |
+| 689 | `iss_lyapunov_synthesis` | 69-72 互資訊、ISS、複合 Lyapunov、LaSalle (`r_mi_iss7.mbt`) | `mat_scale`, `lyap_solve_ct` | 對 Hurwitz 系統 $\dot{x} = Ax + Bu$ 與給定 $Q = \lambda_q I \succ 0$、Young 參數 $\va |
+| 690 | `theorem_iss_lyapunov` | 69-72 互資訊、ISS、複合 Lyapunov、LaSalle (`r_mi_iss7.mbt`) | `iss_lyapunov_synthesis`, `u`, `t` | 定理 70（`ISS70`）：Young 配方法最優參數 $\varepsilon^* = \lambda_{\min}(Q)/2$ 定理、有界輸入終極 |
+| 691 | `cqlf_max_eval` | 69-72 互資訊、ISS、複合 Lyapunov、LaSalle (`r_mi_iss7.mbt`) | — | 計算逐點最大型複合二次李雅普諾夫函數 $V_{\max}(x) = \max_{k} x^\top P_k x$ 及其活躍指標集。 |
+| 692 | `cqlf_dini_derivative` | 69-72 互資訊、ISS、複合 Lyapunov、LaSalle (`r_mi_iss7.mbt`) | `cqlf_max_eval` | 計算 $V_{\max}(x)$ 沿向量場 $f(x)$ 的右上 Dini 方向導數： |
+| 693 | `cqlf_hull_eval_2mat` | 69-72 互資訊、ISS、複合 Lyapunov、LaSalle (`r_mi_iss7.mbt`) | `mat_scale` | 計算凸包型複合二次函數（Hu & Lin 2003）在雙橢球 $\gamma \in [0, 1]$ 下的包絡值： |
+| 694 | `theorem_composite_quadratic_lyap` | 69-72 互資訊、ISS、複合 Lyapunov、LaSalle (`r_mi_iss7.mbt`) | `cqlf_max_eval`, `cqlf_hull_eval_2mat`, `cqlf_dini_derivative` | 定理 71（`CQLF71`）：CQLF 水平集包含鏈 $\{V_{\max}\le 1\} \subsetneq \mathcal{E}(P_1) \ |
+| 695 | `lasalle_higher_lie_chain` | 69-72 互資訊、ISS、複合 Lyapunov、LaSalle (`r_mi_iss7.mbt`) | `mpoly_lie_derivative` | 高階形式李導數鏈計算器（`lasalle_higher_lie_chain`）： |
+| 696 | `lasalle_invariant_kernel_prune` | 69-72 互資訊、ISS、複合 Lyapunov、LaSalle (`r_mi_iss7.mbt`) | — | 衍生算法（LaSalle 退化零集 $E$ 之有限樣本、有限步零集前向修剪器）： |
+| 697 | `theorem_lasalle_invariance` | 69-72 互資訊、ISS、複合 Lyapunov、LaSalle (`r_mi_iss7.mbt`) | `variable`, `mul`, `add`, `scale`, `sub`, `lasalle_higher_lie_chain` +… | 定理 72（`LAS72`）：半負定 $\dot{V} = -x_2^4 \le 0$ 阻尼系統之 LaSalle 最大不變集 $M = \{0\}$  |

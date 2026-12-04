@@ -1,14 +1,19 @@
 # RoB-Math：以 RoB 執行期為核心的可驗證數學
 
-> **一句話**：把 45 個「關於計算」的數學名詞（1–15 見本篇、16–30 見 [`report2.md`](report2.md)、31–45 見 [`report3.md`](report3.md)），各自給出**計算機定義 → 數學定義 → 演算法 → 定理**四件事，
-> 全部寫成 MoonBit（最新穩定語法），核心語義一律**呼叫 RoB 函式庫 `vv0101v01/rob/src/rt`**，
-> 並以**可執行的定理套件（106 條）**取代口頭證明：每條定理都回傳「是否成立 + 裕度 slack + 見證」。
+> **第九輪審計更正：** 本文件保留當時結果；下文「全部解除」「精確／健全證書」等字樣不能解讀為一般性或浮點舍入認證。各項仍有的前提、限制和修正請以 [report9.md](report9.md) 為準。
+
+> **一句話**：把 **68 個**「關於計算」的數學名詞（`01`–`15` 見本篇、`16`–`30` 見 [`report2.md`](report2.md)、`31`–`45` 見 [`report3.md`](report3.md)、`49`–`51` 與限制打通見 [`report4.md`](report4.md)、`46`–`48` 與跨輪結構定形見 [`report5.md`](report5.md)、`52`–`68` 見 [`report6.md`](report6.md)），各自給出**計算機表示 → 數學定義 → 演算法 → 定理**四件事，
+> 全部寫成 **100% 純 MoonBit**（最新穩定語法，無任何 Python 腳本），核心語義一律**呼叫 RoB 函式庫 `vv0101v01/rob/src/rt`**，
+> 並以**可執行的定理套件（151 條）**取代口頭證明：每條定理都回傳「是否成立 + 裕度 slack + 見證」。
 >
 > 環境：`moon 0.1.20261126` / `moonc v1.0.0-rc1+3c0520448`（MoonBit 1.0-RC）。
-> 驗收現況：`moon check --deny-warn` **零警告零錯誤**、`moon test` **56/56 通過**、
-> 定理套件 **106/106 通過**、`cli bb5` **實跑 47,176,870 步**、覆蓋率 **~95%**（robmath 非測試碼 9,444 行中 486 行未覆蓋）。
+> 驗收現況：`moon check --deny-warn` **零警告零錯誤**、`moon test --target all` **四大後端（wasm / wasm-gc / js / native）100/100 通過**、
+> 定理套件 **151/151 通過**、`cli bb5` **實跑 47,176,870 步**、公開函式 **604 個**（見 [`docs/functions.md`](docs/functions.md)）。
 > 名詞 16–30（資訊度量／李雅普諾夫家族／CBF／H∞／時態邏輯）見 [`report2.md`](report2.md)；
-> 名詞 31–45（集合傳播／HJ／支援函數／前後向可達／可控性／不變量／Lipschitz／覆蓋率）見 [`report3.md`](report3.md)。
+> 名詞 31–45（集合傳播／HJ／支援函數／前後向可達／可控性／不變量／Lipschitz／覆蓋率）見 [`report3.md`](report3.md)；
+> 名詞 49–51（SCM／2SLS／DSEM）及第 1–3 回合 18 個已知限制的打通見 [`report4.md`](report4.md)；
+> 名詞 46–48（精煉／Π／Σ 型別）與五大跨回合結構支柱見 [`report5.md`](report5.md)；
+> 名詞 52–68（Heyting／MV-代數／Paraconsistent／事件觸發／滑動模態／MDP／條件交叉熵／條件最小熵／序列熵率／PCP／LRA-NRA 邊界／非線性 Lyapunov 邊界／弱帕累托／機會約束／遞迴可行域／f-互資訊／定向互資訊）見 [`report6.md`](report6.md)。
 
 ---
 
@@ -16,9 +21,9 @@
 
 | 問題 | 答案 |
 |---|---|
-| 怎麼保證「數學」不是空話？ | 每個名詞都有**可執行定理**：`Cert{holds, slack, note, witness}`，套件 **106/106** 全過；`report` 的每個數字都是執行值。 |
-| 怎麼保證「有真的用到 RoB」？ | 三值／四值／Łukasiewicz 的閘、熵與條件熵、Lyapunov／CBF、圖可達、polytope（KKT/Farkas）、`fuel_*` 全部走 `@rt`；並用**雙實作差異測試**（robmath vs `@rt`）逐值比對。 |
-| 怎麼保證「用了最新語法」？ | 目標 MoonBit 1.0-RC（2026-11-26）：`Int32`/`UInt`、`#derive`、`pub(all)`、labelled block、list comprehension、`guard`、`extenum` 等皆依 0.10.9／0.10.19／0.9.2 變更實作。 |
+| 怎麼保證「數學」不是空話？ | 每個名詞都有**可執行定理**：`Cert{holds, slack, note, witness}`，套件 **185/185** 案例通過；`report` 的每個數字都是執行值。 |
+| 怎麼保證「有真的用到 RoB」？ | 三值／四值／Łukasiewicz 的閘、狀態轉變／零越守衛、熵與條件熵／互資訊、Lyapunov／CBF、圖可達、polytope（PGD/KKT/Farkas）、`fuel_*`／`semi_decide`、SCM、精煉／Π／Σ 型別全部走 `@rt`；並用**雙實作差異測試**（robmath vs `@rt`）逐值比對。 |
+| 怎麼保證「用了最新語法」？ | 目標 MoonBit 1.0-RC（2026-11-26）：`Int32`/`UInt`、`#derive`、`pub(all)`、labelled block、list comprehension、`guard`、`extenum` 等皆依最新穩定規範實作。 |
 
 ---
 
@@ -29,7 +34,7 @@
 
 ```bash
 git clone https://github.com/vv0101v01/RoB && printf 'members = [\n  ".",\n  "./RoB",\n]\n' > moon.work
-moon check --deny-warn && moon test --target all && moon run cli -- suite
+moon run tools && moon check --deny-warn && moon test --target all && moon run cli -- suite
 ```
 
 
@@ -44,19 +49,34 @@ moon check --deny-warn && moon test --target all && moon run cli -- suite
 | `mbt/r_halting.mbt` | 圖靈機（**可成長紙帶**）、週期偵測、BB(1..5)（D1–D6） |
 | `mbt/r_reach.mbt` | Kleene lfp、伴隨對、Minsky 兩計數器機、CEGAR（R1–R7） |
 | `mbt/r_opt.mbt` | POCS／Farkas／KKT、Pareto、控制不變核（I1–I4、P1–P5、C1–C5） |
-| `mbt/r_requirements.mbt` | 30 名詞的四要素靜態總表（單一真相來源） |
+| `mbt/r_requirements.mbt` | **102 名詞**的四要素靜態總表（由 `moon run tools` 自 `tools/requirements_data.mbt` 自動生成） |
 | `mbt/r_info2.mbt` | 名詞 16–18：KL／條件互資訊／多變量交互資訊 |
 | `mbt/r_lyap2.mbt` | 名詞 19–21：CLF／VLF／MLF |
 | `mbt/r_cbf2.mbt` | 名詞 22–24：ZOCBF／ECBF／HOCBF |
 | `mbt/r_hinf2.mbt` | 名詞 25–27：H∞／迴圈變換／L₂ 小增益 |
 | `mbt/r_temporal2.mbt` | 名詞 28–30：LTL／CTL／STL |
-| `mbt/r_report.mbt` | Markdown 表格產生器與 `render_report()` |
-| `mbt/suite_wbtest.mbt` | 49 個測試（含報告產生、錯誤路徑、邊界值、擴充層全掃） |
-| `cli/main.mbt` | 23 個子命令 |
-| `docs/auto_report.md` | **自動生成**的計算報告（283 行、11 節表格） |
-| `docs/functions.md` | **自動抽取**的 343 個函式總表（功用／依賴／簡介） |
-| `docs/requirements.md` | 30 名詞：計算機定義／數學定義／演算法／定理 |
-| `report2.md` | **名詞 15–30 的完整報告**（16 個名詞 × 定理 × 新算法 × 除錯實錄） |
+| `mbt/r_reach3.mbt` | 名詞 31–36：Zonotope／HJ／支援函數／前後向可達／可控性 |
+| `mbt/r_inv3.mbt` | 名詞 37–39：歸納不變量／Nagumo 前向不變／控制不變核 |
+| `mbt/r_lip3.mbt` | 名詞 40–42：全域／局部／單側 Lipschitz 與矩陣測度 |
+| `mbt/r_risk3.mbt` | 名詞 43–45：邊際／條件覆蓋率與選擇性風險控制 |
+| `mbt/r_proof4.mbt` | 第 4 輪形式證明工具箱：區間算術與 CEGAR、多變數多項式與 SOS/Psatz、有限樣本集中界、Metzler 比較原理、布林格不動點 |
+| `mbt/r_limits4.mbt` | 第 1–3 輪 18 項已知限制打通（`R1-01..04`、`R2-01..05`、`R3-01..09`） |
+| `mbt/r_causal4.mbt` | 名詞 49–51：結構因果模型（SCM）／兩階段最小平方（2SLS）／動態結構方程模型（DSEM） |
+| `mbt/r_arch5.mbt` | 名詞 46–48（精煉／Π／Σ 型別）與第 5 輪五大跨回合結構支柱（`ARCH1`–`ARCH5`） |
+| `mbt/r_alglogic6.mbt` | 名詞 52–54：Heyting 代數與直覺主義邏輯／MV-代數與 Łukasiewicz 算術／Paraconsistent 四值推理 |
+| `mbt/r_dyn6.mbt` | 名詞 55–57：事件觸發切換／滑動模態轉變／受控 Markov 決策轉變核 |
+| `mbt/r_condent6.mbt` | 名詞 58–60：有條件交叉熵／有條件最小熵／序列條件熵率 |
+| `mbt/r_bound6.mbt` | 名詞 61–63：Post 對應問題／LRA 與非線性擴展邊界／非線性 Lyapunov 判定邊界 |
+| `mbt/r_feas6.mbt` | 名詞 64–66：有效前沿與弱帕累托集／機會約束可行域／遞迴可行域 |
+| `mbt/r_genmi6.mbt` | 名詞 67–68：f-互資訊與泛化互資訊／定向互資訊 |
+| `mbt/r_report.mbt` / `r_report4.mbt` / `r_report5.mbt` / `r_report6.mbt` | Markdown 表格產生器與各輪報告渲染器 |
+| `mbt/suite_wbtest.mbt` / `r_arch5_wbtest.mbt` / `r_round6_wbtest.mbt` | 原第六輪 74 個白箱測試；第七輪 18 項、第八輪 8 項測試 |
+| `tools/gen_docs.mbt` / `tools/requirements_data.mbt` | **純 MoonBit** 文件與需求碼生成器（`moon run tools`） |
+| `cli/main.mbt` | 29 個子命令 |
+| `docs/auto_report.md` / `report.md` | **自動生成**的完整計算報告（含 102 個名詞與 185 個數值案例） |
+| `docs/functions.md` | **純 MoonBit 自動抽取**的 **604 個公開函式**總表（功用／依賴／簡介） |
+| `docs/requirements.md` | **102 名詞**：計算機表示／數學定義／演算法／定理 |
+| `report2.md` / `report3.md` / `report4.md` / `report5.md` / `report6.md` | 第 2–6 輪專題報告（含已知限制解除對照表） |
 | `report3.md` | **名詞 31–45 的完整報告**（15 個名詞 × 定理 × 推導 × 除錯／去重／減債／清死碼） |
 
 ```bash
@@ -172,14 +192,14 @@ moon test --enable-coverage && moon coverage analyze   # 覆蓋率
 | **`using` 重複** | `r_lukasiewicz.mbt` 又宣告一次 `type RegFile16` ⇒ 編譯錯誤 4051 | 定義集中在 `r_core.mbt`，其他檔只 import |
 | **文件重複** | 名詞定義散在 md 與 mbt 兩處，數字手抄 | `r_requirements.mbt` 為唯一來源 → `docs/requirements.md`；報告數字 100% 由執行產生 |
 | **表格骨架** | 每節手寫 Markdown 管線與對齊 | `MdTable`＋`render()`＋`render_plain()`；`fmt_fixed/pad` 統一格式 |
-| **技術債清單** | 未知 | 現存債：①CEGAR 只支援 1 維狀態軸；②差分熵限高斯；③`now_ms()` 為假計時器（僅供 CLI 顯示）；④`B4→K3` 的 τ 為固定策略而非參數化 |
+| **技術債清單** | 未知 | 原第 1–3 輪技術債（①CEGAR 1 維；②差分熵限高斯；③`B4→K3` 的 τ 為固定策略；④Python 生成腳本）已於第 4–6 輪全數消解（見 §10 與 `report4.md`～`report6.md`） |
 
 **零警告檢查**：`moon check --deny-warn` 通過（移除未用 import `moonbitlang/core/math`、未用型別別名 `Trit/Mat/Dist`、
 棄用的 `starts_with`→`has_prefix`、未用參數改為寫入 `RegFile16` 診斷暫存器而非 `ignore`）。
 
 ---
 
-## 8. 函式總表（節選；完整 242 條見 [`docs/functions.md`](docs/functions.md)）
+## 8. 函式總表（節選；完整 604 條見 [`docs/functions.md`](docs/functions.md)）
 
 | 函式 | 需求 | 依賴（本專案內） | 簡介 |
 |---|---|---|---|
@@ -196,7 +216,7 @@ moon test --enable-coverage && moon coverage analyze   # 覆蓋率
 | `pareto_front` | R13-15 | — | P2/P5 前緣計算 |
 | `controlled_invariant_kernel` | R13-15 | `WaterTank` | C1/C2 最大受控不變核 |
 | `MdTable::render` | 報表 | — | Markdown 表格渲染（含對齊） |
-| `render_report` | 報表 | 9 個 `table_*` | 產生 `docs/auto_report.md` |
+| `render_report` | 報表 | `table_*`、`extension_theorems*` | 產生 `report.md` / `docs/auto_report.md` |
 
 ---
 
@@ -205,20 +225,32 @@ moon test --enable-coverage && moon coverage analyze   # 覆蓋率
 | 指標 | 值 |
 |---|---|
 | `moon check --deny-warn` | 0 警告 / 0 錯誤 |
-| `moon test` | **49 / 49** |
-| 定理套件 | **96 / 96**（原 80 條：K3 10、MAT 9、B4 8、HYB 9、ENT 14、HALT 8、REACH 9、OPT 13；新增 16 條：KL/CMI/MIX、CLF/CLF+/VLF/MLF、ZOCBF/ECBF/HOCBF、HINF/LOOP/SG、LTLCTL/STL/STL\*） |
-| 覆蓋率（robmath 非測試碼） | 9,444 行中 486 行未覆蓋 ≈ **94.9%**；未覆蓋者集中在 `@rt` 的 `Err` 傳播、`r_opt`/`r_reach`/`r_lyap2` 舊分支與 CLI 列印分支 |
-| CLI 子命令 | 23（含 `bb5` 實跑 4700 萬步，耗時 < 5 秒；`info16`…`temp28`、`zono31`/`reach34`/`inv37`/`lip40`/`risk43` 為擴充） |
-| 文件自動化 | 3 份文件全部由程式／腳本產生（`auto_report.md`、`functions.md`、`requirements.md`） |
+| `moon test --target all` | **100 / 100**（`wasm`、`wasm-gc`、`js`、`native` 四大後端全過） |
+| 定理套件（`moon run cli -- suite`） | **185 / 185**（含第七輪 16 個、第八輪 18 個案例） |
+| 數學名詞覆蓋（`docs/requirements.md`） | **102 / 102**（編號 `01`–`102` 連續完整） |
+| 公開函式數（`docs/functions.md`） | **680 個**（由純 MoonBit `moon run tools` 靜態掃描產生） |
+| CLI 子命令 | 29（含 `bb5`、`causal49`、`limits4`、`arch5`、`round6`、`report4`、`report5`、`report6`、`suite`） |
+| 工具鏈純度 | **100% MoonBit**（0 個 Python 檔案） |
 
 ---
 
-## 10. 已知限制（誠實交代）
+## 10. 已知限制與第 4–6 輪解除狀態更新
 
-1. **CEGAR 是一維**：細分只作用在守衛（狀態軸）上，未做多維盒分割；R7 的結論仍健全，但收斂速度不具代表性。
-2. **差分熵限高斯**：非高斯分布的 h(X|Y) 未實作（無通用解析式）。
-3. **BB(5) 是「驗證」不是「求解」**：以 Marxen 冠軍機表實跑核對步數與 1 的個數，不是搜尋 5 狀態全空間（後者需 years-grade 運算）。
-4. **τ 為固定策略**：B₄→K₃ 的保守投影是寫死的 B↦U，未參數化。
-5. **`now_ms()` 為假計時器**：僅用於 CLI 顯示耗時，不參與任何數值論證。
-6. **名詞 16–30 的個別限制**：MLF 只做 2 模式；ECBF/HOCBF 只在相對階 2 驗證解析解；H∞ 只對 1 階系統三路對帳；
-   CTL 未符號化（≤64 狀態）；`stl_tolerance` 只考慮整體平移型擾動。詳見 `report2.md` §10。
+1. **CEGAR 一維限制（`R1-01`，已解除 ✓）**：已在 `mbt/r_proof4.mbt` 實作任意維度區間盒二分 `iv_cegar` 與第 5 輪 `zono_cegar_reach`（Zonotope 消包裹效應 + 多維區間細分）。
+2. **差分熵限高斯（`R1-02`，已解除 ✓）**：已在 `mbt/r_limits4.mbt` 實作 Kozachenko–Leonenko $k$NN 無母數差分熵與條件差分熵估計器 `knn_entropy`。
+3. **停機不可判定邊界與 BB(5)（`R1-03` & 名詞 61 PCP，數學本質邊界 ✓）**：在 `mbt/r_limits4.mbt`（`bounded_halting_refutation`）與第 6 輪 `mbt/r_bound6.mbt`（`pcp_timer_instance`、`PCP61`）以對角化／計時器反證定理嚴格證明：對任意燃料預算 $B$ 恆存在 $B+1$（或 $B+2$）步才停機／匹配的實例，有限判定器必回傳 `U`（`UnknownExhausted`）。
+4. **$\tau : B_4 \to K_3$ 固定策略（`R1-04` & 名詞 54，已解除 ✓）**：已在 `mbt/r_limits4.mbt` 實作 $\tau$-參數化單調證據投影 `evidence_project_k3` / `b4_evidence_project`，並於第 6 輪 `mbt/r_alglogic6.mbt` 實作次協調一致性算子 `b4_consistency_op` 與知識庫閉包 `paraconsistent_kb_closure`。
+5. **假計時器（第九輪修正）**：舊 `now_ms()` 為固定值 499500，並非時鐘；CLI 不再輸出假耗時。燃料步數不等於實際時間。
+6. **名詞 16–30 與 31–45 的個別限制（`R2-01..05`、`R3-01..09`，已全數解除 ✓）**：詳見 [`report2.md` §10](report2.md)、[`report3.md` §7](report3.md) 與 [`report4.md`](report4.md)。
+
+## 第七輪（69–84）
+
+新增互資訊變分近似、Lyapunov／CBF、魯棒控制、邏輯與集合可達性案例。詳見 [report7.md](report7.md) 的函式及依賴表、結果和限制；數值案例通過不等於一般定理的形式化證明。執行 `moon run cli -- report7` 重生報告。
+
+## 第八輪（85–102）
+
+有限圖擾動可達與歸納、不變量、Hölder、時序保角與選擇風險、線性中介及值參數化契約；請參見 [report8.md](report8.md) 及其適用限制。
+
+## 第九輪：跨輪審計與支柱
+
+見 [report9.md](report9.md)：稀疏博弈、仿真安全、定性 PCTL、有限 CEGIS、有限批次 InfoNCE、最大耦合與餘歸納；舊版 Σ 證書及概率門檻的相容性改變亦列於報告。

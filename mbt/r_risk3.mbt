@@ -96,7 +96,6 @@ pub fn conditional_coverage(
   scores : Array[Double],
   alpha : Double,
 ) -> Result[(Double, Double, Double), String] {
-  let mins = Array::make(n_strata, 1.0)
   let covs = Array::make(n_strata, 0.0)
   let cnts = Array::make(n_strata, 0)
   for k = 0; k < n_strata; k = k + 1 {
@@ -127,7 +126,6 @@ pub fn conditional_coverage(
   let mut lo = 1.0
   let mut hi = 0.0
   let mut used = 0
-  let mut mean = 0.0
   for k = 0; k < n_strata; k = k + 1 {
     if cnts[k] > 0 {
       if covs[k] < lo {
@@ -136,12 +134,9 @@ pub fn conditional_coverage(
       if covs[k] > hi {
         hi = covs[k]
       }
-      mean = mean + covs[k]
       used = used + 1
     }
   }
-  let _ = if used > 0 { mean / used.to_double() } else { 0.0 }
-  let _ = mins
   Ok((lo, hi, hi - lo))
 }
 

@@ -501,13 +501,12 @@ pub fn vlf_comparison_bound(
   v0 : Array[Double],
   t : Double,
 ) -> Result[(Array[Double], Double), String] {
-  let wt = mat_scale(w, t)
-  let ewt = match mat_exp(wt) {
-    Ok(m) => m
+  let bound = match continuous_comparison_bound(w, v0, t) {
+    Ok(x) => x
     Err(e) => return Err(e)
   }
-  let bound = match @rt.mat_vec_mul(ewt, v0) {
-    Ok(x) => x
+  let ewt = match mat_exp(mat_scale(w, t)) {
+    Ok(m) => m
     Err(e) => return Err(e)
   }
   Ok((bound, @rt.mat_frob_norm(ewt)))
@@ -551,9 +550,7 @@ pub fn theorem_vlf(rf : RegFile16) -> Cert {
   let det = w.at(0, 0) * w.at(1, 1) - w.at(0, 1) * w.at(1, 0)
   let disc = tr * tr - 4.0 * det
   let abscissa = if disc >= 0.0 { (tr + disc.sqrt()) / 2.0 } else { tr / 2.0 }
-  let _ = bound
-  // VL2：離散比較原理（歐拉步 V_{k+1} = (I+dtW)V_k + d_k，d_k ≤ 0 逐分量）
-  // ⇒ V_k ≤ (I+dtW)^k V₀（Metzler ⇒ 傳播矩陣逐元素非負 ⇒ 不等式可乘）
+  // VL2：離散比較原理（以通用算子 discrete_comparison_bound 驗證 V_k ≤ (I+dtW)^k V₀）
   let rng = Rng::new(99)
   let mut worst_viol = -1.0e30
   let dt = 0.01
@@ -563,17 +560,18 @@ pub fn theorem_vlf(rf : RegFile16) -> Cert {
   }
   for _trial = 0; _trial < 100; _trial = _trial + 1 {
     let v : Array[Double] = [rng.uniform(0.5, 1.5), rng.uniform(0.5, 1.5)]
-    let v_init = v.copy()
-    let bd = v_init.copy()
-    for _k = 0; _k < 50; _k = _k + 1 {
+    let bds = match discrete_comparison_bound(w, v, dt, 50) {
+      Ok(arr) => arr
+      Err(e) => return Cert::fail("離散比較界失敗: " + e, [])
+    }
+    for k = 1; k <= 50; k = k + 1 {
       let pv = mat_vec(prop, v)
-      let pb = mat_vec(prop, bd)
       let nb = @rt.vec_norm2(v)
       for i = 0; i < 2; i = i + 1 {
         // 擾動只加負向（drift ≤ 0）⇒ 比較原理的「≤」方向得以保全
         v[i] = pv[i] + dt * 0.02 * nb * rng.uniform(-1.0, 0.0)
-        bd[i] = pb[i]
       }
+      let bd = bds[k]
       for i = 0; i < 2; i = i + 1 {
         let viol = v[i] - bd[i]
         if viol > worst_viol {
@@ -582,6 +580,12 @@ pub fn theorem_vlf(rf : RegFile16) -> Cert {
       }
     }
   }
+  // 驗證小步長離散比較界在 t=1.0 收斂至連續比較界 bound = e^{W} v0
+  let disc_t1 = match discrete_comparison_bound(w, v0, 0.005, 200) {
+    Ok(arr) => arr[200]
+    Err(e) => return Cert::fail("離散比較收斂驗證失敗: " + e, [])
+  }
+  let ct_dt_gap = (disc_t1[0] - bound[0]).abs() + (disc_t1[1] - bound[1]).abs()
   // VL3：加權和仍衰減
   let mut vl3_ok = true
   for ci in [[1.0, 1.0], [2.0, 0.5], [0.3, 3.0]] {
@@ -605,6 +609,7 @@ pub fn theorem_vlf(rf : RegFile16) -> Cert {
     holds: min_entry >= -1.0e-12 &&
     abscissa < 0.0 &&
     worst_viol <= 1.0e-9 &&
+    ct_dt_gap < 0.01 &&
     vl3_ok,
     slack: -abscissa,
     note: "VL1 min(e^{Wt})=" +

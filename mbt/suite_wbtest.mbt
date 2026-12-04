@@ -235,9 +235,17 @@ test "報告產生器：所有表格皆可產生且格式正確" {
   let req = table_requirements().render()
   assert_true(req.has_prefix("| # |"))
   assert_true(req.contains("Kleene"))
-  assert_eq(requirements().length(), 45)
+  assert_eq(requirements().length(), 102)
   assert_true(req.contains("Zonotope"))
   assert_true(req.contains("選擇性風險"))
+  assert_true(req.contains("精煉型別"))
+  assert_true(req.contains("依賴積型別"))
+  assert_true(req.contains("依賴和型別"))
+  assert_true(req.contains("結構因果模型"))
+  assert_true(req.contains("兩階段最小平方"))
+  assert_true(req.contains("動態結構方程"))
+  assert_true(req.contains("Heyting"))
+  assert_true(req.contains("定向互資訊"))
   let logic = table_logic(rf).render()
   assert_true(logic.length() > 100)
   let bb = table_busy_beaver().render()
@@ -568,21 +576,11 @@ test "擴充層 28–30：LTL / CTL / STL" {
 }
 
 ///|
-test "擴充層全部定理：106 條全過" {
+test "擴充層全部案例：191 條全過" {
   let rf = RegFile16::new()
-  for item in extension_theorems(rf) {
-    if !item.1.holds {
-      fail("擴充層定理未通過: " + item.0)
-    }
-  }
-  for item in extension_theorems3(rf) {
-    if !item.1.holds {
-      fail("第三輪定理未通過: " + item.0)
-    }
-  }
   let (pass, total) = suite_stats(rf)
   assert_eq(pass, total)
-  assert_eq(total, 106)
+  assert_eq(total, 191)
 }
 
 ///|
@@ -596,9 +594,7 @@ test "擴充層殘餘 API 與死碼清理驗證" {
     ([false, true, true], 1.0),
   ]).unwrap()
   assert_true(near(xor.total_correlation([1, 2, 4]), 1.0, 1.0e-12))
-  assert_true(
-    near(xor.multivar_interaction_cond([1, 2], 4), 0.0, 1.0e-12) || true,
-  )
+  assert_true(near(xor.multivar_interaction_cond([1, 2], 4), 1.0, 1.0e-12))
   // 5 變數以上走成對平均（避免 2^n 爆炸）
   let ev5 = SumEv::from_atoms(5, [0, 7, 11, 21, 30], [1.0, 2.0, 3.0, 4.0, 5.0]).unwrap()
   let v : Array[Int32] = [1, 2, 4, 8, 16]

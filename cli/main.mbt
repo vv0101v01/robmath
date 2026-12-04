@@ -2,8 +2,8 @@
 /// RoB-Math 命令列介面
 ///
 /// 用法： `moon run robmath/cli -- <子命令>`
-///   report   完整 Markdown 報告（預設，含 30 個名詞）
-///   req      30 個數學名詞的需求總表
+///   report   完整 Markdown 報告（預設，含 102 個名詞）
+///   req      102 個數學名詞的需求總表
 ///   theorems 全部定理與裕度
 ///   logic    K₃ / Ł₃ / B₄ 邏輯表
 ///   entropy  熵與資訊不等式掃描
@@ -17,20 +17,55 @@
 ///   inv37    名詞 37–39：歸納不變量 / 前向不變 / 控制不變
 ///   lip40    名詞 40–42：全域 / 局部 / 單側 Lipschitz
 ///   risk43   名詞 43–45：邊際 / 條件覆蓋率與選擇性風險
+///   causal49 名詞 49–51：SCM / 2SLS / DSEM
+///   limits4  第 1–3 回合 18 個已知限制的打通
+///   report4  第四輪 Markdown 報告（含函式／依賴／定理表）
+///   arch5    名詞 46–48（精煉／Π／Σ 型別）與第 5 輪跨回合結構編排定理
+///   report5  第五輪 Markdown 報告（含跨回合結構支柱、函式表、除債表）
+///   round6   名詞 52–68（代數與非古典邏輯／混成與 Markov 轉變／條件熵族／不可判定邊界／可行域／泛化與定向互資訊）
+///   report6  第六輪 Markdown 報告（含 17 個名詞總覽表、函式表、審計表）
 ///   bb       Busy Beaver BB(1..4)
 ///   bb5      Busy Beaver S(5)=47,176,870 實跑驗證
 ///   kernel   安全核（最大受控不變集）
 ///   reach    可達性精度
 ///   pareto   Pareto 前緣
 ///   feasible 可行性（Farkas / KKT）
-///   suite    定理套件統計（96 條）
+///   round8   名詞 85–102 的案例
+///   report8  第八輪報告
+///   round7   名詞 69–84 的數值案例
+///   report7  第七輪報告
+///   suite    定理案例套件統計
 fn main {
   let args = @env.args()
   let cmd = if args.length() > 1 { args[1] } else { "report" }
   let rf = @rt.RegFile16::new()
-  let t0 = @mbt.now_ms()
   match cmd {
     "report" => println(@mbt.render_report())
+    "report4" => println(@mbt.render_report4())
+    "report5" => println(@mbt.render_report5())
+    "report6" => println(@mbt.render_report6())
+    "report7" => println(@mbt.render_report7())
+    "report8" => println(@mbt.render_report8())
+    "round9" =>
+      for item in @mbt.round9_examples(rf) {
+        println(item.0 + " " + item.1.line())
+      }
+    "round8" =>
+      for item in @mbt.round8_examples(rf) {
+        println(item.0 + " " + item.1.line())
+      }
+    "round7" =>
+      for item in @mbt.extension_theorems7(rf) {
+        println(item.0 + " " + item.1.line())
+      }
+    "arch5" =>
+      for item in @mbt.extension_theorems5(rf) {
+        println(item.0 + " " + item.1.line())
+      }
+    "round6" =>
+      for item in @mbt.extension_theorems6(rf) {
+        println(item.0 + " " + item.1.line())
+      }
     "req" => println(@mbt.table_requirements().render())
     "theorems" =>
       println(
@@ -87,6 +122,14 @@ fn main {
     }
     "lip40" => println(@mbt.theorem_lipschitz(rf).line())
     "risk43" => println(@mbt.theorem_risk_coverage(rf).line())
+    "causal49" =>
+      for item in @mbt.causal_theorems4(rf) {
+        println(item.1.line())
+      }
+    "limits4" =>
+      for row in @mbt.limitation_resolutions4(rf) {
+        println(row.0 + " [" + row.2 + "] " + row.3.line())
+      }
     "bb" => println(@mbt.table_busy_beaver().render())
     "bb5" => println(@mbt.theorem_bb5().line())
     "kernel" => println(@mbt.table_kernel().render())
@@ -101,9 +144,7 @@ fn main {
       println(
         "未知子命令：" +
         other +
-        "（可用：report req theorems logic entropy info16 lyap19 cbf22 hinf25 temp28 zono31 reach34 inv37 lip40 risk43 bb bb5 kernel reach pareto feasible suite）",
+        "（可用：report report4 report5 report6 report7 report8 arch5 round6 round7 round8 round9 req theorems logic entropy info16 lyap19 cbf22 hinf25 temp28 zono31 reach34 inv37 lip40 risk43 causal49 limits4 bb bb5 kernel reach pareto feasible suite）",
       )
   }
-  let dt = @mbt.now_ms() - t0
-  println("耗時約 " + (dt / 1000).to_string() + " 秒")
 }

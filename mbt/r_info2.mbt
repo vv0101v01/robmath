@@ -368,11 +368,25 @@ pub fn theorem_interaction_info() -> Cert {
       worst_balance = balance
     }
   }
+  // 驗證衍生算法 interaction_greedy_select：X1=X2（完全冗餘）、X3⊥X1 ⇒ 首二選必含 X3(0b100) 與 {X1,X2} 之一
+  let dup = match
+    SumEv::from_bits([
+      ([false, false, false], 1.0),
+      ([false, false, true], 1.0),
+      ([true, true, false], 1.0),
+      ([true, true, true], 1.0),
+    ]) {
+    Ok(e) => e
+    Err(e) => return Cert::fail("冗餘分佈建構失敗: " + e, [])
+  }
+  let (order, _red) = dup.interaction_greedy_select(3)
+  let greedy_ok = order.length() == 3 && (order[0] | order[1]) >= 0b101
   {
     holds: (i_xor + 1.0).abs() < 1.0e-9 &&
     i_indep.abs() < 1.0e-12 &&
     worst_sym < 1.0e-12 &&
-    worst_balance < 1.0e-12,
+    worst_balance < 1.0e-12 &&
+    greedy_ok,
     slack: 1.0 - i_indep.abs(),
     note: "I1 XOR ⇒ I=" +
     fmt_fixed(i_xor, 6) +
@@ -381,7 +395,9 @@ pub fn theorem_interaction_info() -> Cert {
     "；I3 排列對稱殘差=" +
     fmt_fixed(worst_sym, 12) +
     "；I4 收支/橋接殘差=" +
-    fmt_fixed(worst_balance, 12),
+    fmt_fixed(worst_balance, 12) +
+    "；貪心去冗餘首二選掩碼=" +
+    (order[0] | order[1]).to_string(),
     witness: [i_xor, i_indep, worst_sym, worst_balance],
   }
 }

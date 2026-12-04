@@ -113,8 +113,7 @@ pub fn luka_implies(x : Double, y : Double) -> Result[Double, String] {
   if x < 0.0 || x > 1.0 || y < 0.0 || y > 1.0 {
     return Err("Łukasiewicz 真值必須位於 [0,1]")
   }
-  let v = 1.0 - x + y
-  Ok(if v > 1.0 { 1.0 } else { v })
+  Ok(clamp(1.0 - x + y, 0.0, 1.0))
 }
 
 ///|
@@ -278,19 +277,35 @@ pub fn theorem_k3_vs_l3() -> Cert {
   let l3_and = luka_tnorm(0.5, 0.5).unwrap()
   let k3_or = K3::U.kor(K3::U)
   let l3_or = luka_or(0.5, 0.5).unwrap()
-  // ∧/∨（min/max 版本）一致；但 t-norm 版本不同 ⇒ 記錄差異
+  let k3_iff = K3::U.kiff(K3::U)
+  let l3_iff = luka_iff(0.5, 0.5).unwrap()
+  // ∧/∨（min/max 版本）一致；但 t-norm 與雙條件不同：luka_iff(x,y) = 1−|x−y| 恆滿足自反性 x↔x=1
   let min_and = luka_and_min(0.5, 0.5).unwrap()
+  let mut metric_ok = true
+  for x in [0.0, 0.25, 0.5, 0.75, 1.0] {
+    for y in [0.0, 0.25, 0.5, 0.75, 1.0] {
+      let iff_xy = luka_iff(x, y).unwrap()
+      if !near(1.0 - iff_xy, (x - y).abs(), 1.0e-12) {
+        metric_ok = false
+      }
+    }
+  }
   {
     holds: k3_and == K3::U &&
     l3_and == 0.0 &&
     near(min_and, 0.5, 1.0e-12) &&
     near(l3_or, 0.5, 1.0e-12) &&
-    k3_or == K3::U,
+    k3_or == K3::U &&
+    k3_iff == K3::U &&
+    near(l3_iff, 1.0, 1.0e-12) &&
+    metric_ok,
     slack: 0.5 - l3_and,
     note: "L6 三值上 K₃ ½∧½=½，Ł₃ ½⊙½=" +
     fmt_fixed(l3_and, 3) +
-    "（min 版一致）；差異只出現在合取強度 ⇒ Ł₃ 的 → 才具伴隨性",
-    witness: [l3_and],
+    "、½↔½=" +
+    fmt_fixed(l3_iff, 3) +
+    "（1−(x↔y)=|x−y| 度量恆等）",
+    witness: [l3_and, l3_iff],
   }
 }
 

@@ -128,6 +128,28 @@ pub fn Box::contains(self : Box, x : Array[Double]) -> Bool {
 }
 
 ///|
+/// 將多維 `Box` 轉為第 4 回合區間向量 `Array[Iv]`（無損雙向橋接）。
+pub fn Box::to_ivs(self : Box) -> Array[Iv] {
+  let out : Array[Iv] = []
+  for i = 0; i < self.lo.length(); i = i + 1 {
+    out.push({ lo: self.lo[i], hi: self.hi[i], })
+  }
+  out
+}
+
+///|
+/// 由區間向量 `Array[Iv]` 還原為 `Box`（無損雙向橋接）。
+pub fn Box::from_ivs(ivs : Array[Iv]) -> Result[Box, String] {
+  let lo : Array[Double] = []
+  let hi : Array[Double] = []
+  for iv in ivs {
+    lo.push(iv.lo)
+    hi.push(iv.hi)
+  }
+  Box::new(lo, hi)
+}
+
+///|
 /// 以「中心 + 生成元」造 Zonotope（走 RoB `zono_new`）。
 pub fn zono_from_box(rf : RegFile16, b : Box) -> Result[@rt.Zonotope, String] {
   let gen = @rt.Mat::zeros(b.lo.length(), b.lo.length())
@@ -169,55 +191,24 @@ fn zono_vertex(z : @rt.Zonotope, rng : Rng) -> Array[Double] {
 }
 
 ///|
-/// **Zonotope 的真實面積（2 維）**：把 `2ᵖ` 個生成元組合依「極角排序」串成邊界多邊形，
-/// 以鞋帶公式求面積 —— 這正是 `c + Σ(−1,1)gᵢ` 的凸包（2 維 Zonotope 是中心對稱多邊形）。
+/// **Zonotope 的真實面積（2 維）**：若 `Z=c+Σ[-1,1]gⱼ`，則
+/// `area(Z)=4·Σ_{i<j}|det(gᵢ,gⱼ)|`。
+///
+/// 這是 2D zonotope 的精確公式；不需枚舉 `2ᵖ` 個頂點，也沒有 `p≤12` 限制。
+/// 舊版只把 `p` 條邊做開放鞋帶，量到的是半邊界圍出的錯誤面積。
 pub fn zono_area_2d(z : @rt.Zonotope) -> Double {
-  let p = z.generators.cols
-  if z.center.length() != 2 || p == 0 || p > 12 {
+  if z.center.length() != 2 || z.generators.rows != 2 {
     return 0.0
   }
-  // 每個生成元的角度（以 +x 軸為 0）
-  let ang : Array[Double] = []
-  for j = 0; j < p; j = j + 1 {
-    ang.push(atan2_approx(z.generators.at(1, j), z.generators.at(0, j)))
-  }
-  // 依角度做選擇排序（p ≤ 12，O(p²) 可接受）
-  let order : Array[Int32] = []
-  for j = 0; j < p; j = j + 1 {
-    order.push(j)
-  }
-  for a = 0; a < p; a = a + 1 {
-    for b = a + 1; b < p; b = b + 1 {
-      if ang[order[b]] < ang[order[a]] {
-        let tmp = order[a]
-        order[a] = order[b]
-        order[b] = tmp
-      }
+  let mut twice = 0.0
+  for i = 0; i < z.generators.cols; i = i + 1 {
+    for j = i + 1; j < z.generators.cols; j = j + 1 {
+      let det = z.generators.at(0, i) * z.generators.at(1, j) -
+        z.generators.at(1, i) * z.generators.at(0, j)
+      twice = twice + det.abs()
     }
   }
-  // 頂點：起點 c − Σg，每步 +2g
-  let pts : Array[(Double, Double)] = []
-  let mut x = z.center[0]
-  let mut y = z.center[1]
-  for j = 0; j < p; j = j + 1 {
-    x = x - z.generators.at(0, j)
-    y = y - z.generators.at(1, j)
-  }
-  pts.push((x, y))
-  for j = 0; j < p; j = j + 1 {
-    let jj = order[j]
-    x = x + 2.0 * z.generators.at(0, jj)
-    y = y + 2.0 * z.generators.at(1, jj)
-    pts.push((x, y))
-  }
-  // 鞋帶公式
-  let mut acc = 0.0
-  for i = 0; i + 1 < pts.length(); i = i + 1 {
-    let (x0, y0) = pts[i]
-    let (x1, y1) = pts[i + 1]
-    acc = acc + x0 * y1 - x1 * y0
-  }
-  acc.abs() / 2.0
+  4.0 * twice
 }
 
 ///|
@@ -584,16 +575,9 @@ fn hj_evolve(
 }
 
 ///|
-/// 逐點最大絕對差（`‖·‖∞`）。
+/// 逐點最大絕對差（`‖·‖∞`，轉呼叫共用算子 `hj2d_linf`）。
 fn max_abs_diff(a : Array[Double], b : Array[Double]) -> Double {
-  let mut m = 0.0
-  for i = 0; i < a.length(); i = i + 1 {
-    let d = (a[i] - b[i]).abs()
-    if d > m {
-      m = d
-    }
-  }
-  m
+  hj2d_linf(a, b)
 }
 
 ///|

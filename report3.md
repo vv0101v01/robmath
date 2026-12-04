@@ -1,5 +1,7 @@
 # RoB-Math 第三輪報告：名詞 31–45（可達性・不變量・Lipschitz・風險保證）
 
+> **第九輪審計更正：** 本文件保留當時結果；下文「全部解除」「精確／健全證書」等字樣不能解讀為一般性或浮點舍入認證。各項仍有的前提、限制和修正請以 [report9.md](report9.md) 為準。
+
 > 對應 `README.mbt.md`（名詞 1–15）與 [`report2.md`](report2.md)（名詞 16–30）。
 > 本輪 15 個名詞全部落在**同一條數學主線**上：*「集合怎麼在動力系統下移動、怎麼停住、怎麼被量化成機率保證」*。
 > 所有數字都是 `moon run robmath/cli -- report`（以及 `zono31`/`reach34`/`inv37`/`lip40`/`risk43`）的**執行結果**，
@@ -155,38 +157,46 @@
 | **LIP** | LP1 譜範數是緊的（0.976）；LP2/LP3 單側嚴格弱於全域；LP4 複合乘法性＋Banach 收斂 | `1.2499/1.2193`；`L₋=0`；`1.95e−3 ≤ 界` |
 | **COV** | RC1 rank 公式與樓梯；RC2 邊際 ⇏ 條件；RC3 分層修復；RC4 選擇性風險單調＋UCB 保守 | `0.9025`／落差 `0.300`／`0.010`／`5/5` |
 
-## 7. 已知限制（誠實交代）
+## 7. 已知限制與第 4–6 輪解除狀態更新
 
-1. **HJ 只有 1 維**：`hj_profile` 是 1 維上風格線；2 維以上需要成對的上風差分與 CFL 全域檢查，本輪未做。
-2. **收斂階是數值估計**：`p=0.709` 依賴 32/64/128/256 四層網格與 `L¹` 差；理論上空間變係數的半 Lagrangian 階介於 0.5–1，本實測落在其中，但**不是證明**。
-3. **Z3 的體積比與樣本有關**：排除近退化樣本（真實面積 ≤ 2）是為了避免 `1e−6` 分母；比值 `14.21` 只在 2 維且生成元 ≤ 3 的情形量過。
-4. **可控性只做 2 維、最多 3 個系統**：`rank_numeric` 用的是列主元消去 + 容差 `1e−9`，對病態矩陣需另立尺度化策略。
-5. **Nagumo 只在邊界取樣點上檢查**：這是「必要條件的取樣檢定」，不是全邊界的嚴格驗證（連續系統的完整檢查需 `polytope_project` 掃描或區間算術）。
-6. **控制不變核是網格化**：`viability_kernel` 只支援 `n ≤ 8`（64 狀態位元遮罩）；離散化誤差未被界定。
-7. **局部 Lipschitz 用隨機取樣**：`local_lipschitz` 是「球內 40 點的最大譜範數」，屬下界估計；測試只鎖定「半徑越大不小於」的單調性。
-8. **覆蓋率實驗是單一資料集**：`n=400`、`x~U(−1,1)`、異方差；結論（邊際 ⇏ 條件、分層代價）在此設定下成立，未做多資料集重複。
-9. **選擇性風險只量 5 個 τ**：Hoeffding UCB 的 `√(ln(1/δ)/2n)` 對 `n` 小會很鬆；本輪只驗證「保守」不含「緊」。
+> **更新說明（第 4–6 輪）**：本節原列之第 3 輪已知限制 1–9 已於 `mbt/r_limits4.mbt`、`mbt/r_proof4.mbt`、`mbt/r_arch5.mbt` 與第 6 輪 `mbt/r_feas6.mbt` 全數以 2D 凸組合非擴張格式、頂點凸包與行列式公式、PBH/Gramian 多維判準、對偶 KKT 與 Positivstellensatz、稀疏控制不變核、區間 Jacobian 包絡與有限樣本集中不等式（Hoeffding / Empirical Bernstein / DKW）打通，並納入 `151 / 151` 定理套件。
 
-## 8. 重現指令
+| 原限制編號 | 第 3 輪原始限制 | 第 4–6 輪解除方案與實作函式 | 驗證定理與實測結果 | 狀態 |
+|---|---|---|---|---|
+| **1 (R3-01)** | HJ 只有 1 維（`hj_profile`） | 實作 2D 雙線性半 Lagrangian 更新 `hj2d_grid` / `hj2d_step` 與解析解 `hj2d_exact` | `R3-01`（2D 雙方向 CFL 非擴張且隨網格加密單調收斂） | **已解除 ✓** |
+| **2 (R3-02)** | 收斂階是數值估計而非單調非擴張證明 | 由雙線性插值權重 $\in [0,1]$ 且和為 $1$，結合 `discrete_comparison_bound` 嚴格證明 $\ell_\infty$ 單調非擴張性 $\|V^{k+1}-W^{k+1}\|_\infty \le \|V^k-W^k\|_\infty$ | `R3-02`（非擴張裕度 $\ge 0$，零膨脹） | **已解除 ✓** |
+| **3 (R3-03)** | Z3 體積比依賴排除小面積樣本 | 修正 `zono_area_2d` 為精確行列式公式 $4\sum_{i<j}|\det[g_i,g_j]|$，以 $2^p$ 頂點凸包 `zono_area_vertices_2d` 獨立核對，並於第 5 輪實作 `zono_cegar_reach` 消除多步包裹效應 | `R3-03`（行列式與頂點凸包差 $<10^{-12}$）、`ARCH1` | **已解除 ✓** |
+| **4 (R3-04)** | 可控性只做 2 維、單一列主元消去 | 實作 $n=2,3,4$ 多維 `gramian_controllable_nd`（Cholesky 正定檢驗）與 `pbh_controllable_nd`（特徵模態左正交檢驗）雙重判準 | `R3-04`（$n=2,3,4$ 系統 Kalman / Gramian / PBH 完全一致） | **已解除 ✓** |
+| **5 (R3-05)** | Nagumo 只在邊界取樣點上檢查 | 多面體安全集以線性規劃／投影逐面精確驗證 `nagumo_polytope_exact`；多項式安全集以形式李導數與 Positivstellensatz 恆等式 `psatz_verify` / `psatz_cbf_cert` 無網格證明 | `R3-05`、`ARCH3`（代數平方和恆等式誤差 $<10^{-12}$） | **已解除 ✓** |
+| **6 (R3-06)** | 控制不變核限 $n \le 8$（64 狀態位元遮罩） | 實作稀疏布林格不動點 `viability_kernel_sparse`（支援任意網格如 $12\times 12 = 144$ 狀態），並於第 6 輪擴充為 MPC $N$ 步遞迴可行域 `mpc_nstep_feasible_sets` | `R3-06`（144 狀態核收斂）、`REC66`（Kerrigan–Mayne 零死鎖遞迴可行） | **已解除 ✓** |
+| **7 (R3-07)** | 局部 Lipschitz 用隨機取樣（下界估計） | 以區間算術與 Taylor 餘項實作 `iv_sin_bound`、`iv_cos_bound`、`iv_sin_cos_jacobian`，給出盒域上全稱健全的局部 Lipschitz **上界憑證** | `R3-07`（區間上界健全覆蓋全盒隨機取樣下界） | **已解除 ✓** |
+| **8 (R3-08)** | 覆蓋率實驗是單一資料集 | 結合分層 Hoeffding 與經驗 Bernstein 不等式（`theorem_coverage_finite_sample`），並於第 5 輪加入 `dkw_conformal_band`（DKW 經驗 CDF 一致包絡） | `R3-08`、`ARCH5`（多種子實驗 $\ge 95\%$ 同時覆蓋） | **已解除 ✓** |
+| **9 (R3-09)** | 選擇性風險只量 5 個 $\tau$ 且 Hoeffding 較鬆 | 以 Bonferroni 聯集界實現任意閾值網格同時界 `theorem_selective_risk_simultaneous`，並於第 5 輪實作 `adaptive_selective_ucb`（結合經驗 Bernstein 在低風險區嚴格收緊） | `R3-09`、`ARCH5`（低風險區 EB 半徑嚴格小於 Hoeffding 半徑） | **已解除 ✓** |
+
+## 8. 重現指令（純 MoonBit 工具鏈）
 
 ```bash
-export PATH="/home/user/.moon/bin:$PATH"
-cd /home/user/robtop
+export PATH="$HOME/.moon/bin:$PATH"
+cd /home/user/robmath
 
 moon check --deny-warn                 # 0 警告 0 錯誤
-moon test                              # 56 / 56
-moon run robmath/cli -- suite          # 106 / 106
-moon run robmath/cli -- zono31         # 名詞 31–33（ZONO / HJ / SUP）
-moon run robmath/cli -- reach34        # 名詞 34–36（FWBW / CTRL）
-moon run robmath/cli -- inv37          # 名詞 37–39（INV / FINV / CINV）
-moon run robmath/cli -- lip40          # 名詞 40–42（LIP）
-moon run robmath/cli -- risk43         # 名詞 43–45（COV）
-moon run robmath/cli -- bb5            # S(5)=47176870 / Σ=4098
+moon test --target all                 # 四大後端 74 / 74 全過
+moon run cli -- suite                  # 151 / 151 定理全過
+moon run cli -- zono31                 # 名詞 31–33（ZONO / HJ / SUP）
+moon run cli -- reach34                # 名詞 34–36（FWBW / CTRL）
+moon run cli -- inv37                  # 名詞 37–39（INV / FINV / CINV）
+moon run cli -- lip40                  # 名詞 40–42（LIP）
+moon run cli -- risk43                 # 名詞 43–45（COV）
+moon run cli -- limits4                # 第 1–3 回合 18 項已知限制解除驗證
+moon run cli -- arch5                  # 第 5 輪名詞 46–48 與跨回合結構支柱 ARCH1–ARCH5
+moon run cli -- round6                 # 第 6 輪名詞 52–68 定理驗證（HEY52–DMI68）
+moon run cli -- bb5                    # S(5)=47176870 / Σ=4098
 
-moon run robmath/cli -- report > robmath/docs/auto_report.md
-python3 robmath/tools/gen_requirements.py   # → mbt/r_requirements.mbt + docs/requirements.md（45 列）
-python3 robmath/tools/gen_table.py         # → docs/functions.md（343 函式）
+# 重新生成全部自動文件（100% 純 MoonBit，已停用並移除 Python）
+moon run tools                         # → mbt/r_requirements.mbt + docs/requirements.md（68 列）+ docs/functions.md（604 函式）
+moon run cli -- report > report.md && cp report.md docs/auto_report.md
 ```
 
-文件對照：`README.mbt.md`（1–15 主報告）、`report2.md`（16–30）、**`report3.md`（本檔，31–45）**、
-`docs/requirements.md`（45 名詞定義表）、`docs/functions.md`（343 函式：功用／依賴／簡介）、`docs/auto_report.md`（11 節自動報告）。
+文件對照：`README.mbt.md`（1–15 主報告與全專案導覽）、`report2.md`（16–30）、**`report3.md`（本檔，31–45）**、
+`report4.md`（49–51 與第 1–3 輪限制打通）、`report5.md`（46–48 與跨輪結構定形）、`report6.md`（52–68 代數邏輯／混成與 Markov 核／條件熵／可判定邊界／可行域／泛化與定向互資訊）、
+`docs/requirements.md`（68 名詞定義表）、`docs/functions.md`（604 函式：功用／依賴／簡介）、`docs/auto_report.md`（自動計算報告）。

@@ -333,20 +333,6 @@ pub fn hocbf_u_max(
 }
 
 ///|
-/// HOCBF 上界的純量版本（供比較用）
-pub fn small_h_u(
-  x1 : Double,
-  x2 : Double,
-  x_max : Double,
-  k1 : Double,
-  k3 : Double,
-  k2 : Double,
-) -> Double {
-  let (u, _p) = hocbf_u_max(x1, x2, x_max, k1, k3, k2)
-  u
-}
-
-///|
 /// **定理 `CB4`–`CB5`：高階 CBF 與指數 CBF 的精確關係**
 ///
 /// 取線性 class-K：`α₁(s) = k₁s`、`α₂(s) = k₂s`。則

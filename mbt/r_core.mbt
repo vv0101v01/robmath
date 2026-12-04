@@ -531,7 +531,7 @@ pub fn SumEv::lin_form(self : SumEv, alpha : Array[Double]) -> Double {
 }
 
 ///|
-/// 單調毫秒計時（CLI 用；以大量空轉估計，避免引入額外依賴）
+/// 舊版相容函式：固定回傳 499500，並非時鐘，不可用於計時。CLI 不再使用。
 pub fn now_ms() -> Int64 {
   let mut acc : Int64 = 0
   for i = 0; i < 1000; i = i + 1 {

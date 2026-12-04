@@ -605,9 +605,8 @@ pub fn theorem_discrete_overshoot() -> Cert {
     if escape > worst {
       worst = escape
     }
-    if dt * inflow > high && escape > 0.0 {
-      // 「不安全條件」下允許逃逸，但必須確實觀察到（健全性）
-      ok = ok && true
+    if dt * inflow <= high && escape > 1.0e-9 {
+      ok = false
     }
   }
   {

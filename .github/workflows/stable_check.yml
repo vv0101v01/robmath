@@ -50,6 +50,16 @@ jobs:
           moon fmt
           git diff --exit-code -- . ':(exclude)RoB'
 
+      - name: Cross-round pillar suite
+        shell: bash
+        run: |
+          moon run cli -- round9 | tee round9-ci.log
+          if grep -q '^.*FAIL' round9-ci.log; then exit 1; fi
+          result=$(moon run cli -- suite)
+          echo "$result"
+          if [[ ! "$result" =~ ([0-9]+)[[:space:]]*/[[:space:]]*([0-9]+) ]]; then exit 1; fi
+          if [[ "${BASH_REMATCH[1]}" != "${BASH_REMATCH[2]}" ]]; then exit 1; fi
+
       - name: moon test
         run: |
           moon test --target all

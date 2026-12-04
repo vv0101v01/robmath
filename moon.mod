@@ -29,8 +29,9 @@ keywords = [
 
 import {
   "vv0101v01/rob@0.1.0",
+  "moonbitlang/x@0.5.10",
 }
 
 preferred_target = "wasm"
 
-description = "RoB-Math：45 個數學名詞的計算機定義／定理／演算法（106 條可執行定理，核心語義全部委由 RoB 執行期）"
+description = "RoB-Math：51 個數學名詞的計算機定義／定理／演算法（126 條可執行定理，核心語義全部委由 RoB 執行期）"

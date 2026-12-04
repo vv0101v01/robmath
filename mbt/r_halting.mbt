@@ -35,8 +35,8 @@ pub fn TM::new(
   nstates : Int32,
   delta : Array[(Int32, Int32, Int32)],
 ) -> Result[TM, String] {
-  if nstates <= 0 || nstates > 64 {
-    return Err("狀態數必須在 1..64")
+  if nstates <= 0 || nstates > 4096 {
+    return Err("狀態數必須在 1..4096")
   }
   if delta.length() != nstates * 2 {
     return Err("轉移表長度必須為 2 × 狀態數")
@@ -326,26 +326,36 @@ pub fn theorem_busy_beaver() -> Array[Cert] {
 }
 
 ///|
-/// **[D1+] BB(5) 冠軍**：47,176,870 步 —— 建議在 CLI 中以 `bb5` 子命令單獨執行
+let bb5_cache : Ref[Cert?] = { val: None, }
+
+///|
+/// **[D1+] BB(5) 冠軍**：47,176,870 步 —— 首度呼叫實跑 47,176,870 步並快取結果，消除同行程內報表與統計重複重跑
 pub fn theorem_bb5() -> Cert {
-  match bb5().run_bounded(60000000) {
-    Halts(s, n) =>
-      Cert::with_slack(
-        if s == 47176870 && n == 4098 {
-          1.0
-        } else {
-          -1.0
-        },
-        "D1+ S(5)=" +
-        s.to_string() +
-        ", Σ(5)=" +
-        n.to_string() +
-        " (文獻 47176870 / 4098)",
-      )
-    Exhausted(s) =>
-      Cert::fail("D1+ 燃料耗盡於 " + s.to_string() + " 步", [])
-    NonHaltingCycle(s, p) =>
-      Cert::fail("D1+ 誤判週期 " + p.to_string(), [s.to_double()])
+  match bb5_cache.val {
+    Some(c) => c
+    None => {
+      let c = match bb5().run_bounded(60000000) {
+        Halts(s, n) =>
+          Cert::with_slack(
+            if s == 47176870 && n == 4098 {
+              1.0
+            } else {
+              -1.0
+            },
+            "D1+ S(5)=" +
+            s.to_string() +
+            ", Σ(5)=" +
+            n.to_string() +
+            " (文獻 47176870 / 4098)",
+          )
+        Exhausted(s) =>
+          Cert::fail("D1+ 燃料耗盡於 " + s.to_string() + " 步", [])
+        NonHaltingCycle(s, p) =>
+          Cert::fail("D1+ 誤判週期 " + p.to_string(), [s.to_double()])
+      }
+      bb5_cache.val = Some(c)
+      c
+    }
   }
 }
 
@@ -565,15 +575,4 @@ pub fn halting_theorem_suite(rf : RegFile16) -> Array[Cert] {
   out.push(theorem_omega_monotone())
   out.push(rice_bridge(rf))
   out
-}
-
-///|
-/// 供 CLI/測試觀察執行結果的除錯字串（不影響演算法本身）
-pub fn dbg_verdict(v : RunVerdict) -> String {
-  match v {
-    Halts(s, n) => "Halts(" + s.to_string() + "," + n.to_string() + ")"
-    NonHaltingCycle(s, p) =>
-      "Cycle(" + s.to_string() + ",周期=" + p.to_string() + ")"
-    Exhausted(s) => "Exhausted(" + s.to_string() + ")"
-  }
 }
