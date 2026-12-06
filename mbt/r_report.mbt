@@ -471,7 +471,7 @@ pub fn render_report() -> String {
     "> 名詞定義（計算機／數學／演算法）見 `docs/requirements.md`，函式總表見 `docs/functions.md`。\n\n",
   )
   sb.write_string(
-    "## 1. 一百零二個數學名詞（計算機定義／數學定義／演算法／定理）\n\n",
+    "## 1. 一百一十九個數學名詞（計算機定義／數學定義／演算法／定理）\n\n",
   )
   sb.write_string(table_requirements().render())
   sb.write_string("\n## 2. 三值／四值邏輯真值表\n\n")
@@ -542,6 +542,11 @@ pub fn render_report() -> String {
   sb.write_string("\n## 9g. 名詞 85–102（第八輪）\n\n")
   let ext8 = round8_examples(rf)
   sb.write_string(table_extension_fn(ext8).render())
+  sb.write_string(
+    "\n## 9h. 名詞 103–119（第十輪：張量網路／權重融合／神經 SDE 與流／熵相變）\n\n",
+  )
+  let ext10 = round10_examples(rf)
+  sb.write_string(table_extension_fn(ext10).render())
   sb.write_string("\n## 10. 全部定理憑證（")
   let ths = table_theorems(rf)
   sb.write_string(
@@ -552,7 +557,8 @@ pub fn render_report() -> String {
     ext5.length() +
     ext6.length() +
     ext7.length() +
-    ext8.length()).to_string() +
+    ext8.length() +
+    ext10.length()).to_string() +
     " 條）\n\n",
   )
   let t2 = MdTable::new(["領域", "定理／性質", "裕度", "狀態"])
@@ -578,6 +584,9 @@ pub fn render_report() -> String {
     t2.add(cert_row(item.0, item.1))
   }
   for item in ext8 {
+    t2.add(cert_row(item.0, item.1))
+  }
+  for item in ext10 {
     t2.add(cert_row(item.0, item.1))
   }
   sb.write_string(t2.render())
@@ -715,6 +724,12 @@ pub fn suite_stats(rf : RegFile16) -> (Int32, Int32) {
     }
   }
   for item in round9_examples(rf) {
+    total = total + 1
+    if item.1.holds {
+      pass = pass + 1
+    }
+  }
+  for item in round10_examples(rf) {
     total = total + 1
     if item.1.holds {
       pass = pass + 1

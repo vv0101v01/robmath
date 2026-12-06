@@ -21,7 +21,7 @@
 
 | 問題 | 答案 |
 |---|---|
-| 怎麼保證「數學」不是空話？ | 每個名詞都有**可執行定理**：`Cert{holds, slack, note, witness}`，套件 **185/185** 案例通過；`report` 的每個數字都是執行值。 |
+| 怎麼保證「數學」不是空話？ | 每個名詞都有**可執行定理**：`Cert{holds, slack, note, witness}`，套件 **208/208** 案例通過；`report` 的每個數字都是執行值。 |
 | 怎麼保證「有真的用到 RoB」？ | 三值／四值／Łukasiewicz 的閘、狀態轉變／零越守衛、熵與條件熵／互資訊、Lyapunov／CBF、圖可達、polytope（PGD/KKT/Farkas）、`fuel_*`／`semi_decide`、SCM、精煉／Π／Σ 型別全部走 `@rt`；並用**雙實作差異測試**（robmath vs `@rt`）逐值比對。 |
 | 怎麼保證「用了最新語法」？ | 目標 MoonBit 1.0-RC（2026-11-26）：`Int32`/`UInt`、`#derive`、`pub(all)`、labelled block、list comprehension、`guard`、`extenum` 等皆依最新穩定規範實作。 |
 
@@ -73,7 +73,7 @@ moon run tools && moon check --deny-warn && moon test --target all && moon run c
 | `mbt/suite_wbtest.mbt` / `r_arch5_wbtest.mbt` / `r_round6_wbtest.mbt` | 原第六輪 74 個白箱測試；第七輪 18 項、第八輪 8 項測試 |
 | `tools/gen_docs.mbt` / `tools/requirements_data.mbt` | **純 MoonBit** 文件與需求碼生成器（`moon run tools`） |
 | `cli/main.mbt` | 29 個子命令 |
-| `docs/auto_report.md` / `report.md` | **自動生成**的完整計算報告（含 102 個名詞與 185 個數值案例） |
+| `docs/auto_report.md` / `report.md` | **自動生成**的完整計算報告（含 119 個名詞與 208 個數值案例） |
 | `docs/functions.md` | **純 MoonBit 自動抽取**的 **604 個公開函式**總表（功用／依賴／簡介） |
 | `docs/requirements.md` | **102 名詞**：計算機表示／數學定義／演算法／定理 |
 | `report2.md` / `report3.md` / `report4.md` / `report5.md` / `report6.md` | 第 2–6 輪專題報告（含已知限制解除對照表） |
@@ -226,7 +226,7 @@ moon test --enable-coverage && moon coverage analyze   # 覆蓋率
 |---|---|
 | `moon check --deny-warn` | 0 警告 / 0 錯誤 |
 | `moon test --target all` | **100 / 100**（`wasm`、`wasm-gc`、`js`、`native` 四大後端全過） |
-| 定理套件（`moon run cli -- suite`） | **185 / 185**（含第七輪 16 個、第八輪 18 個案例） |
+| 定理套件（`moon run cli -- suite`） | **208 / 208**（含第七輪 16 個、第八輪 18 個、第十輪 17 個案例） |
 | 數學名詞覆蓋（`docs/requirements.md`） | **102 / 102**（編號 `01`–`102` 連續完整） |
 | 公開函式數（`docs/functions.md`） | **680 個**（由純 MoonBit `moon run tools` 靜態掃描產生） |
 | CLI 子命令 | 29（含 `bb5`、`causal49`、`limits4`、`arch5`、`round6`、`report4`、`report5`、`report6`、`suite`） |

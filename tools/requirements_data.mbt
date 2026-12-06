@@ -1,5 +1,5 @@
 ///|
-/// 102 個數學名詞的單一資料源（01–102）。
+/// 119 個數學名詞的單一資料源（01–119）。
 /// 由純 MoonBit 工具 `tools/gen_docs.mbt` 讀取並產生 `mbt/r_requirements.mbt` 與 `docs/requirements.md`。
 pub fn requirement_rows() -> Array[Array[String]] {
   [
@@ -552,6 +552,108 @@ pub fn requirement_rows() -> Array[Array[String]] {
     [
       "102", "Lipschitz 梯度條件", "`smooth_descent_upper8`", "f(y)≤f(x)+∇f(x)ᵀ(y−x)+(L/2)‖y−x‖²",
       "按輸入的梯度 Lipschitz 界計算下降引理上界", "SMOOTH102：需在含 x、y 線段的域上確有 L-Lipschitz 梯度；並非驗證該假設",
+    ],
+    [
+      "103", "跨視角張量重建收縮圖重寫", "`Tensor10`、`tensor10`、`unfold10`/`fold10`、`contract_axes10`、`tensor_near10`",
+      "T[i₁..i_d]；mode-k 展開 T₍ₖ₎ ∈ ℝ^{n_k×Π_{j≠k}n_j}；einsum 收縮：對配對軸求和，自由軸依序排列",
+      "展開/摺疊互逆、多軸收縮、恆等張量插入、隨機張量重寫證書（結合律、跨視角、錯誤配軸反例）",
+      "R103：fold(unfold(T,k))=T；‖(A·B)·C−A·(B·C)‖∞=0（浮點捨入級）；錯誤配軸可得不同結果",
+    ],
+    [
+      "104", "張量動力學稀疏編碼對齊", "`lasso_obj10`、`soft_threshold10`、`ista_step10`/`ista_run10`、`dict_equivariance_cert10`、`procrustes_perm10`",
+      "min_z ½‖y−Dz‖²+λ‖z‖₁；prox_λ‖·‖₁ = S_λ；ISTA：z⁺=S_{ηλ}(z+ηDᵀ(y−Dz))",
+      "軟閾值 proximal 網格驗證、ISTA 目標單調、正交代換等變、k!·2^k Procrustes 符號置換對齊",
+      "R104：S_τ 為 ½(z−v)²+τ|z| 的極小；D₂=D₁Q ⇒ z₂(t)=Qᵀz₁(t) 逐步保持；η ≤ 1/‖D‖_F² 時目標不增",
+    ],
+    [
+      "105", "大-N 張量場論極限與 CP 張量培克", "`large_n_exact_moments10`、`large_n_scaled_cumulants10`、`large_n_monte_carlo10`、`cp_reconstruct10`、`khatri_rao10`、`minor2_max10`、`rank1_fit_residual10`",
+      "E[S]=N, Var[S]=2N；偏度 √(8/N)、過峰度 12/N；CP：T=Σ_r a_r∘b_r∘c_r；展開 T₍₀₎=A(C⊙B)ᵀ",
+      "單態濃縮取樣（可重現 RNG）、CP 重建與展開恆等式、所有 2×2 小行列式判準、交替最大化秩-1 殘差",
+      "R105：Var(S/N)=2/N 且 MC 一致；秩 1 ⇔ 三 mode 小行列式全 0；δ 張量小行列式 1（秩≥2）且兩項重建 ⇒ 秩=2",
+    ],
+    [
+      "106", "張量網路收縮路徑最佳化", "`chain_dp10`、`chain_bruteforce10`、`chain_order_str10`",
+      "代價 (p_a×p_b)·(p_b×p_c) = p_a p_b p_c；區間 DP：C(i,j)=min_k C(i,k)+C(k+1,j)+p_i p_{k+1} p_{j+1}",
+      "矩陣鏈 DP vs 全二元樹枚舉、左到右貪心對照、路徑重排同值不同記憶體",
+      "R106：DP 代價 = 全枚舉最小（4 條鏈無差）；p=[3,2,4,2,5] 貪心 78 > 最優 58；路徑重排值差 0 但中間記憶體改變",
+    ],
+    [
+      "107", "權重合併與模型融合", "`loss_barrier_cert10`、`fisher_merge10`、`task_vector_apply10`、`relu_net10`、`kl_quadratic_form10`",
+      "線性模式連通：L(γ(s)) ≥ ¼‖w₀−w₁‖²；Fisher 合併 w*=(ΣF_i)⁻¹ΣF_i w_i；任務算術 y(w+ΣcΔ)=y+Σc⟨Δ,x⟩",
+      "障壁掃描、Fisher 對角合併與梯度殘差、任務向量可加性、置換等價類 24 個、特殊化二次型 PSD",
+      "R107：直線插值最小損失 ≥ ¼‖w₀−w₁‖²；Fisher 合併梯度為 0；24 置換下網路輸出完全不變；q(Δz)≥0 且常向量在核",
+    ],
+    [
+      "108", "神經隨機微分方程", "`gauss_hermite10`、`sym_eig10`、`em_step10`、`generator_action10`、`ou_variance10`、`ck_semigroup_cert10`",
+      "dX=f(X)dt+g(X)dW；𝓛φ=fφ′+½g²φ″；Var(X_t)=σ²(1−e^{−2θt})/(2θ)",
+      "Golub–Welsch 求積（√k 次對角，E[z²]=1）、生成元 h→0 收斂階 1、OU 動差、EM 核正規化、C–K 特徵函數乘法性",
+      "R108：數值 vs 解析生成元最大差 ~8e-4（階 1.000）；OU 誤差 O(h)；核行和偏差 0；CK 偏差 0（50 個 u）",
+    ],
+    [
+      "109", "神經可塑性", "`hebb_step10`、`oja_step10`、`synaptic_normalize10`、`stdp_kernel10`",
+      "純 Hebb w←w+ηxy（無界）；Oja w←w+ηy(x−yw) 收斂至主特徵向量；STDP K(Δt)=A₊e^{−Δt/τ} (Δt>0)",
+      "幾何爆炸見證、Oja 60000 樣本收斂、歸一化 Hebb 範數守恆 1000 步、STDP 移位/奇對稱",
+      "R109：純 Hebb 100 步 1→11、回饋幾何 1.1¹⁰⁰；Oja |w₁/w₂−φ|→≤0.08；歸一化範數偏差 0；STDP 殘差 0",
+    ],
+    [
+      "110", "神經注意力熵", "`softmax10`、`attn_entropy10`、`score_fraction_entropy10`、`attn_concentration10`",
+      "a=softmax(s/τ)；H(a)=−Σa ln a；0 ≤ H ≤ ln n；τ 增大 ⇒ H 不減（凹性）",
+      "τ 掃描 2⁻³..2⁴、極限 τ→±∞、三頭 Jensen 凹性、分數比例熵對照",
+      "R110：τ 掃描熵 ⊂ [0,ln4]；τ→∞ 得 ln4、τ→0 得 0；H(平均注意力) ≥ 平均 H（差 0.886）",
+    ],
+    [
+      "111", "神經校準與置信度", "`ece10`、`calibration_gap_decomposition10`、`isotonic_fit10`、`nll_temp10`、`brier10`",
+      "ECE=Σ(n_b/N)|acc_b−conf_b|；PAV 單調回歸；T 縮放 NLL；Brier=Σ(p−y)²/n",
+      "完美校準 ECE=0、過度自信增量、ECE≥分歧、PAV vs 單調網格枚舉、NLL 單谷、Brier 恰當性",
+      "R111：吻合分箱資料 ECE 0；+0.1 置信使 ECE 0.108→0.358；PAV 殘差 ≤ 非減網格最佳；Brier 網格最佳 0.65≈2/3",
+    ],
+    [
+      "112", "子空間權重合併", "`merge_shrinkage_cert10`、`subspace_projection_cert10`、`effective_rank10`、`low_rank_merge_cert10`、`subspace_merge_decompose10`",
+      "加權平均收縮恆等式；Householder H=I−2uuᵀ；Eckart–Young：‖W−W_r‖_F² ≥ Σ_{i>r}σ_i²",
+      "收縮恆等式殘差、Householder 零空間消去、奇異值尾平方和 vs 枚舉秩-2、共享/私有誤差分解",
+      "R112：收縮恆等式殘差 0；⟨u,½(w₀+Hw₀)⟩=0；秩-2 殘差 = 尾平方和 = 枚舉最小；交叉項 0",
+    ],
+    [
+      "113", "權重空間元參數化", "`metalinear_weights10`、`metaconj_weights10`、`meta_gradient_cert10`、`meta_rank_bound_cert10`",
+      "w_θ=Aθ+b（仿射可達集）；∇_θL=Jᵀ∇_wL；k 維嵌入 ⇒ 可達集維度 ≤ k",
+      "θ 平均對應權重平均、Aᵀ vs 有限差分、共軛嵌入生成、秩-1 共線性",
+      "R113：仿射生成誤差 0；元梯度與有限差分差 ≤1e-6；兩可達權重差與唯一方向共線殘差 0",
+    ],
+    [
+      "114", "傅立葉神經算子", "`dft10`、`idft10`、`circular_conv10`、`fourier_multiplier10`、`lowpass10`、`fno_spectral_cert10`",
+      "v_{t+1}=σ(Wv+𝓚v)，𝓚=F⁻¹(R·F)；Parseval ‖x‖²=‖X‖²/n；摺積定理；[T_s,𝓚]=0",
+      "DFT/IDFT、乘子≡循環摺積、隨機訊號 Parseval、3 個位移等變、低頻截斷誤差單調",
+      "R114：Parseval 誤差 ~1e-9（n=16）；摺積差 ~1e-9；等變差 ~1e-9；截斷 m≥3 後為捨入級",
+    ],
+    [
+      "115", "權重共享與跨層參數複用", "`tied_forward10`、`tied_gradient_cert10`、`shared_param_count10`、`tie_project10`、`toeplitz10`",
+      "綁定：∂L/∂W=Σ_l ∂L/∂W_l；投影 P 冪等；Toeplitz T[i,j]=k[i−j]（對角常數）",
+      "兩層綁定梯度加總 vs 有限差分、參數數節省率、P²=P、T^L 跨層複用等價",
+      "R115：共享梯度相對誤差 ≤1e-6；獨立 202→全綁定 40（節省 0.802）；P²−P 偏差 0；T² 差 0",
+    ],
+    [
+      "116", "神經連續時間流匹配", "`cfm_loss10`、`vline10`、`gauss_vf10`、`flow_trajectory10`",
+      "L(x₀,x₁,t)=‖v_θ(x_t,t)−(x₁−x₀)‖²；最優 v = E[Δ|x_t]；高斯邊際速度 (x₁−x₀)+(σ₁−σ₀)/σ_t (x−x_t)",
+      "直線速度損失 0、變異數分解與 441 點網格、高斯邊際 ODE 解、非唯一速度場",
+      "R116：直線 CFM 損失 0 且積分終點精確；最優速度=條件平均；高斯軌跡偏差 ≤1e-6；振盪速度損失 0.226 但終點差 0",
+    ],
+    [
+      "117", "權重空間跨模型融合", "`soup_geometry10`、`soup_triangle_cert10`、`quad_step10`、`quartic_step10`、`multistep_compose_cert10`、`symmetric_merge_cert10`",
+      "任務算術：二次損失+Σc=1 ⇒ 任意步精確可加；Σc≠1 出現 η(1−Σc)Hw₀；群平均固定點 P w̄=w̄",
+      "三角不等式掃描、二次/四次模型多步合成、權重內插 vs 輸出內插、循環群平均",
+      "R117：二次兩步可加殘差 0；Σc≠1 偏差 0.30；四次兩步二階殘差 >0；群平均殘差 0（半平均 1.25）",
+    ],
+    [
+      "118", "神經連續時間流軌跡", "`flow_trajectory10`、`lin_flow_exact10`、`mat_exp10`、`flow_semigroup_cert10`、`flow_volume_cert10`、`flow_contraction_cert10`",
+      "dx/dt=v(x,t)；RK4 全域誤差 O(h⁴)；φ_{t+s}=φ_t∘φ_s；tr J=0 ⇒ det e^{Jt}=1",
+      "RK4 steps 8/16/32 收斂比、矩陣指數乘法律、旋轉保範、不可壓縮體積、收縮流單調",
+      "R118：誤差比值 17.8/16.9（理論 16）；半群差 0；det e^{Jt}−1=0；範數最大增加 0",
+    ],
+    [
+      "119", "絕對權重熵相變", "`spectral_entropy10`、`spectral_entropy_mat10`、`abs_weight_entropy10`、`abs_weight_mean10`、`sensitivity_ratio10`、`effective_support10`",
+      "S(β)=ln Σ exp(βa_k)；S″=Var≥0；Maxwell 關係 ∂²S/∂β∂θ=−1；N_eff=exp(H(p_β))",
+      "均勻譜熵上界、凸性與差分導數、Maxwell 混導、R(β) 單調、N_eff 相變序參量",
+      "R119：均勻譜熵=ln5（尺度不變）；Var_min≥0；混導−1.000000；R(β) 0.75→0.667（單調）；N_eff 4→1.0001",
     ],
   ]
 }

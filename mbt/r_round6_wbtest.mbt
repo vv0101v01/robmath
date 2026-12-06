@@ -125,7 +125,7 @@ test "第六輪：名詞 64–66（有效前沿與弱帕累托集、機會約束
 }
 
 ///|
-test "第六輪：名詞 67–68（f-互資訊與泛化互資訊、定向互資訊）與全專案 191 條套件對帳" {
+test "第六輪：名詞 67–68（f-互資訊與泛化互資訊、定向互資訊）與全專案 208 條套件對帳" {
   let rf = RegFile16::new()
   let c67 = theorem_f_mutual_info(rf)
   if !c67.holds {
@@ -141,13 +141,13 @@ test "第六輪：名詞 67–68（f-互資訊與泛化互資訊、定向互資�
   assert_true(near(f_generator_eval(FChiSquare, 1.0), 0.0, 1.0e-15))
   assert_true(near(f_generator_eval(FHellinger2, 1.0), 0.0, 1.0e-15))
   assert_true(near(f_generator_eval(FJensenShannon, 1.0), 0.0, 1.0e-15))
-  // 驗證第 6 輪全 17 條定理與全專案 191/191 套件、102 個需求表、report6 渲染
+  // 驗證第 6 輪全 17 條定理與全專案 208/208 套件、119 個需求表、report6 渲染
   let ext6 = extension_theorems6(rf)
   assert_eq(ext6.length(), 17)
   let (pass, total) = suite_stats(rf)
-  assert_eq(pass, 191)
-  assert_eq(total, 191)
-  assert_eq(requirements().length(), 102)
+  assert_eq(pass, 208)
+  assert_eq(total, 208)
+  assert_eq(requirements().length(), 119)
   let rep6 = render_report6()
   assert_true(rep6.contains("HEY52"))
   assert_true(rep6.contains("DMI68"))
