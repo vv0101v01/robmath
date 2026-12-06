@@ -29,12 +29,6 @@ pub fn extension_theorems6(rf : RegFile16) -> Array[(String, Cert)] {
 }
 
 ///|
-/// 第六輪定理憑證 Markdown 表格。
-pub fn table_extension6(rf : RegFile16) -> MdTable {
-  table_extension_fn(extension_theorems6(rf))
-}
-
-///|
 /// 第六輪 17 個數學名詞（52–68）之「數學結構 × 計算機定義 × 衍生算法 × 推論定理」總覽表。
 pub fn table_terms6_overview() -> MdTable {
   let t = MdTable::new([

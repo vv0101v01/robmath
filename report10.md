@@ -140,3 +140,26 @@ moon test --target all --release
 
 本次執行：`round10_examples` = 17 條；全專案 suite = 226 / 226；`moon test` 在 wasm／wasm-gc／js／native 四後端各 145/145 通過（含第十輪 17 個與第十一輪 18 個測試函式）。
 
+
+## 第十二輪後續（2026-12-06）
+
+[`report12.md`](report12.md) 以 13 種方法處理第 2–11 回合的限制，其中直接涉及本輪者：
+
+- **第 116 條流匹配**：本輪仍**未**實作 ODE 最大似然訓練；第十二輪只補上「比較原理（離散精確）」與「第二動差法」
+  兩條可執行不等式鏈，屬**部分打通**（見 report12 §3 第 10 列、§4 U2）。
+- **相變的一維序參量掃描**：仍未推至統計力學極限（report12 §4 U1/U2 鄰近範圍）。
+- 套件統計由 208/208（本輪當時）→ 226/226（第十一輪）→ **239/239**（第十二輪）；本輪內文的 208 屬歷史值。
+
+
+## 8. 第十三輪後續（2026-12-06）
+
+第十三輪把「執行檢查／測試」升級出一層**機器形式證明**：新增 `proof/` 套件（`proof_enabled = true`），
+以 `.mbtp` 邏輯語彙 + `.mbt` 契約把 **16 條命題**降階成 WhyML，交由 Why3 1.8.0 + Z3 4.13.3 / CVC5 消解
+（`moon prove` → `Summary: 1 of 1 packages proved, 16 goals proved`）。CI 另立 `formal_proof` job，
+並用 `moon run tools -- check-proof` 解析 `proof.proof.json` 當閘門。
+
+因此本報告中的「測試通過 ≠ 形式化證明」界線仍然有效，但界線的**上方**現在多了一層可重現的機械證明；
+清單式對照見 [report13.md](report13.md)，其中 §4 明確列出 trusted surface（Why3 數學整數、無溢位模型、
+浮點未形式化），§5 逐條交代 U1–U6（僅 U3 部分推進）。
+
+目前數字請以 [docs/status.md](docs/status.md) 為準：套件 255/255、白箱測試 186/186（四後端）。

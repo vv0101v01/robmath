@@ -58,6 +58,7 @@ pub fn accum_variance_mc11(
 
 ///|
 /// 二次損失下的單步收縮：w ← (1 − ηλ) w。
+/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_dynamics11）：二次步進。
 pub fn quad_step11(w : Double, lam : Double, eta : Double) -> Double {
   w - eta * lam * w
 }
@@ -574,6 +575,7 @@ pub fn exit_time_staircase_cert11() -> Cert {
 
 ///|
 /// Landau 位能 F(m) = a m² + b m⁴ + c m⁶。
+/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_dynamics11）：Landau f 符號。
 pub fn landau_f11(m : Double, a : Double, b : Double, c : Double) -> Double {
   a * m * m + b * m * m * m * m + c * m * m * m * m * m * m
 }

@@ -1,4 +1,5 @@
 import {
   "vv0101v01/rob/src/rt",
   "moonbitlang/core/math",
+  "moonbitlang/core/double",
 }

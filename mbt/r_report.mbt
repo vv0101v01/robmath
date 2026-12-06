@@ -643,12 +643,6 @@ pub fn extension_theorems3(rf : RegFile16) -> Array[(String, Cert)] {
 }
 
 ///|
-/// 名詞 31–45 的定理表
-pub fn table_extension3(rf : RegFile16) -> MdTable {
-  table_extension_fn(extension_theorems3(rf))
-}
-
-///|
 /// 單條憑證 → 表格列（`table_theorems` 與擴充層共用，消除重複碼）
 pub fn cert_row(tag : String, cert : Cert) -> Array[String] {
   [
@@ -671,12 +665,6 @@ pub fn table_extension_fn(items : Array[(String, Cert)]) -> MdTable {
     t.add(cert_row(item.0, item.1))
   }
   t
-}
-
-///|
-/// 擴充層表格（16 條新定理，全部由執行產生）
-pub fn table_extension(rf : RegFile16) -> MdTable {
-  table_extension_fn(extension_theorems(rf))
 }
 
 ///|
@@ -720,6 +708,12 @@ pub fn suite_stats(rf : RegFile16) -> (Int32, Int32) {
       pass = pass + 1
     }
   }
+  for item in round12_methods() {
+    total = total + 1
+    if item.1.holds {
+      pass = pass + 1
+    }
+  }
   for item in extension_theorems7(rf) {
     total = total + 1
     if item.1.holds {
@@ -747,6 +741,13 @@ pub fn suite_stats(rf : RegFile16) -> (Int32, Int32) {
   for item in round11_examples(rf) {
     total = total + 1
     if item.1.holds {
+      pass = pass + 1
+    }
+  }
+  // 第十三輪：由 `moon prove`（Why3 + Z3/CVC5）機械檢查的 16 條契約命題
+  for item in proof_items13() {
+    total = total + 1
+    if item.proved {
       pass = pass + 1
     }
   }

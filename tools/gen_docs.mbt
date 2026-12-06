@@ -629,6 +629,22 @@ fn main {
           " 個公開函式）",
         )
       }
+      "check-proof" => {
+        // CI 閘門：解析 moon prove 的 JSON 報告；任何非 valid 的目標即失敗（exit 1）。
+        let path = if args.length() >= 3 {
+          args[2]
+        } else {
+          "_build/verif/vv0101v01/robmath/proof/proof.proof.json"
+        }
+        let raw = @fs.read_file_to_string(path)
+        let ok = proof_report_gate(raw)
+        if ok.0 {
+          println("proof gate PASS: " + ok.1)
+        } else {
+          println("proof gate FAIL: " + ok.1)
+          @env.exit(1)
+        }
+      }
       _ => {
         let n = generate_requirements_files()
         let m = generate_functions_file()
@@ -644,4 +660,47 @@ fn main {
   } catch {
     _ => println("生成失敗：請在專案根目錄執行 moon run tools")
   }
+}
+
+///|
+/// 解析 `moon prove` 的 `*.proof.json`，回傳 `(是否全數 valid, 一行摘要)`。
+///
+/// 只認 `"<key>": <n>` 形式的整數欄位；`failures` 陣列只看是否為空。
+/// 這是刻意寫成「不依賴 JSON 套件」的字串掃描器，好處是可以在 CI 的最小環境跑。
+pub fn proof_report_gate(raw : String) -> (Bool, String) {
+  let keys = [
+    "valid", "invalid", "timeout", "oom", "step_limit", "unknown", "failure",
+  ]
+  let mut ok = true
+  let mut msg = ""
+  for k in keys {
+    let pat = "\"" + k + "\":"
+    match raw.find(pat) {
+      Some(i) => {
+        let mut j = i + pat.length()
+        while j < raw.length() && raw[j] == ' ' {
+          j = j + 1
+        }
+        let mut num = 0
+        while j < raw.length() && raw[j] >= '0' && raw[j] <= '9' {
+          num = num * 10 + (raw[j].to_int() - 48)
+          j = j + 1
+        }
+        if k != "valid" && num > 0 {
+          ok = false
+        }
+        msg = msg + k + "=" + num.to_string() + " "
+      }
+      None => {
+        ok = false
+        msg = msg + k + "=MISSING "
+      }
+    }
+  }
+  // 沒有 failure 陣列內容才算乾淨
+  if raw.find("\"failures\":[]") is None && raw.find("\"failures\": []") is None {
+    ok = false
+    msg = msg + "failures=present "
+  }
+  (ok, msg)
 }

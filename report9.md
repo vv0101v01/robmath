@@ -87,3 +87,27 @@ moon test --target all --release
 ```
 
 本地測試不能替代遠端 CI；GitHub 同步狀態見交付說明。
+
+## 7. 第十二輪後續（2026-12-06）
+
+本報告 §2 的兩項殘留已在第十二輪處理：
+
+1. **「`Iv` 未向外取整」**：新增 `DIv12`（逐運算 `prev_double`/`next_double`），
+   並以 BigInt 精確有理數 `rq_in_iv12` 零容差核對包覆性（report12 M3）。仍未以 Lean/Coq 形式化（U3）。
+2. **「PCTL 殘差不是誤差界」**：`pctl_until_bounds9` 的幾乎必然情形改由定性圖論直接取界線 1，
+   修掉了 `upper < 1` 的不健全回報（report12 M13／D1）。
+3. 報告 §2 列的 LLL／耦合浮點檢查：新增 `lll_exact12`／`coupling_exact12` 精確版本（report12 M9）。
+4. 本報告 §5 的 191/191 為當時套件值；現為 **239/239**。
+
+## 8. 第十三輪後續（2026-12-06）
+
+第十三輪把「執行檢查／測試」升級出一層**機器形式證明**：新增 `proof/` 套件（`proof_enabled = true`），
+以 `.mbtp` 邏輯語彙 + `.mbt` 契約把 **16 條命題**降階成 WhyML，交由 Why3 1.8.0 + Z3 4.13.3 / CVC5 消解
+（`moon prove` → `Summary: 1 of 1 packages proved, 16 goals proved`）。CI 另立 `formal_proof` job，
+並用 `moon run tools -- check-proof` 解析 `proof.proof.json` 當閘門。
+
+因此本報告中的「測試通過 ≠ 形式化證明」界線仍然有效，但界線的**上方**現在多了一層可重現的機械證明；
+清單式對照見 [report13.md](report13.md)，其中 §4 明確列出 trusted surface（Why3 數學整數、無溢位模型、
+浮點未形式化），§5 逐條交代 U1–U6（僅 U3 部分推進）。
+
+目前數字請以 [docs/status.md](docs/status.md) 為準：套件 255/255、白箱測試 186/186（四後端）。

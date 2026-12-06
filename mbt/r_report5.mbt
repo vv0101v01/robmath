@@ -23,12 +23,6 @@ pub fn extension_theorems5(rf : RegFile16) -> Array[(String, Cert)] {
 }
 
 ///|
-/// 第五輪定理匯總表。
-pub fn table_extension5(rf : RegFile16) -> MdTable {
-  table_extension_fn(extension_theorems5(rf))
-}
-
-///|
 /// 五大跨回合結構支柱與型別契約骨幹對照表。
 pub fn table_arch5_pillars(rf : RegFile16) -> MdTable {
   let t = MdTable::new([

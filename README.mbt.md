@@ -1,10 +1,16 @@
 # RoB-Math：以 RoB 執行期為核心的可驗證數學
 
 > **第九輪審計更正：** 本文件保留當時結果；下文「全部解除」「精確／健全證書」等字樣不能解讀為一般性或浮點舍入認證。各項仍有的前提、限制和修正請以 [report9.md](report9.md) 為準。
+>
+> **目前數字一律以 [`docs/status.md`](docs/status.md) 為準**（單一真實來源；各輪報告內文數字為該輪歷史快照）。
+>
+> **第十二輪更新（2026-12-06）：** 新增 [report12.md](report12.md)：以 13 種方法（抽象解譯／CEGIS、k‑歸納／BMC、**對外舍入區間算術**、Sturm／o‑極小性、SOS 與正性定理、符號執行／concolic、契約與變量、精化／餘歸納、耦合／Lovász 局部引理、屬性測試與模型測試、比較原理、非標準分析轉移原理片段、第二動差法）逐條處理第 2–11 回合的已知限制，並明確列出 **6 項仍未打通**（U1–U6）。定理套件由 226 增至 **239/239**，白箱測試四後端 **177/177**。
+
+> **第十三輪更新（2026-12-06）：** 新增 [report13.md](report13.md)：把 MoonBit 的 `moon prove`（Why3 + Z3/CVC5）**接成 CI 閘門**。新套件 `proof/`（`proof_enabled = true`）以 `.mbtp` 邏輯語彙 + `.mbt` 契約，機械證明 **16 條契約命題**（等差／三次封閉式、幾何級數非負、伯努利不等式、AM–GM、柯西–施瓦茨、三角不等式、歐幾里得除法重組、二分查找、線性查找、陣列最大值、區間中點與誤差界、二分收縮）。定理套件 239 → **255/255**，白箱測試 177 → **186/186**（四後端）。仍未打通者為 U1、U2、U3（部分）、U4、U5、U6，見 report13 §5。
 
 > **一句話**：本專案目前整理 **137 個**「關於計算」的數學名詞（01–68 的基礎專題見 [`report2.md`](report2.md)–[`report6.md`](report6.md)，69–102 見 [`report7.md`](report7.md)/[`report8.md`](report8.md)，103–119 見 [`report10.md`](report10.md)，120–137 見 [`report11.md`](report11.md)），逐項給出**計算機表示 → 數學定義 → 演算法 → 可執行案例**，
 > 以 MoonBit 實作並使用 RoB 執行期 `vv0101v01/rob/src/rt`；數值證書有明確前提，測試通過不等於一般形式化證明。
-> 定理案例套件 **226/226**；`moon check --deny-warn` 零警告零錯誤；debug/release 的 wasm、wasm-gc、js、native 測試均 **145/145**；文件抽取 **1054 個公開函式**（[`docs/functions.md`](docs/functions.md)）。
+> 定理案例套件 **255/255**（其中 **16 條**由 `moon prove` 機械證明）；`moon check --deny-warn` 零警告零錯誤；debug/release 的 wasm、wasm-gc、js、native 測試均 **186/186**；文件抽取 **1189 個公開函式**（[`docs/functions.md`](docs/functions.md)）。
 >
 > 環境：`moon 0.1.20261126` / `moonc v1.0.0-rc1+3c0520448`（MoonBit 1.0-RC）。`cli bb5` 仍可重跑 S(5)=47,176,870 步；完整總報告由 `moon run cli -- report` 產生。
 
@@ -14,7 +20,7 @@
 
 | 問題 | 答案 |
 |---|---|
-| 怎麼保證「數學」不是空話？ | 每個名詞都有**可執行定理**：`Cert{holds, slack, note, witness}`，套件 **226/226** 案例通過；`report` 的每個數字都是執行值。 |
+| 怎麼保證「數學」不是空話？ | 每個名詞都有**可執行定理**：`Cert{holds, slack, note, witness}`，套件 **239/239** 案例通過；精確算術層（`RQ`/BigInt）與對外舍入區間層（`DIv12`）見 [report12.md](report12.md)。 |
 | 怎麼保證「有真的用到 RoB」？ | 三值／四值／Łukasiewicz 的閘、狀態轉變／零越守衛、熵與條件熵／互資訊、Lyapunov／CBF、圖可達、polytope（PGD/KKT/Farkas）、`fuel_*`／`semi_decide`、SCM、精煉／Π／Σ 型別全部走 `@rt`；並用**雙實作差異測試**（robmath vs `@rt`）逐值比對。 |
 | 怎麼保證「用了最新語法」？ | 目標 MoonBit 1.0-RC（2026-11-26）：`Int32`/`UInt`、`#derive`、`pub(all)`、labelled block、list comprehension、`guard`、`extenum` 等皆依最新穩定規範實作。 |
 
@@ -73,9 +79,13 @@ moon run tools && moon check --deny-warn && moon test --target all && moon run c
 | `mbt/r_report.mbt` / `r_report4.mbt` / `r_report5.mbt` / `r_report6.mbt` | Markdown 表格產生器與各輪報告渲染器 |
 | `mbt/suite_wbtest.mbt` / `r_arch5_wbtest.mbt` / `r_round6_wbtest.mbt` | 原第六輪 74 個白箱測試；第七輪 18 項、第八輪 8 項測試 |
 | `tools/gen_docs.mbt` / `tools/requirements_data.mbt` | **純 MoonBit** 文件與需求碼生成器（`moon run tools`） |
-| `cli/main.mbt` | 38 個子命令（含 round10/11 與 report10/11） |
-| `docs/auto_report.md` / `report.md` | **自動生成**的完整計算報告（含 137 個名詞與 226 個數值案例） |
-| `docs/functions.md` | **純 MoonBit 自動抽取**的 **1054 個公開函式**總表（功用／依賴／簡介） |
+| `cli/main.mbt` | 42 個子命令（含 round10/11/12/13 與對應報告） |
+| `docs/status.md` | **目前指標的單一真實來源**（名詞／套件／測試／函式數與證據等級） |
+| `report12.md` | 第十二輪：13 種方法打通第 2–11 回合限制，含未打通清單 U1–U6 |
+| `proof/` | 第十三輪：`proof_enabled = true` 的形式證明套件（`spec.mbtp` 語彙 + `arith`/`search`/`numeric` 契約），`moon prove` → Why3 → Z3/CVC5 |
+| `report13.md` | 第十三輪：`moon prove` 接成 CI 閘門，16 條機械證明命題與 trusted surface |
+| `docs/auto_report.md` / `report.md` | **自動生成**的完整計算報告（含 137 個名詞與 255 個數值案例）；第十二輪方法論見 `report12.md` |
+| `docs/functions.md` | **純 MoonBit 自動抽取**的 **1189 個公開函式**總表（功用／依賴／簡介） |
 | `docs/requirements.md` | **137 名詞**：計算機表示／數學定義／演算法／定理 |
 | `report2.md` / `report3.md` / `report4.md` / `report5.md` / `report6.md` | 第 2–6 輪專題報告（含已知限制解除對照表） |
 | `report7.md` / `report8.md` / `report9.md` / `report10.md` / `report11.md` | 第 7–11 輪專題報告；`report11.md` 覆蓋名詞 120–137 |
@@ -88,16 +98,23 @@ cd robmath
 moon fmt && moon info
 moon check --deny-warn
 moon run tools                         # requirements.md、functions.md
-moon run cli -- round11                # 本輪 18 個可執行案例
-moon run cli -- suite                  # 226 / 226
+moon run cli -- round11                # 第十一輪 18 個可執行案例
+moon run cli -- round12                # 第十二輪 13 條方法憑證
+moon run cli -- round13                # 第十三輪 16 條機械證明契約
+moon run cli -- suite                  # 255 / 255
 moon run cli -- report11 > report11.md
 moon run cli -- report > report.md
-moon test --target all                 # 四後端 × 145 tests
+moon test --target all                 # 四後端 × 186 tests
 moon test --target all --release       # release 驗收
 moon run cli -- bb5                    # S(5)=47,176,870 實跑
+
+# 形式證明（需 why3 / z3 / cvc5，apt 安裝即可）
+moon prove                             # 16 goals proved, 1 of 1 packages
+moon run tools -- check-proof          # proof gate PASS（解析 proof.proof.json）
+moon run cli -- report13 > report13.md
 ```
 
-子命令還包括各輪案例與報告：`round9 | round10 | report10 | round11 | report11`；完整可用清單見 `cli/main.mbt`。
+子命令還包括各輪案例與報告：`round9 | round10 | report10 | round11 | report11 | round12 | report12 | round13 | report13`；完整可用清單見 `cli/main.mbt`。
 
 ---
 
@@ -227,11 +244,11 @@ moon run cli -- bb5                    # S(5)=47,176,870 實跑
 | 指標 | 值 |
 |---|---|
 | `moon check --deny-warn` | 0 警告 / 0 錯誤 |
-| `moon test --target all` | **145 / 145 × 4 後端**（debug；release 同樣全過） |
-| 定理套件（`moon run cli -- suite`） | **226 / 226**（含第七輪 16 個、第八輪 18 個、第十輪 17 個、第十一輪 18 個案例） |
+| `moon test --target all` | **186 / 186 × 4 後端**（debug；release 同樣全過） |
+| 定理套件（`moon run cli -- suite`） | **255 / 255**（含第七輪 16、第八輪 18、第十輪 17、第十一輪 18、第十二輪 13，及第十三輪 **16 條 `moon prove` 機械證明**） |
 | 數學名詞覆蓋（`docs/requirements.md`） | **137 / 137**（編號 `01`–`137`） |
-| 公開函式數（`docs/functions.md`） | **1054 個**（由純 MoonBit `moon run tools` 靜態掃描產生） |
-| CLI 子命令 | 38（含 `round10`/`report10`、`round11`/`report11`、`bb5`、`suite`） |
+| 公開函式數（`docs/functions.md`） | **1189 個**（由純 MoonBit `moon run tools` 靜態掃描產生） |
+| CLI 子命令 | 42（含 `round12`/`report12`、`round13`/`report13`、`bb5`、`suite`） |
 | 定理與文件生成 | MoonBit；舊 Python 生成器不在目前驗收路徑 |
 
 ---

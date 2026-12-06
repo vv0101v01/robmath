@@ -71,3 +71,53 @@ jobs:
       - name: moon test --release
         run: |
           moon test --target all --release
+
+      - name: round13 pillar suite
+        shell: bash
+        run: |
+          # 第十三輪：16 條由 moon prove 機械檢查的契約命題，必須全部 proved
+          moon run cli -- round13 | tee round13-ci.log
+          if grep -q 'UNPROVED' round13-ci.log; then exit 1; fi
+          moon run cli -- report13 > report13-ci.md
+          if ! grep -q 'U1–U6 進度' report13-ci.md; then exit 1; fi
+          # trusted surface 必須明列溢位與浮點缺口（防止偷偷放寬）
+          if ! grep -q '溢位' report13-ci.md; then exit 1; fi
+          if ! grep -q 'IEEE' report13-ci.md; then exit 1; fi
+
+  # 形式驗證是獨立 job：只有 Linux 需要（why3 / z3 / cvc5 走 apt）。
+  # 失敗判準 = moon prove 的 JSON 報告中 invalid/timeout/unknown/oom/failure 任一非零。
+  formal_proof:
+    name: formal proof (moon prove)
+    runs-on: ubuntu-latest
+    continue-on-error: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install MoonBit toolchain
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+
+      - name: Install Why3 / Z3 / CVC5
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y why3 z3 cvc5
+          why3 --version
+          z3 --version
+          cvc5 --version | head -2
+
+      - name: moon update + workspace
+        shell: bash
+        run: |
+          moon update
+          printf 'members = [\n  ".",\n  "./RoB",\n]\n' > moon.work
+
+      - name: moon prove
+        run: |
+          moon prove | tee prove.log
+          if grep -qiE 'timeout|Failed' prove.log; then exit 1; fi
+
+      - name: proof gate（解析 proof.proof.json）
+        run: |
+          moon run tools -- check-proof | tee gate.log
+          grep -q 'proof gate PASS' gate.log

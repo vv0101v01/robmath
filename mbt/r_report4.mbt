@@ -129,41 +129,6 @@ pub fn extension_theorems4(rf : RegFile16) -> Array[(String, Cert)] {
 }
 
 ///|
-/// 限制消解表（含方法與狀態）。
-pub fn table_limitations4(rf : RegFile16) -> MdTable {
-  let t = MdTable::new([
-    "編號", "打通方法", "分類", "狀態", "執行見證", "裕度",
-  ])
-  for row in limitation_resolutions4(rf) {
-    t.add([
-      row.0,
-      row.1,
-      row.2,
-      if row.3.holds {
-        "✓"
-      } else {
-        "✗"
-      },
-      row.3.note,
-      fmt_fixed(row.3.slack, 6),
-    ])
-  }
-  t
-}
-
-///|
-/// 名詞 49–51 定理表。
-pub fn table_causal4(rf : RegFile16) -> MdTable {
-  table_extension_fn(causal_theorems4(rf))
-}
-
-///|
-/// 第四輪定理表（20 條）。
-pub fn table_extension4(rf : RegFile16) -> MdTable {
-  table_extension_fn(extension_theorems4(rf))
-}
-
-///|
 /// 核心新函式表：功用、依賴函式、相關定理。
 /// 完整公開函式清單由 `python3 tools/gen_table.py` 自動產生於 `docs/functions.md`。
 pub fn table_functions4() -> MdTable {

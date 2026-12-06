@@ -249,11 +249,41 @@ test "PCTL 無界 until 用剩餘存活質量給上下界" {
   assert_true(bounds.lower[0] <= 0.85 && bounds.upper[0] >= 0.85)
   assert_true(bounds.upper[0] - bounds.lower[0] <= 1.0e-12)
   assert_true(bounds.lower[1] <= 5.0 / 6.0 && bounds.upper[1] >= 5.0 / 6.0)
-  // 極慢吸收鏈的 Bellman 殘差可極小，但 300 步仍留下幾乎全部存活質量；區間不可虛稱精確。
+  // 第十二輪修正：這條鏈的 until 機率由正邊支持圖證得**恰為 1**，
+  // 故不再靠浮點收斂判定（舊版因 1e-13 在 Double 相消而把上界壓到略小於 1，屬不健全）。
   let slow = @rt.Mat::new(2, 2, [1.0 - 1.0e-13, 1.0e-13, 0.0, 1.0]).unwrap()
-  let wide = pctl_until_bounds9(slow, [true, false], [false, true], 1.0e-8, 300).unwrap()
+  let exact = pctl_until_bounds9(
+    slow,
+    [true, false],
+    [false, true],
+    1.0e-8,
+    300,
+  ).unwrap()
+  assert_true(exact.converged)
+  assert_true(exact.lower[0] == 1.0 && exact.upper[0] == 1.0)
+  // 真正落在 (0,1) 的極慢鏈：300 步仍留下幾乎全部存活質量，區間不可虛稱精確。
+  let mixed = @rt.Mat::new(3, 3, [
+    1.0 - 2.0e-13,
+    1.0e-13,
+    1.0e-13,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+  ]).unwrap()
+  // s0 自環（留在 Φ₁∧¬Φ₂），另有兩個 1e-13 的出口：進 s1（命中 Φ₂）或 s3（失敗吸收）。
+  // 真值為 1/2，定性上屬「介於 0 與 1」；300 步後存活質量仍 ≈1，因此區間必須保持很寬。
+  let wide = pctl_until_bounds9(
+    mixed,
+    [true, true, true],
+    [false, true, false],
+    1.0e-8,
+    300,
+  ).unwrap()
   assert_false(wide.converged)
-  assert_true(wide.lower[0] <= 1.0 && wide.upper[0] >= 1.0)
+  assert_true(wide.lower[0] < wide.upper[0])
   assert_true(wide.upper[0] - wide.lower[0] > 0.99)
   assert_true(pctl_until_bounds9(p, [true], [false], 1.0e-3, 3) is Err(_))
   assert_true(

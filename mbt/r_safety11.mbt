@@ -107,6 +107,7 @@ pub fn underconfident_report11(x1 : Double, x2 : Double) -> Double {
 
 ///|
 /// 過度保守的自我報告：報告保守 4 倍自我一致性，但仍在真誤差之上是**碰巧**的。
+/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_safety11）：過度自信情形報告。
 pub fn overconfident_report11(x1 : Double, x2 : Double) -> Double {
   4.0 * self_disagreement11(x1, x2)
 }
@@ -207,6 +208,7 @@ pub fn min_perturb11(w : Double, b : Double, x : Double) -> Double {
 
 ///|
 /// 決策邊界位置：x* = −b/w。
+/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_safety11）：安全邊界函式 b(w)（保留為 API）。
 pub fn boundary11(w : Double, b : Double) -> Double {
   -b / w
 }
@@ -258,6 +260,7 @@ pub fn adv_train_set11() -> (Array[Double], Array[Double]) {
 
 ///|
 /// 對抗樣本：對正類點以 ε 擾動（沿 −sign(w)）。
+/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_safety11）：對抗式擾動集合（僅內部使用）。
 pub fn adversarial_set11(w : Double, eps : Double) -> Array[Double] {
   let (xs, _ys) = adv_train_set11()
   let out : Array[Double] = []

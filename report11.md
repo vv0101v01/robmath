@@ -76,3 +76,24 @@ moon test --target all --release
 
 本次渲染包含 18 個本輪案例；總定理套件為 226/226，需求列數 137。
 
+## 6. 第十二輪後續（2026-12-06）
+
+第十二輪（[`report12.md`](report12.md)）以 13 種方法逐條處理第 2–11 回合的限制，並修正本輪留下的兩類問題：
+
+1. **不健全回報（已修）**：`pctl_until_bounds9` 對「幾乎必然」的 until 曾回報 `upper < 1`（區間不包住真值）。
+   現以 `pctl_qualitative9` 的正邊支持圖判準直接取界線 1；真值落在 (0,1) 的極慢鏈仍維持寬區間。
+2. **測試總數**：本報告所述 226 條套件已增至 **239/239**（新增 13 條方法憑證），
+   白箱測試四後端為 **177/177**。原文數字保留為第十一輪當時的歷史紀錄。
+
+## 7. 第十三輪後續（2026-12-06）
+
+第十三輪把「執行檢查／測試」升級出一層**機器形式證明**：新增 `proof/` 套件（`proof_enabled = true`），
+以 `.mbtp` 邏輯語彙 + `.mbt` 契約把 **16 條命題**降階成 WhyML，交由 Why3 1.8.0 + Z3 4.13.3 / CVC5 消解
+（`moon prove` → `Summary: 1 of 1 packages proved, 16 goals proved`）。CI 另立 `formal_proof` job，
+並用 `moon run tools -- check-proof` 解析 `proof.proof.json` 當閘門。
+
+因此本報告中的「測試通過 ≠ 形式化證明」界線仍然有效，但界線的**上方**現在多了一層可重現的機械證明；
+清單式對照見 [report13.md](report13.md)，其中 §4 明確列出 trusted surface（Why3 數學整數、無溢位模型、
+浮點未形式化），§5 逐條交代 U1–U6（僅 U3 部分推進）。
+
+目前數字請以 [docs/status.md](docs/status.md) 為準：套件 255/255、白箱測試 186/186（四後端）。

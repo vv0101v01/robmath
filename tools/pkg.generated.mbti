@@ -2,6 +2,8 @@
 package "vv0101v01/robmath/tools"
 
 // Values
+pub fn proof_report_gate(String) -> (Bool, String)
+
 pub fn requirement_rows() -> Array[Array[String]]
 
 // Errors

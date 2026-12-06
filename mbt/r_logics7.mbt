@@ -388,11 +388,18 @@ pub fn pctl_until_bounds9(
     Ok(value) => value
     Err(error) => return Err(error)
   }
+  // 機率恰為 1 的狀態由**定性圖論**保證（正邊支持圖上幾乎必然），不依賴浮點收斂。
+  // 第十二輪修正：舊版讓這類狀態也參與剩餘質量迭代，浮點相消使 `upper` 略小於 1
+  // （微小正機率在 Double 中消失），導致「上界不包住真值 1」的不健全聲明。
+  let exact_one = Array::make(n, false)
   let active = Array::make(n, false)
   let mut lower = Array::make(n, 0.0)
   let mut unresolved = Array::make(n, 0.0)
   for i = 0; i < n; i = i + 1 {
     if phi2[i] {
+      lower[i] = 1.0
+    } else if phi1[i] && classes[i] == ProbabilityOne9 {
+      exact_one[i] = true
       lower[i] = 1.0
     } else if phi1[i] && classes[i] != ProbabilityZero9 {
       active[i] = true
@@ -411,7 +418,7 @@ pub fn pctl_until_bounds9(
     let next_lower = Array::make(n, 0.0)
     let next_unresolved = Array::make(n, 0.0)
     for i = 0; i < n; i = i + 1 {
-      if phi2[i] {
+      if phi2[i] || exact_one[i] {
         next_lower[i] = 1.0
       } else if active[i] {
         let mut hit = 0.0
@@ -439,7 +446,8 @@ pub fn pctl_until_bounds9(
   }
   let upper : Array[Double] = []
   for i = 0; i < n; i = i + 1 {
-    let bound = lower[i] + unresolved[i]
+    // 精確定性為 1 者上界即 1（由 `pctl_qualitative9` 的圖論判準證明，非浮點近似）
+    let bound = if exact_one[i] { 1.0 } else { lower[i] + unresolved[i] }
     upper.push(if bound > 1.0 { 1.0 } else { bound })
   }
   Ok({ lower, upper, unresolved, steps, converged, })

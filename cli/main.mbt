@@ -35,6 +35,10 @@
 ///   round10  名詞 103–119：第十輪 17 個案例
 ///   report10 第十輪報告
 ///   round11  名詞 120–137：第十一輪 18 個案例
+///   round12  第十二輪 13 條方法憑證（打通第 2–11 回合限制）
+///   report12 第十二輪報告（含未打通清單與除債表）
+///   round13  第十三輪 16 條 `moon prove` 機械證明契約清單
+///   report13 第十三輪報告（形式證明語彙、trusted surface、U1–U6 進度）
 ///   report11 第十一輪報告
 ///   round7   名詞 69–84 的數值案例
 ///   report7  第七輪報告
@@ -52,6 +56,23 @@ fn main {
     "report8" => println(@mbt.render_report8())
     "report10" => println(@mbt.render_report10())
     "report11" => println(@mbt.render_report11())
+    "round12" =>
+      for item in @mbt.round12_methods() {
+        println(item.0 + " " + item.1.line())
+      }
+    "report12" => println(@mbt.render_report12())
+    "round13" =>
+      for item in @mbt.proof_items13() {
+        println(
+          item.name +
+          "\t" +
+          item.statement +
+          "\t goals=" +
+          item.goals.to_string() +
+          (if item.proved { "\t proved" } else { "\t UNPROVED" }),
+        )
+      }
+    "report13" => println(@mbt.render_report13())
     "round11" =>
       for item in @mbt.round11_examples(rf) {
         println(item.0 + " " + item.1.line())
@@ -158,7 +179,7 @@ fn main {
       println(
         "未知子命令：" +
         other +
-        "（可用：report report4 report5 report6 report7 report8 report10 report11 arch5 round6 round7 round8 round9 round10 round11 req theorems logic entropy info16 lyap19 cbf22 hinf25 temp28 zono31 reach34 inv37 lip40 risk43 causal49 limits4 bb bb5 kernel reach pareto feasible suite）",
+        "（可用：report report4 report5 report6 report7 report8 report10 report11 report12 report13 arch5 round6 round7 round8 round9 round10 round11 round12 round13 req theorems logic entropy info16 lyap19 cbf22 hinf25 temp28 zono31 reach34 inv37 lip40 risk43 causal49 limits4 bb bb5 kernel reach pareto feasible suite）",
       )
   }
 }
