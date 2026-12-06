@@ -336,6 +336,116 @@ pub fn pctl_until_probs(
 }
 
 ///|
+/// 有限 DTMC 無界 until 的單側剩餘質量界。
+/// `lower[i]` 是至目前步數內到達目標的概率；`upper[i]` 再加上仍留在可達目標的 Φ₁\Φ₂ 狀態之質量，並截於 1。
+/// 在精確算術下 eventual-until 機率位於此區間；本實作使用 Double、沒有向外舍入，故不是機器可驗證的浮點證明。
+#derive(Eq, Debug)
+pub(all) struct PctlUntilBounds9 {
+  lower : Array[Double]
+  upper : Array[Double]
+  unresolved : Array[Double]
+  steps : Int32
+  converged : Bool
+}
+
+///|
+/// 以「命中下界 + 尚未解析的存活質量」控制無界 PCTL until 誤差，而非把 Bellman 殘差誤當誤差界。
+/// 在每步最多仍有 `unresolved[i]` 的成功機率留待未來；若停在預算上限，仍回傳有效的數學區間及 converged=false。
+/// 行和在 `stochastic_rows9` 容差內時會先正規化每列。所有數值均未作向外舍入。
+pub fn pctl_until_bounds9(
+  p_mat : @rt.Mat,
+  phi1 : Array[Bool],
+  phi2 : Array[Bool],
+  tolerance : Double,
+  max_steps : Int32,
+) -> Result[PctlUntilBounds9, String] {
+  let n = p_mat.rows
+  if n == 0 ||
+    p_mat.cols != n ||
+    phi1.length() != n ||
+    phi2.length() != n ||
+    !is_finite(tolerance) ||
+    tolerance < 0.0 ||
+    tolerance > 1.0 ||
+    max_steps < 0 {
+    return Err("PCTL 核、命題、誤差容限或步數無效")
+  }
+  if !markov_kernel_valid9(p_mat) {
+    return Err("轉移矩陣含非有限值、負值或不符合列隨機性")
+  }
+  // 正規化容差內的列和，確保所分析的有限 DTMC 是合法機率核。
+  let kernel = @rt.Mat::zeros(n, n)
+  for i = 0; i < n; i = i + 1 {
+    let mut row_sum = 0.0
+    for j = 0; j < n; j = j + 1 {
+      row_sum = row_sum + p_mat.at(i, j)
+    }
+    for j = 0; j < n; j = j + 1 {
+      kernel.set(i, j, p_mat.at(i, j) / row_sum)
+    }
+  }
+  let classes = match pctl_qualitative9(kernel, phi1, phi2) {
+    Ok(value) => value
+    Err(error) => return Err(error)
+  }
+  let active = Array::make(n, false)
+  let mut lower = Array::make(n, 0.0)
+  let mut unresolved = Array::make(n, 0.0)
+  for i = 0; i < n; i = i + 1 {
+    if phi2[i] {
+      lower[i] = 1.0
+    } else if phi1[i] && classes[i] != ProbabilityZero9 {
+      active[i] = true
+      unresolved[i] = 1.0
+    }
+  }
+  let mut steps = 0
+  let mut max_width = 0.0
+  for width in unresolved {
+    if width > max_width {
+      max_width = width
+    }
+  }
+  let mut converged = max_width <= tolerance
+  while steps < max_steps && !converged {
+    let next_lower = Array::make(n, 0.0)
+    let next_unresolved = Array::make(n, 0.0)
+    for i = 0; i < n; i = i + 1 {
+      if phi2[i] {
+        next_lower[i] = 1.0
+      } else if active[i] {
+        let mut hit = 0.0
+        let mut live = 0.0
+        for j = 0; j < n; j = j + 1 {
+          hit = hit + kernel.at(i, j) * lower[j]
+          if active[j] {
+            live = live + kernel.at(i, j) * unresolved[j]
+          }
+        }
+        next_lower[i] = if hit > 1.0 { 1.0 } else { hit }
+        next_unresolved[i] = if live > 1.0 { 1.0 } else { live }
+      }
+    }
+    lower = next_lower
+    unresolved = next_unresolved
+    steps = steps + 1
+    max_width = 0.0
+    for width in unresolved {
+      if width > max_width {
+        max_width = width
+      }
+    }
+    converged = max_width <= tolerance
+  }
+  let upper : Array[Double] = []
+  for i = 0; i < n; i = i + 1 {
+    let bound = lower[i] + unresolved[i]
+    upper.push(if bound > 1.0 { 1.0 } else { bound })
+  }
+  Ok({ lower, upper, unresolved, steps, converged, })
+}
+
+///|
 /// 將輸入數值直接依 `>= threshold` 比較；不將近似值當作精確機率的認證。
 pub fn pctl_check_threshold(
   probs : Array[Double],

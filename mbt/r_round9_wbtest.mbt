@@ -231,3 +231,39 @@ test "受控前驅窮舉兩狀態所有非空後繼、目標與策略見證" {
     }
   }
 }
+
+///|
+test "PCTL 無界 until 用剩餘存活質量給上下界" {
+  let p = @rt.Mat::new(4, 4, [
+    0.0, 0.3, 0.6, 0.1, 0.0, 0.4, 0.5, 0.1, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
+  ]).unwrap()
+  let bounds = pctl_until_bounds9(
+    p,
+    [true, true, false, false],
+    [false, false, true, false],
+    1.0e-12,
+    300,
+  ).unwrap()
+  assert_true(bounds.converged)
+  assert_true(bounds.steps > 1 && bounds.steps < 300)
+  assert_true(bounds.lower[0] <= 0.85 && bounds.upper[0] >= 0.85)
+  assert_true(bounds.upper[0] - bounds.lower[0] <= 1.0e-12)
+  assert_true(bounds.lower[1] <= 5.0 / 6.0 && bounds.upper[1] >= 5.0 / 6.0)
+  // 極慢吸收鏈的 Bellman 殘差可極小，但 300 步仍留下幾乎全部存活質量；區間不可虛稱精確。
+  let slow = @rt.Mat::new(2, 2, [1.0 - 1.0e-13, 1.0e-13, 0.0, 1.0]).unwrap()
+  let wide = pctl_until_bounds9(slow, [true, false], [false, true], 1.0e-8, 300).unwrap()
+  assert_false(wide.converged)
+  assert_true(wide.lower[0] <= 1.0 && wide.upper[0] >= 1.0)
+  assert_true(wide.upper[0] - wide.lower[0] > 0.99)
+  assert_true(pctl_until_bounds9(p, [true], [false], 1.0e-3, 3) is Err(_))
+  assert_true(
+    pctl_until_bounds9(
+      p,
+      [true, true, false, false],
+      [false, false, true, false],
+      -1.0,
+      3,
+    )
+    is Err(_),
+  )
+}

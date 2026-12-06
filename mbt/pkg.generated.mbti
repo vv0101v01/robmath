@@ -465,6 +465,10 @@ pub fn fmt_k3(K3) -> String
 
 pub fn fno_convolution_cert10() -> Cert
 
+pub fn fno_layer10(Array[Array[Double]], @rt.Mat, Array[Double], Array[Array[Double]], Array[Array[Double]], Int32, FnoActivation10) -> Result[Array[Array[Double]], String]
+
+pub fn fno_layer_cert10() -> Cert
+
 pub fn fno_parseval_cert10() -> Cert
 
 pub fn fno_shift_equivariance_cert10() -> Cert
@@ -988,6 +992,8 @@ pub fn pcp_unary_decide(Array[PcpDomino]) -> Bool
 pub fn pctl_check_threshold(Array[Double], Double) -> Array[Bool]
 
 pub fn pctl_qualitative9(@rt.Mat, Array[Bool], Array[Bool]) -> Result[Array[ProbabilityClass9], String]
+
+pub fn pctl_until_bounds9(@rt.Mat, Array[Bool], Array[Bool], Double, Int32) -> Result[PctlUntilBounds9, String]
 
 pub fn pctl_until_probs(@rt.RegFile16, @rt.Mat, Array[Bool], Array[Bool], Int32) -> Result[(Array[Double], Array[Double], Double), String]
 
@@ -2074,6 +2080,12 @@ pub(all) struct FarkasCert {
   rhs : Double
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) enum FnoActivation10 {
+  IdentityActivation10
+  ReluActivation10
+}
+
 #derive(@debug.Debug)
 pub(all) struct GridGame {
   w : Int32
@@ -2350,6 +2362,15 @@ pub struct OrbitTrace11 {
 pub(all) struct PcpDomino {
   top : String
   bottom : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PctlUntilBounds9 {
+  lower : Array[Double]
+  upper : Array[Double]
+  unresolved : Array[Double]
+  steps : Int32
+  converged : Bool
 }
 
 #derive(Eq, @debug.Debug)

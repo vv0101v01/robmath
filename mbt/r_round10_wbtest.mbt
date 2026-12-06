@@ -512,3 +512,22 @@ test "第十輪 A：線代基座（Sylvester／Gram–Schmidt／Jacobian／隨�
     Err(_) => ()
   }
 }
+
+///|
+test "第十輪 D：名詞 114 完整多通道 FNO 層及平移等變" {
+  let cert = fno_layer_cert10()
+  if !cert.holds {
+    fail("114 FNO 層失敗: " + cert.note)
+  }
+  // 不共軛對稱的頻譜乘子會產生虛部；實值算子不得靜默丟棄。
+  assert_true(
+    fourier_multiplier10([1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [
+      0.0, 0.0, 0.0, 0.0,
+    ])
+    is Err(_),
+  )
+  assert_true(
+    fno_layer10([], @rt.Mat::zeros(1, 0), [], [], [], 0, IdentityActivation10)
+    is Err(_),
+  )
+}
