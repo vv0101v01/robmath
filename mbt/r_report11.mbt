@@ -80,7 +80,7 @@ pub fn table_terms11() -> MdTable {
 
 ///|
 /// 第十一輪 Markdown 報告。
-pub fn render_report11() -> String {
+pub fn render_report11(binding : ProofBinding) -> String {
   let rf = RegFile16::new()
   let sb = StringBuilder()
   sb.write_string(
@@ -140,7 +140,7 @@ pub fn render_report11() -> String {
     "moon test --target all --release\n" +
     "```\n\n",
   )
-  let (pass, total) = suite_stats(rf)
+  let (pass, total) = suite_stats(rf, binding)
   sb.write_string(
     "本次渲染包含 " +
     examples.length().to_string() +

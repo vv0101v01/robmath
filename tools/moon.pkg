@@ -1,6 +1,13 @@
 import {
+  "vv0101v01/robmath/mbt",
+  "vv0101v01/rob/src/rt",
+  "vv0101v01/robmath/sha256",
+  "vv0101v01/robmath/toml",
   "moonbitlang/x/fs",
   "moonbitlang/core/env",
+  "moonbitlang/core/hashmap",
+  "moonbitlang/core/math",
+  "moonbitlang/core/encoding/utf8",
 }
 
 pkgtype(kind: "executable")

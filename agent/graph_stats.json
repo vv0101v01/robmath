@@ -1,0 +1,15 @@
+{
+  "schema": "robmath-kb/1.0",
+  "repo_commit": "c8bda6a",
+  "files": 168,
+  "functions": 1377,
+  "concepts": 137,
+  "call_edges_resolved": 2370,
+  "call_edges_strict": 2319,
+  "unresolved_poly": 1094,
+  "rt_calls": 690,
+  "rt_symbols": 109,
+  "qualified_pairs": 101,
+  "edges_by_kind": {"calls": 2370, "uses_rt": 690, "implements": 137, "proves": 32, "dual_checks": 4, "refines": 4, "constrains": 2, "specifies": 6, "prereq": 5, "cites": 3, "tested_by": 179, "contracts": 16},
+  "layers": {"L0": 10,"L1": 8,"L2": 10,"L3": 17,"L4": 17,"L5": 10,"L6": 5,"L7": 10,"L8a": 7,"L8b": 10,"L8c": 20,"L8d": 3,"L8e": 12,"L8f": 26,"L8g": 3}
+}

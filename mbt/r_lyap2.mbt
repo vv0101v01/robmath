@@ -13,18 +13,6 @@
 /// `mat_vec_mul`、`Mat::new`、`solve_dare`。
 
 ///|
-/// 矩陣純量乘（RoB 沒有提供，屬本層小工具）
-pub fn mat_scale(m : @rt.Mat, c : Double) -> @rt.Mat {
-  let out = @rt.Mat::zeros(m.rows, m.cols)
-  for i = 0; i < m.rows; i = i + 1 {
-    for j = 0; j < m.cols; j = j + 1 {
-      out.set(i, j, m.at(i, j) * c)
-    }
-  }
-  out
-}
-
-///|
 /// 正數自然對數（用 log2 · ln2，避免依賴 core 的函式命名）
 pub fn ln_positive(x : Double) -> Double {
   if x <= 0.0 {
@@ -32,43 +20,6 @@ pub fn ln_positive(x : Double) -> Double {
   } else {
     @math.ln(x)
   }
-}
-
-///|
-/// 矩陣指數 exp(M)：縮放平方法（Taylor 12 階 + k 次平方），供比較原理計算 e^{Wt} 用。
-pub fn mat_exp(m : @rt.Mat) -> Result[@rt.Mat, String] {
-  if m.rows != m.cols {
-    return Err("矩陣指數需要方陣")
-  }
-  let n = m.rows
-  let nrm = @rt.mat_frob_norm(m)
-  let mut k = 0
-  let mut scale = 1.0
-  while nrm / scale > 0.25 {
-    k = k + 1
-    scale = scale * 2.0
-  }
-  let a = mat_scale(m, 1.0 / scale)
-  let mut acc = @rt.Mat::identity(n)
-  let mut term = @rt.Mat::identity(n)
-  for order = 1; order <= 12; order = order + 1 {
-    let next_term = match @rt.mat_mul(term, a) {
-      Ok(x) => mat_scale(x, 1.0 / order.to_double())
-      Err(e) => return Err(e)
-    }
-    term = next_term
-    acc = match @rt.mat_add(acc, term) {
-      Ok(x) => x
-      Err(e) => return Err(e)
-    }
-  }
-  for _i = 0; _i < k; _i = _i + 1 {
-    acc = match @rt.mat_mul(acc, acc) {
-      Ok(x) => x
-      Err(e) => return Err(e)
-    }
-  }
-  Ok(acc)
 }
 
 ///|

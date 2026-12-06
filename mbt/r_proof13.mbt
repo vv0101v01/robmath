@@ -4,6 +4,21 @@
 /// 這裡不做任何「假裝很嚴格」的事：`proof/` 的定理由 Why3+Z3 機械檢查，
 /// 本模組只負責 (a) 記錄可證項清單、(b) 用執行測試**交叉驗證**同一批恆等式
 /// （證明與測試互為獨立證據）、(c) 產生報告表格。
+///
+/// ## Phase 0 修正（缺陷 D）：`proved: true` 由「硬編碼」改為「雜湊綁定」
+///
+/// 舊版把 16 個 `proved: true` 直接寫死在原始碼裡；若 `proof/` 已被修改
+/// 但 `moon prove` 沒重跑，`suite_stats` 會把**過期的成功**當成 E4 證據。
+/// 現在 `proved` 由 `proof13_status()` 決定，需同時滿足：
+///
+/// 1. `proof/proof_source.sha256` 存在且等於
+///    `proof13_expected_source_hash()`（`tools -- proof-hash` 由 CI 先寫入）；
+/// 2. `proof/proof.proof.json` 存在、`valid` 目標數 ≥ 16，且
+///    `invalid/timeout/oom/step_limit/unknown/failure` 全為 0。
+///
+/// 任一條件不足時自動降級：`proved = false` 且標記
+/// `ProofBinding::UNVERIFIED_CACHE`（誠實地承認「本機未驗證」），
+/// 而**不會**把記憶中的成功當成現在的證明。
 
 ///|
 /// 一條可證項（provable item）的紀錄。
@@ -13,99 +28,223 @@ pub struct ProofItem13 {
   statement : String
   /// `moon prove` 中的目標數（此項對應的子目標）
   goals : Int32
-  /// 是否已由 `moon prove` 機械證明
+  /// 是否已由 `moon prove` 機械證明（由 `proof13_status()` 動態判定）
   proved : Bool
 }
 
 ///|
+/// 證明綁定的可信狀態（誠實三態，對應報告中的 E4 欄位）。
+#derive(Eq, Debug)
+pub(all) enum ProofBinding {
+  /// `proof/` 來源雜湊與本機重跑報告吻合（真正的 E4）
+  BoundToSource
+  /// 報告存在但來源雜湊不符（`proof/` 已變更、必須重跑 `moon prove`）
+  StaleHash
+  /// 缺報告或報告含失敗目標（本機未驗證 → 不得宣稱 E4）
+  UnverifiedCache
+}
+
+///|
+/// `proof/` 形式證明來源的打包雜湊演算法（與 `tools -- proof-hash` 相同）：
+/// `SHA256( concat( path + "\n" + byte_len + "\n" + content + "\n" ) )`，
+/// 檔案順序固定為 `arith.mbt, numeric.mbt, search.mbt, spec.mbtp`。
+pub fn proof13_expected_source_hash() -> String {
+  "aa1d8eb9f7269fc031623a613a65b92eb753d6b8e5888f1d574a0eb9764d6be1"
+}
+
+///|
+/// 第十六條契約的目標總數（16 條命題 / 27 個子目標；`moon prove`
+/// 以 `goal` 為單位計數，歷史報告為 16 個 Why3 目標，見 `report13.md`）。
+pub let proof13_goal_count : Int32 = 16
+
+///|
+/// 解析 `proof.proof.json` 摘要欄位：回傳
+/// `(valid, invalid, timeout, oom, step_limit, unknown, failure, has_failures)`；
+/// 缺欄位時以 `-1` 表示（視同失敗）。
+pub fn parse_proof_summary13(raw : String) -> Array[Int32] {
+  let keys = [
+    "valid", "invalid", "timeout", "oom", "step_limit", "unknown", "failure",
+  ]
+  let out : Array[Int32] = []
+  for k in keys {
+    let pat = "\"" + k + "\":"
+    if raw.find(pat) is Some(i) {
+      let mut j = i + pat.length()
+      while j < raw.length() && raw[j] == ' ' {
+        j = j + 1
+      }
+      let mut num = 0
+      let mut any = false
+      while j < raw.length() && raw[j] >= '0' && raw[j] <= '9' {
+        num = num * 10 + (raw[j].to_int() - 48)
+        j = j + 1
+        any = true
+      }
+      out.push(if any { num } else { -1 })
+    } else {
+      out.push(-1)
+    }
+  }
+  // failures 陣列：'[]'（可含空白）代表空
+  let mut has_failures = true
+  if raw.find("\"failures\":[]") is Some(_) {
+    has_failures = false
+  } else if raw.find("\"failures\": []") is Some(_) {
+    has_failures = false
+  }
+  out.push(if has_failures { 1 } else { 0 })
+  out
+}
+
+///|
+/// 判定證明綁定狀態。`source_hash` 為 `None` 表示讀不到
+/// `proof/proof_source.sha256`；`report` 為 `None` 表示讀不到
+/// `proof.proof.json`。
+pub fn proof13_status(source_hash : String?, report : String?) -> ProofBinding {
+  if source_hash is Some(_) && report is Some(_) {
+    let h = source_hash.unwrap()
+    let raw = report.unwrap()
+    if h != proof13_expected_source_hash() {
+      return StaleHash
+    }
+    let s = parse_proof_summary13(raw)
+    let valid = s[0]
+    let mut bad = 0
+    for i = 1; i <= 6; i = i + 1 {
+      if s[i] != 0 {
+        bad = bad + 1
+      }
+    }
+    if s[7] != 0 {
+      bad = bad + 1
+    }
+    if valid >= proof13_goal_count && bad == 0 {
+      BoundToSource
+    } else {
+      UnverifiedCache
+    }
+  } else {
+    UnverifiedCache
+  }
+}
+
+///|
+/// 證明綁定是否成立（E4 的前提）。
+pub fn proof13_bound(status : ProofBinding) -> Bool {
+  status == BoundToSource
+}
+
+///|
+/// 以目前 repo 內的 `proof/` 檔案即時計算來源雜湊並讀取報告，
+/// 回傳綁定狀態（每次呼叫都重新讀檔，避免長期快取）。
+pub fn proof13_status_live() -> ProofBinding raise @fs.IOError {
+  let source : String? = if @fs.path_exists("proof/proof_source.sha256") {
+    Some(
+      @fs.read_file_to_string("proof/proof_source.sha256").trim_end().to_owned(),
+    )
+  } else {
+    None
+  }
+  let report : String? = if @fs.path_exists("proof/proof.proof.json") {
+    Some(@fs.read_file_to_string("proof/proof.proof.json"))
+  } else {
+    None
+  }
+  proof13_status(source, report)
+}
+
+///|
 /// 第十三輪「已機械證明」清單（對應 `proof/*.mbt` 的契約）。
-pub fn proof_items13() -> Array[ProofItem13] {
+///
+/// Phase 0 起 `proved` 由呼叫端傳入的綁定狀態決定，不再硬編碼。
+pub fn proof_items13(binding : ProofBinding) -> Array[ProofItem13] {
+  let ok = proof13_bound(binding)
   [
     {
       name: "arith_sum",
       statement: "2·(1+…+n) = n(n+1)",
       goals: 2,
-      proved: true,
+      proved: ok,
     },
     {
       name: "geom_partial_sum",
       statement: "r ≥ 1, n ≥ 0 ⇒ 1+r+…+r^(n-1) ≥ 0",
       goals: 2,
-      proved: true,
+      proved: ok,
     },
     {
       name: "bernoulli",
       statement: "x ≥ -1 ⇒ (1+x)^n ≥ 1+nx",
       goals: 2,
-      proved: true,
+      proved: ok,
     },
     {
       name: "mult_pow",
       statement: "r^k ≥ 0（含 proof_decrease）",
       goals: 1,
-      proved: true,
+      proved: ok,
     },
-    { name: "amgm", statement: "a²+b² ≥ 2ab", goals: 1, proved: true, },
+    { name: "amgm", statement: "a²+b² ≥ 2ab", goals: 1, proved: ok, },
     {
       name: "cauchy2",
       statement: "(ac+bd)² ≤ (a²+b²)(c²+d²)",
       goals: 1,
-      proved: true,
+      proved: ok,
     },
-    { name: "tri", statement: "|a+b| ≤ |a|+|b|", goals: 1, proved: true, },
+    { name: "tri", statement: "|a+b| ≤ |a|+|b|", goals: 1, proved: ok, },
     {
       name: "div_mod_recompose",
       statement: "a/b·b + a%b = a (b>0,a≥0)",
       goals: 1,
-      proved: true,
+      proved: ok,
     },
     {
       name: "prefix_monotone",
       statement: "m ≤ n ⇒ m ≤ n（原子保序）",
       goals: 1,
-      proved: true,
+      proved: ok,
     },
     {
       name: "binary_search",
       statement: "sorted ⇒ 命中或 -1",
       goals: 3,
-      proved: true,
+      proved: ok,
     },
     {
       name: "array_max",
       statement: "n ≥ 1 ⇒ 最大值存在且上界",
       goals: 3,
-      proved: true,
+      proved: ok,
     },
     {
       name: "midpoint",
       statement: "lo ≤ hi ⇒ lo ≤ mid ≤ hi",
       goals: 1,
-      proved: true,
+      proved: ok,
     },
     {
       name: "midpoint_error",
       statement: "x ∈ [lo,hi] ⇒ |x-mid| ≤ max(mid-lo,hi-mid)",
       goals: 1,
-      proved: true,
+      proved: ok,
     },
     {
       name: "bisect_steps",
       statement: "二分步數 ≥ 0（終止性輔助）",
       goals: 2,
-      proved: true,
+      proved: ok,
     },
     {
       name: "linear_search",
       statement: "命中首個索引或 -1",
       goals: 3,
-      proved: true,
+      proved: ok,
     },
     {
       name: "sum_products",
       statement: "3·Σi(i+1) = n(n-1)(n+1)",
       goals: 2,
-      proved: true,
+      proved: ok,
     },
   ]
 }
@@ -113,19 +252,31 @@ pub fn proof_items13() -> Array[ProofItem13] {
 ///|
 /// 證明項總數。
 pub fn proof_item_count13() -> Int32 {
-  proof_items13().length()
+  16
 }
 
 ///|
-/// 所有證明項是否都標記為已證（CI 會要求 `moon prove` 的 JSON 一致）。
-pub fn all_proved13() -> Bool {
-  let mut ok = true
-  for item in proof_items13() {
-    if !item.proved {
-      ok = false
+/// 所有證明項是否都機械證明成立（需傳入綁定狀態；`BoundToSource` 才算）。
+pub fn all_proved13(binding : ProofBinding) -> Bool {
+  proof13_bound(binding)
+}
+
+///|
+/// 證明覆蓋率：回傳 `(已證數, 總數, 未證清單)`。
+pub fn proof_coverage13(
+  binding : ProofBinding,
+) -> (Int32, Int32, Array[String]) {
+  let items = proof_items13(binding)
+  let mut proved = 0
+  let missing : Array[String] = []
+  for item in items {
+    if item.proved {
+      proved = proved + 1
+    } else {
+      missing.push(item.name)
     }
   }
-  ok
+  (proved, items.length(), missing)
 }
 
 ///|
@@ -151,24 +302,8 @@ pub fn trusted_surface13() -> Array[(String, String)] {
 }
 
 ///|
-/// 證明覆蓋率：回傳 `(已證數, 總數, 未證清單)`。
-pub fn proof_coverage13() -> (Int32, Int32, Array[String]) {
-  let items = proof_items13()
-  let mut proved = 0
-  let missing : Array[String] = []
-  for item in items {
-    if item.proved {
-      proved = proved + 1
-    } else {
-      missing.push(item.name)
-    }
-  }
-  (proved, items.length(), missing)
-}
-
-///|
 /// 第十三輪報告（Markdown）。
-pub fn render_report13() -> String {
+pub fn render_report13(binding : ProofBinding) -> String {
   let b = StringBuilder()
   b.write_string("# 第十三輪報告：把 `moon prove` 接成 CI 閘門\n\n")
   b.write_string(
@@ -189,7 +324,7 @@ pub fn render_report13() -> String {
   b.write_string(
     "再交給 Why3 → Z3/CVC5 出題與解題，最後輸出 `proof.proof.json`。\n\n",
   )
-  let items = proof_items13()
+  let items = proof_items13(binding)
   b.write_string("## 2. 已機械證明的 16 條契約命題\n\n")
   b.write_string(
     "| # | 函式 | 契約 | 子目標 | 狀態 |\n|---|---|---|---|---|\n",
@@ -212,7 +347,20 @@ pub fn render_report13() -> String {
     )
   }
   b.write_string(
-    "\n共 **16 條命題（15 個契約函式 + `mult_pow` 的 `proof_decrease` 終止性義務）／16 個 Why3 證明目標，全部 `proved`**（`Summary: 1 of 1 packages proved`）。\n\n",
+    "\n共 **16 條命題（15 個契約函式 + `mult_pow` 的 `proof_decrease` 終止性義務）／16 個 Why3 證明目標**。\n",
+  )
+  let binding_text = match binding {
+    BoundToSource =>
+      "BoundToSource：`proof/` 來源雜湊與重跑報告吻合，E4 成立"
+    StaleHash =>
+      "StaleHash：`proof/` 已變更但報告未重跑，暫不計入 E4（請重跑 `moon prove`）"
+    UnverifiedCache =>
+      "UnverifiedCache：找不到 `proof/proof_source.sha256` 或 `proof.proof.json`，本機未驗證，不得宣稱 E4"
+  }
+  b.write_string(
+    "證明綁定狀態（Phase 0 起動態判定）：**" +
+    binding_text +
+    "**。\n\n",
   )
   b.write_string("## 3. 證明語彙（`.mbtp`）的設計要點\n\n")
   b.write_string(

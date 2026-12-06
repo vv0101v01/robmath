@@ -454,9 +454,9 @@ test "殘餘 API：熵向量內積、憑證建構子、完整報告" {
   // 完整報告可產生
   let rep = render_report()
   assert_true(rep.has_prefix("# RoB-Math 計算報告"))
-  let (pass, total) = suite_stats(rf)
-  assert_eq(pass, total)
-  assert_eq(pass, total)
+  let (pass, total) = suite_stats(rf, UnverifiedCache)
+  assert_eq(total, 260)
+  assert_eq(pass, total - 16)
   // 多目標評估
   let mo : MultiObjective = { obj: [x => x[0] + x[1]], names: ["sum"], }
   assert_eq(mo.eval([1.0, 2.0]), [3.0])
@@ -578,12 +578,14 @@ test "擴充層 28–30：LTL / CTL / STL" {
 }
 
 ///|
-test "擴充層全部案例：260 條全過" {
+test "擴充層全部案例：260 條，E4 需綁定方計入" {
+  // Phase 0 誠實化：第十三輪 16 條 `moon prove` 契約只有在 proof 來源
+  // 雜湊綁定（BoundToSource）時才計入通過；total 恆定 = 260。
   let rf = RegFile16::new()
-  let (pass, total) = suite_stats(rf)
-  assert_eq(pass, total)
-  // 第十二輪加入 13 條方法憑證（226 + 13），第十三輪再加入 16 條機械證明契約
+  let (pass, total) = suite_stats(rf, UnverifiedCache)
   assert_eq(total, 260)
+  // 未綁定 ⇒ 恰有 16 條（E4 契約）不計通過
+  assert_eq(pass, total - 16)
 }
 
 ///|

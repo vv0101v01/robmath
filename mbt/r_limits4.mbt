@@ -1084,18 +1084,6 @@ pub fn hj2d_l1(a : Array[Double], b : Array[Double]) -> Double {
 }
 
 ///|
-pub fn hj2d_linf(a : Array[Double], b : Array[Double]) -> Double {
-  let mut m = 0.0
-  for i = 0; i < a.length(); i = i + 1 {
-    let d = (a[i] - b[i]).abs()
-    if d > m {
-      m = d
-    }
-  }
-  m
-}
-
-///|
 /// 2D HJ 定理：精確平流誤差、非擴張，以及三組初值／速度的收斂階區間。
 pub fn theorem_hj2d(rf : RegFile16) -> Cert {
   let _ = rf

@@ -5,6 +5,10 @@
 /// * `moon run tools` 或 `moon run tools -- all`：同時生成 `mbt/r_requirements.mbt`、`docs/requirements.md`、`docs/functions.md`
 /// * `moon run tools -- requirements`：僅生成需求表模組與 Markdown
 /// * `moon run tools -- functions`：僅掃描 `mbt/*.mbt` 並生成函式與依賴總表
+/// * `moon run tools -- agent-graph`：生成 `agent/kb.json` 全量知識圖與
+///   `agent/graph_stats.json`（Phase 1；純 MoonBit、零外部依賴）
+/// * `moon run tools -- proof-hash [out]`：計算 `proof/` 形式證明來源的
+///   SHA-256 摘要，寫入 `proof/proof_source.sha256`（供 `r_proof13` 綁定）
 
 ///|
 struct FnEntry {
@@ -197,28 +201,6 @@ fn parse_pub_fn_name(line : String) -> (String, String)? {
     full_name
   }
   Some((full_name, short_name))
-}
-
-///|
-fn extract_ident_tokens(body : String) -> Array[String] {
-  let out : Array[String] = []
-  let buf = StringBuilder()
-  for ch in body {
-    if is_ident_char(ch) {
-      buf.write_char(ch)
-    } else {
-      let tok = buf.to_string()
-      if tok.length() > 0 {
-        out.push(tok)
-        buf.reset()
-      }
-    }
-  }
-  let last = buf.to_string()
-  if last.length() > 0 {
-    out.push(last)
-  }
-  out
 }
 
 ///|
@@ -562,15 +544,65 @@ fn generate_functions_file() -> Int32 raise @fs.IOError {
   md.write_string("|---:|---|---|---|---|\n")
   for idx = 0; idx < all_fns.length(); idx = idx + 1 {
     let e = all_fns[idx]
-    let tokens = extract_ident_tokens(e.body)
+    // Phase 0 缺陷①修正：舊版把「本專案函式短名出現在 body 任何位置（含
+    // `.to_string()`/`.push()` 等 core 方法名）」都當成呼叫邊 → 792 條雜訊。
+    // 現在只認三種**真正可能解析到本專案函式**的語法位置：
+    //   ① 後接 `(` 的自由呼叫 `name(`；
+    //   ② `Type::name(` 的限定呼叫；
+    //   ③ `@pkg.name(` 的跨套件呼叫（只認本專案的 `mbt` 套件別名）。
     let called : Array[String] = []
-    for tok in tokens {
-      if tok != e.short_name &&
-        tok != e.name &&
-        contains_str(known_short, tok) &&
-        !contains_str(called, tok) {
-        called.push(tok)
+    let n_body = e.body.length()
+    let mut bpos = 0
+    while bpos < n_body {
+      // 找識別字起點
+      if !is_ident_char(e.body[bpos].unsafe_to_char()) {
+        bpos = bpos + 1
+        continue
       }
+      let mut epos2 = bpos + 1
+      while epos2 < n_body && is_ident_char(e.body[epos2].unsafe_to_char()) {
+        epos2 = epos2 + 1
+      }
+      let word = e.body[bpos:epos2].to_owned()
+      // 往後找第一個非空白字元
+      let mut after = epos2
+      while after < n_body &&
+            (
+              e.body[after] == ' ' ||
+              e.body[after] == '\t' ||
+              e.body[after] == '\n' ||
+              e.body[after] == '\r'
+            ) {
+        after = after + 1
+      }
+      let prev = if bpos > 0 {
+        e.body[bpos - 1].unsafe_to_char()
+      } else {
+        Int32::unsafe_to_char(32)
+      }
+      let tail_ok = after < n_body &&
+        e.body[after].unsafe_to_char() == Int32::unsafe_to_char(40)
+      let is_free = tail_ok &&
+        prev != Int32::unsafe_to_char(46) &&
+        !(bpos > 1 &&
+        e.body[bpos - 1].unsafe_to_char() == Int32::unsafe_to_char(58))
+      let is_qualified = tail_ok &&
+        bpos > 1 &&
+        e.body[bpos - 1].unsafe_to_char() == Int32::unsafe_to_char(58) &&
+        e.body[bpos - 2].unsafe_to_char() == Int32::unsafe_to_char(58)
+      let is_pkg = prev == Int32::unsafe_to_char(46) &&
+        bpos > 3 &&
+        e.body[bpos - 2].unsafe_to_char() == Int32::unsafe_to_char(116) &&
+        e.body[bpos - 3].unsafe_to_char() == Int32::unsafe_to_char(114) &&
+        e.body[bpos - 4].unsafe_to_char() == Int32::unsafe_to_char(64)
+      if (is_free || is_qualified || is_pkg) &&
+        word != e.short_name &&
+        word != e.name &&
+        contains_str(known_short, word) &&
+        !contains_str(called, word) {
+        called.push(word)
+      }
+      bpos = epos2
     }
     let deps_buf = StringBuilder()
     if called.length() == 0 {
@@ -608,6 +640,31 @@ fn generate_functions_file() -> Int32 raise @fs.IOError {
 }
 
 ///|
+/// 形式證明的來源檔案（順序固定：雜湊對順序敏感，必須與 CI 相同）。
+let proof_source_files : Array[String] = [
+  "proof/arith.mbt", "proof/numeric.mbt", "proof/search.mbt", "proof/spec.mbtp",
+]
+
+///|
+/// 計算 `proof/` 四個來源檔的 SHA-256 摘要：
+/// `digest = SHA256( concat( name + "\n" + len + "\n" + content + "\n" ) )`。
+/// 任何一行證明原始碼變動（含註解）都會使摘要改變；`r_proof13` 以它綁定
+/// `proved: true` 的適用範圍，避免讀到過期或未重跑的證明快取。
+fn compute_proof_source_hash() -> String raise @fs.IOError {
+  let acc = StringBuilder()
+  for f in proof_source_files {
+    let data = @fs.read_file_to_bytes(f)
+    acc.write_string(f)
+    acc.write_char('\n')
+    acc.write_string(data.length().to_string())
+    acc.write_char('\n')
+    acc.write_string(@utf8.decode_lossy(data))
+    acc.write_char('\n')
+  }
+  @sha256.sha256_hex(acc.to_string())
+}
+
+///|
 fn main {
   let args = @env.args()
   let cmd = if args.length() >= 2 { args[1] } else { "all" }
@@ -628,6 +685,118 @@ fn main {
           m.to_string() +
           " 個公開函式）",
         )
+      }
+      "agent-kb" => {
+        let check_only = args.length() >= 3 && args[2] == "--check"
+        if check_only {
+          let ok = agent_kb_check()
+          if ok.0 {
+            println("agent-kb check PASS: " + ok.1)
+          } else {
+            println("agent-kb check FAIL: " + ok.1)
+            @env.exit(1)
+          }
+        } else {
+          let (nf, nc, nfiles) = generate_kb()
+          println(
+            "已生成 agent/kb.json：檔案 " +
+            nfiles.to_string() +
+            "、函式 " +
+            nf.to_string() +
+            "、名詞 " +
+            nc.to_string(),
+          )
+          let ok = agent_kb_check()
+          if ok.0 {
+            println("agent-kb check PASS: " + ok.1)
+          } else {
+            println("agent-kb check FAIL: " + ok.1)
+            @env.exit(1)
+          }
+        }
+      }
+      "check-layers" => {
+        let (ok, msg) = check_layers()
+        if ok {
+          println("check-layers PASS: " + msg)
+        } else {
+          println("check-layers FAIL: " + msg)
+          @env.exit(1)
+        }
+      }
+      "agent-weights" => {
+        let check_only = args.length() >= 3 && args[2] == "--check"
+        if check_only {
+          let toml = @toml.parse_toml(
+            @fs.read_file_to_string("agent/weights.toml"),
+          )
+          let (ok, msg) = check_weights(toml)
+          if ok {
+            println("agent-weights check PASS: " + msg)
+          } else {
+            println("agent-weights check FAIL: " + msg)
+            @env.exit(1)
+          }
+        } else {
+          let (n, sum, ok) = generate_weights()
+          println(
+            "已生成 agent/weights_snapshot.json：節點 " +
+            n.to_string() +
+            "、Σscore=" +
+            fmt_d(sum),
+          )
+          if ok {
+            println("agent-weights check PASS")
+          } else {
+            println("agent-weights check FAIL")
+            @env.exit(1)
+          }
+        }
+      }
+      "agent-actions" => {
+        let check_only = args.length() >= 3 && args[2] == "--check"
+        if check_only {
+          let (ok, msg) = actions_gate(@mbt.all_actions())
+          if ok {
+            println("agent-actions check PASS: " + msg)
+          } else {
+            println("agent-actions check FAIL: " + msg)
+            @env.exit(1)
+          }
+        } else {
+          let specs = @mbt.all_actions()
+          let js = actions_json(specs)
+          @fs.write_string_to_file("agent/actions.json", js)
+          println(
+            "已生成 agent/actions.json：動作 " +
+            specs.length().to_string() +
+            "（Tier-1 " +
+            @mbt.domain_actions().length().to_string() +
+            "、巨集 " +
+            @mbt.macro_actions().length().to_string() +
+            "、元 " +
+            @mbt.meta_actions().length().to_string() +
+            "）",
+          )
+          let (ok, msg) = actions_gate(specs)
+          if ok {
+            println("agent-actions check PASS: " + msg)
+          } else {
+            println("agent-actions check FAIL: " + msg)
+            @env.exit(1)
+          }
+        }
+      }
+      "proof-hash" => {
+        let hash = compute_proof_source_hash()
+        let out = if args.length() >= 3 {
+          args[2]
+        } else {
+          "proof/proof_source.sha256"
+        }
+        @fs.write_string_to_file(out, hash + "\n")
+        println("proof source sha256: " + hash)
+        println("written to: " + out)
       }
       "check-proof" => {
         // CI 閘門：解析 moon prove 的 JSON 報告；任何非 valid 的目標即失敗（exit 1）。

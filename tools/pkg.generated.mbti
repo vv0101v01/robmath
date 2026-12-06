@@ -1,15 +1,131 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "vv0101v01/robmath/tools"
 
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/hashmap",
+  "moonbitlang/x/fs",
+  "vv0101v01/robmath/mbt",
+}
+
 // Values
+pub fn actions_gate(Array[@mbt.ActionSpec]) -> (Bool, String)
+
+pub fn actions_json(Array[@mbt.ActionSpec]) -> String
+
+pub fn agent_kb_check() -> (Bool, String) raise @fs.IOError
+
+pub fn build_symbol_table(Array[String], Array[FileScan]) -> SymbolTable
+
+pub fn check_layers() -> (Bool, String) raise @fs.IOError
+
+pub fn check_weights(@hashmap.HashMap[String, String]) -> (Bool, String)
+
+pub fn classify_file(String) -> (String, String)
+
+pub fn concept_impl_file(Array[ConceptMeta], String) -> String
+
+pub fn concept_meta() -> Array[ConceptMeta]
+
+pub fn extract_req_tags(String) -> Array[String]
+
+pub fn fmt_d(Double) -> String
+
+pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError
+
+pub fn generate_weights() -> (Int32, Double, Bool) raise @fs.IOError
+
+pub fn jesc(String) -> String
+
+pub fn json_str(String, String) -> String
+
+pub fn kind_name(@mbt.ActionKind) -> String
+
+pub fn layer_evidence_weight(String) -> (Double, String)
+
+pub fn load_kb_fns(String) -> Array[KbFn]
+
+pub fn norm_req(String) -> String
+
 pub fn proof_report_gate(String) -> (Bool, String)
 
+pub fn read_json_int(String, String) -> Int32
+
+pub fn repo_files() -> Array[String]
+
 pub fn requirement_rows() -> Array[Array[String]]
+
+pub fn resolve_qualified(SymbolTable, @hashmap.HashMap[String, Array[String]], String, String) -> Array[String]
+
+pub fn scan_mbt_file(String) -> FileScan
+
+pub fn tokenize_mbt(String) -> Array[GTok]
 
 // Errors
 
 // Types and methods
+pub(all) struct ConceptMeta {
+  id : String
+  term : String
+  layer : String
+  category : String
+  impl_file : String
+  default_tier : String
+}
+
+pub(all) struct FileLayer {
+  path : String
+  size : Int32
+  layer : String
+  role : String
+  required : Bool
+}
+
+pub(all) struct FileScan {
+  types : Array[String]
+  fns : Array[(String, String, Int32, Array[String], Array[String], Array[String], Array[String])]
+}
+
 type FnEntry
+
+pub(all) struct FnNode {
+  id : String
+  name : String
+  short : String
+  file : String
+  layer : String
+  line : Int32
+  callees : Array[String]
+  rt_calls : Int32
+  unresolved : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GTok {
+  TIdent(String)
+  TString
+  TChar
+  TNum
+  TPunct(Char)
+  TAt
+  TColonColon
+}
+
+pub(all) struct KbFn {
+  id : String
+  file : String
+  layer : String
+  rt_calls : Int32
+  callees : Array[String]
+  indeg : Int32
+  xmod_indeg : Int32
+}
+
+pub(all) struct SymbolTable {
+  free_names : @hashmap.HashMap[String, Array[String]]
+  methods : @hashmap.HashMap[String, Array[String]]
+  types : Array[String]
+}
 
 // Type aliases
 

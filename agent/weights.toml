@@ -1,0 +1,60 @@
+# RoB-Math 雙軌多維權重配置（Phase 2 交付物）
+# 規劃書 §3.5–§3.6；由 `moon run tools -- agent-weights` 讀取並驗證，
+# 違反任一硬斷言即 exit 1（CI 防退步閘門）。
+#
+# 設計要點：
+# - 軌道 A（struct / evid / concept / margin）為純 MoonBit 確定性重算；
+# - 軌道 B（rel / learn）面向 LLM 動態路由；`learn` 在 Phase 0–4 恆 0，
+#   防止 popularity bias 淹沒證據；
+# - `evidence` 係數不得低於 0.30（高證據但低頻的節點不得被線性排序抹去）。
+
+[schema]
+version = "2.0"
+repo_commit = "c8bda6a"
+
+[coefficients]
+# 硬斷言：Σ == 1.00、evidence ≥ 0.30、learn ≤ 0.15
+evidence = 0.32
+relevance = 0.25
+struct = 0.16
+concept = 0.10
+margin = 0.07
+learn = 0.10
+# Phase 0–4 期間 w_learn 恆 0.0（路由時把 learn 權重乘 0）
+
+[evidence_tier]
+# 硬斷言：嚴格遞增 E0 < E1 < E2 < E3 < E4
+E4 = 1.00
+E3 = 0.85
+E2 = 0.70
+E1 = 0.50
+E0 = 0.20
+
+[margin]
+tau_m = 1.0
+
+[structural]
+# w_struct = 0.6 · PPR_global + 0.4 · PPR_query（§3.2）
+global_share = 0.6
+query_share = 0.4
+# 對數正規化 ε，避免長尾全擠在 0
+log_eps = 1.0e-9
+damping = 0.85
+iterations = 40
+
+[concept_weight]
+# w_concept = 0.40 · 跨模組扇入 + 0.25 · 定理密度 + 0.20 · 名詞互引 + 0.15 · 缺口關聯
+xmod_in = 0.40
+theorem_density = 0.25
+xref = 0.20
+gap = 0.15
+
+[conformal]
+# 供 r_risk3 / r_risk8 棄權閘門使用（Phase 4 接線）
+target_alpha = 0.05
+abstain_on_conflict = true
+
+[pinned]
+# 嚴禁降權、替換或開放給 LLM 直接改寫（規劃書原則 1「內核凍結邊界」）
+modules = ["proof/", "mbt/r_proof13.mbt", "mbt/r_core.mbt", "mbt/r_rat12.mbt", "mbt/r_iv12.mbt", "mbt/r_linalg_core.mbt"]
+symbols = ["rq_ratio", "rq_int", "rq_sign", "rq_zero", "rq_one", "rq_mul", "rq_add", "rq_sub", "rq_div", "prev_double", "next_double", "is_finite", "Cert::fail"]

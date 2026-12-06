@@ -382,19 +382,3 @@ pub fn theorem_risk_coverage(rf : RegFile16) -> Cert {
     witness: [cov_marg, gap_g, cov_s, wn, ws, q_hat],
   }
 }
-
-///|
-/// 升冪排序副本（插入排序，`n ≤ 512` 足夠；避免依賴可變/不可變排序 API 差異）。
-pub fn sorted_copy(a : Array[Double]) -> Array[Double] {
-  let b = a.copy()
-  for i = 1; i < b.length(); i = i + 1 {
-    let key = b[i]
-    let mut j = i - 1
-    while j >= 0 && b[j] > key {
-      b[j + 1] = b[j]
-      j = j - 1
-    }
-    b[j + 1] = key
-  }
-  b
-}

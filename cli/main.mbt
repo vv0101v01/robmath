@@ -39,16 +39,21 @@
 ///   report12 第十二輪報告（含未打通清單與除債表）
 ///   round13  第十三輪 16 條 `moon prove` 機械證明契約清單
 ///   report13 第十三輪報告（形式證明語彙、trusted surface、U1–U6 進度）
+///   proof-status 第十三輪證明的雜湊綁定狀態（BoundToSource / StaleHash / UnverifiedCache）
 ///   round14  第十四輪五條路線（靜態分析器／結式／不變量迴圈／ℚ[ε] 代數／內點法）
 ///   report14 第十四輪報告（U1–U6 逐條對照與 trusted surface）
 ///   report11 第十一輪報告
 ///   round7   名詞 69–84 的數值案例
 ///   report7  第七輪報告
 ///   suite    定理案例套件統計
-fn main {
+async fn main {
   let args = @env.args()
   let cmd = if args.length() > 1 { args[1] } else { "report" }
   let rf = @rt.RegFile16::new()
+  // 第十三輪證明的雜湊綁定狀態（每次執行重新讀取 `proof/` 與報告檔）
+  let binding = @mbt.proof13_status_live() catch {
+    _ => @mbt.ProofBinding::UnverifiedCache
+  }
   match cmd {
     "report" => println(@mbt.render_report())
     "report4" => println(@mbt.render_report4())
@@ -56,15 +61,15 @@ fn main {
     "report6" => println(@mbt.render_report6())
     "report7" => println(@mbt.render_report7())
     "report8" => println(@mbt.render_report8())
-    "report10" => println(@mbt.render_report10())
-    "report11" => println(@mbt.render_report11())
+    "report10" => println(@mbt.render_report10(binding))
+    "report11" => println(@mbt.render_report11(binding))
     "round12" =>
       for item in @mbt.round12_methods() {
         println(item.0 + " " + item.1.line())
       }
-    "report12" => println(@mbt.render_report12())
+    "report12" => println(@mbt.render_report12(binding))
     "round13" =>
-      for item in @mbt.proof_items13() {
+      for item in @mbt.proof_items13(binding) {
         println(
           item.name +
           "\t" +
@@ -74,7 +79,222 @@ fn main {
           (if item.proved { "\t proved" } else { "\t UNPROVED" }),
         )
       }
-    "report13" => println(@mbt.render_report13())
+    "report13" => println(@mbt.render_report13(binding))
+    "agent-weights" => {
+      // Phase 2：雙軌權重查詢（--check 驗證 weights.toml；--top N 列出高分節點）
+      let sub = if args.length() > 2 { args[2] } else { "--check" }
+      if sub == "--check" {
+        let cfg = @mbt.RouteConfig::default_()
+        match cfg.validate() {
+          None =>
+            println(
+              "agent-weights PASS: l_e=" +
+              @mbt.fmt_fixed(cfg.l_e, 2) +
+              " l_l=" +
+              @mbt.fmt_fixed(cfg.l_l, 2) +
+              " (Σλ=1.00)",
+            )
+          Some(e) => {
+            println("agent-weights FAIL: " + e)
+            @env.exit(1)
+          }
+        }
+      } else if sub == "--top" {
+        let raw : String = @fs.read_file_to_string(
+          "agent/weights_snapshot.json",
+        ) catch {
+          _ => ""
+        }
+        if raw.length() == 0 {
+          println(
+            "找不到 agent/weights_snapshot.json（先跑 moon run tools -- agent-weights）",
+          )
+        } else {
+          let recs = @mbt.load_weights_snapshot(raw)
+          let cands : Array[@mbt.ActionCandidate] = []
+          for r in recs {
+            cands.push(r.to_candidate())
+          }
+          let cfg = @mbt.RouteConfig::default_()
+          let routed = @mbt.route_lexicographic(cfg, cands, 0)
+          let mut n = 12
+          if args.length() > 3 {
+            let mut v = 0
+            let mut any = false
+            for c in args[3] {
+              if c >= '0' && c <= '9' {
+                v = v * 10 + (c.to_int() - 48)
+                any = true
+              }
+            }
+            if any {
+              n = v
+            }
+          }
+          println(
+            "雙軌路由（Pareto 詞典序）前 " + n.to_string() + " 名：",
+          )
+          let mut shown = 0
+          for id in routed {
+            if shown >= n {
+              break
+            }
+            println("  " + id)
+            shown = shown + 1
+          }
+          println(
+            "候選總數：" +
+            cands.length().to_string() +
+            "，路由輸出：" +
+            routed.length().to_string(),
+          )
+        }
+      } else {
+        println("用法：agent-weights [--check|--top N]")
+      }
+    }
+    "agent-actions" => {
+      // Phase 3：動作空間查詢。--check 跑完整閘門（可達性/執行/決定性/不降級）
+      let sub = if args.length() > 2 { args[2] } else { "--check" }
+      let specs = @mbt.all_actions()
+      if sub == "--check" {
+        let unc = @mbt.uncovered_concepts(specs)
+        let (n, ok, failed) = @mbt.run_all_tier1(specs, rf)
+        let mut bad = failed.length() == 0 && unc.length() == 0 && n == ok
+        // 決定性抽樣：全部 Tier-1 連跑兩次
+        let nondet : Array[String] = []
+        for a in specs {
+          if a.kind != @mbt.ActionKind::Macro {
+            let o1 = @mbt.run_action(specs, a.id, rf)
+            let o2 = @mbt.run_action(specs, a.id, rf)
+            if o1.cert.cert.note != o2.cert.cert.note ||
+              o1.cert.cert.holds != o2.cert.cert.holds {
+              nondet.push(a.id)
+            }
+          }
+        }
+        if nondet.length() > 0 {
+          bad = false
+        }
+        let line = "tier1=" +
+          @mbt.domain_actions().length().to_string() +
+          " macros=" +
+          @mbt.macro_actions().length().to_string() +
+          " meta=" +
+          @mbt.meta_actions().length().to_string() +
+          " reach=" +
+          @mbt.reachability_percent(specs).to_string() +
+          "% concepts=" +
+          @mbt.covered_concept_count(specs).to_string() +
+          "/137 executed=" +
+          ok.to_string() +
+          "/" +
+          n.to_string() +
+          " nondeterministic=" +
+          nondet.length().to_string() +
+          " uncovered=" +
+          unc.length().to_string()
+        if bad {
+          println("agent-actions PASS: " + line)
+        } else {
+          println("agent-actions FAIL: " + line)
+          if failed.length() > 0 {
+            println("  首個失敗：" + failed[0])
+          }
+          if unc.length() > 0 {
+            println("  未覆蓋名詞：" + unc.join(","))
+          }
+          @env.exit(1)
+        }
+      } else if sub == "--list" {
+        for a in specs {
+          println(
+            a.id + "\t" + a.tier.to_label() + "\t" + a.domain + "\t" + a.title,
+          )
+        }
+      } else if sub == "--run" {
+        let id = if args.length() > 3 { args[3] } else { "" }
+        let out = @mbt.run_action(specs, id, rf)
+        println(out.action_id + " " + out.cert.line())
+        println("note: " + out.cert.cert.note)
+        if !out.cert.cert.holds {
+          @env.exit(2)
+        }
+      } else {
+        println("用法：agent-actions [--check|--list|--run <id>]")
+        @env.exit(1)
+      }
+    }
+    "agent-selftest" => {
+      // Phase 4：端到端契約電池（含 8 條必攔負向）
+      let results = @mbt.selftest_all(@mbt.all_actions(), rf)
+      let (pass, total, text) = @mbt.render_selftest(results)
+      println(text)
+      if pass != total {
+        @env.exit(1)
+      }
+    }
+    "agent-ask" => {
+      // Phase 4：單次查詢（人機友善；不經 NDJSON）
+      let q = if args.length() > 3 {
+        args[2] + " " + args[3]
+      } else if args.length() > 2 {
+        args[2]
+      } else {
+        ""
+      }
+      if q.length() == 0 {
+        println("用法：agent-ask <問題>")
+        @env.exit(1)
+      } else {
+        let a = @mbt.ask(@mbt.all_actions(), q, rf)
+        println("意圖：" + @mbt.intent_name(a.intent))
+        println(
+          "自稱：" + a.claimed.to_label() + " → " + a.tier.to_label(),
+        )
+        println("信念：" + @mbt.b4_name(a.belief))
+        println("路徑：" + a.path_a + " ∩ " + a.path_b)
+        println(a.note)
+        if !a.accepted {
+          @env.exit(2)
+        }
+      }
+    }
+    "agent-rpc" => {
+      // Phase 3：單點 NDJSON stdio（每行一個請求，見 mbt/r_agent_rpc.mbt）。
+      // 讀完整 stdin 後逐行處理；--batch 供無 stdin 的環境做示範。
+      let raw : String = if args.length() > 2 && args[2] == "--batch" {
+        "{\"q\": \"證明 Lyapunov 穩定性\"}\n{\"q\": \"搜尋 sturm cert\"}\n{\"q\": \"xyz\"}\n"
+      } else {
+        let data = stdin.read_all()
+        @utf8.decode_lossy(data)
+      }
+      if raw.length() > 0 {
+        for line in @mbt.rpc_batch(@mbt.all_actions(), rf, raw) {
+          println(line)
+        }
+      } else {
+        println("agent-rpc 需要 stdin 逐行 NDJSON 請求；示範：")
+        for
+          line in @mbt.rpc_batch(
+            @mbt.all_actions(),
+            rf,
+            "{\"q\": \"證明 Lyapunov 穩定性\"}\n{\"q\": \"xyz\"}\n",
+          ) {
+          println(line)
+        }
+      }
+    }
+    "proof-status" => {
+      let text = match binding {
+        @mbt.ProofBinding::BoundToSource => "BoundToSource（E4 成立）"
+        @mbt.ProofBinding::StaleHash =>
+          "StaleHash（proof/ 已變更，需重跑 moon prove）"
+        @mbt.ProofBinding::UnverifiedCache =>
+          "UnverifiedCache（本機未驗證，不得宣稱 E4）"
+      }
+      println("proof binding: " + text)
+    }
     "round14" =>
       for item in @mbt.round14_methods() {
         println(item.0 + " " + item.1.line())
@@ -179,7 +399,7 @@ fn main {
     "pareto" => println(@mbt.table_pareto(8).render())
     "feasible" => println(@mbt.table_feasibility(rf).render())
     "suite" => {
-      let (pass, total) = @mbt.suite_stats(rf)
+      let (pass, total) = @mbt.suite_stats(rf, binding)
       println("定理套件：" + pass.to_string() + " / " + total.to_string())
     }
     other =>

@@ -3,7 +3,7 @@
 > 本檔是**唯一**的「目前數字」出處。各輪報告（`report*.md`）內文的測試數、套件數、
 > 函式數都是**該輪當時的歷史快照**，不隨程式演進更新；若與本檔衝突，以本檔為準。
 >
-> 最後更新：第十四輪（2026-12-06），工具鏈 `moon 0.1.20261126`、Why3 1.8.0、Z3 4.13.3。
+> 最後更新：**Phase 3–4 落地（2026-12-07）**，工具鏈 `moon 0.1.20261126`、Why3 1.8.0、Z3 4.13.3。
 
 ## 1. 指標
 
@@ -11,10 +11,21 @@
 |---|---|---|
 | 數學名詞 | **137**（編號 01–137） | `moon run tools` → `docs/requirements.md`、`mbt/r_requirements.mbt` |
 | 可執行定理套件 | **260 / 260** | `moon run cli -- suite`（`suite_stats`） |
-| 白箱測試（四後端） | **198 / 198** | `moon test --target all`（wasm、wasm-gc、js、native） |
-| 公開函式 | **1276**（`mbt`；含第十四輪 5 個新模組，不含 `proof/` 的 25 條 predicate/邏輯函式） | `moon run tools` → `docs/functions.md` |
+| 白箱測試（wasm） | **251 / 251**（Phase 3/4 新增 34 條，含 8 條必攔負向） | `moon test --target wasm`（成本約束：不再跑四後端矩陣） |
+| 公開函式 | **1377**（`mbt`；含 Phase 0–4 新增 `r_cert_weighted`/`r_evidence`/`r_actions`/`r_action_run`/`r_agent_s2`/`r_agent_retrieval` 等） | `moon run tools` → `docs/functions.md` |
+| 知識圖節點 | **168 檔案 / 1,377 函式 / 137 名詞** | `moon run tools -- agent-kb` → `agent/kb.json` |
+| 知識圖邊（12 類） | **3,448 條**（calls 2,370、uses_rt 690、implements 137、proves 32、tested_by 179、contracts 16、specifies 6、refines 4、dual_checks 4、prereq 5、cites 3、constrains 2） | `agent/graph_stats.json` |
+| 嚴格呼叫邊 | **2,319**（去 `::new` 與單字母雜訊） | `agent-kb --check` 硬門檻 ≥1900 |
+| 模組級 SCC | **0** | `moon run tools -- check-layers` |
+| 雙軌權重硬斷言 | **PASS**（Σλ=1.00、λ_e=0.32、λ_l=0.10） | `moon run cli -- agent-weights --check` |
+| `r_iv12::next_double` 外部入度 | **2** | `agent-kb`（規劃書 Phase 0 門檻） |
 | `moon check --deny-warn` | 0 警告 0 錯誤 | CI |
-| CLI 子命令 | 44 | `cli/main.mbt` |
+| CLI 子命令 | 50（44 舊 + `agent-actions`/`agent-selftest`/`agent-ask`/`agent-rpc`/`agent-weights`/`proof-status`） | `cli/main.mbt` |
+| 動作空間 | **117**（96 Tier-1 + 15 巨集 + 6 元動作） | `moon run cli -- agent-actions --check` |
+| 名詞可達率 | **137 / 137 = 100%** | `agent-actions --check` 硬門檻 |
+| 動作執行成功 | **96 / 96**（決定性、不降級） | `agent-actions --check` |
+| System-2 端到端自檢 | **19 / 19 PASS**（含 8 條必攔負向） | `moon run cli -- agent-selftest` |
+| BM25 檢索索引 | **1,377 文檔**（零外部依賴） | `agent-selftest` R1/R2 |
 | 第十二輪方法憑證 | **13 / 13** | `moon run cli -- round12` |
 | 第十三輪機械證明目標 | **16 / 16 proved** | `moon prove` + `moon run tools -- check-proof` |
 | 第十四輪方法憑證 | **5 / 5** | `moon run cli -- round14` |
@@ -31,7 +42,9 @@
 | 第 11 輪 | 226 / 226 | 145 |
 | 第 12 輪 | 239 / 239 | 177 |
 | 第 13 輪 | 255 / 255 | 186 |
-| **第 14 輪（現在）** | **260 / 260** | **198** |
+| 第 14 輪 | 260 / 260 | 198 |
+| Phase 0–2 | 260 / 260 | 217 |
+| **Phase 3–4（現在）** | **260 / 260** | **251** |
 
 ## 3. 證據等級（勿混用）
 
@@ -57,6 +70,25 @@
 
 逐條原文與理由見 `report14.md` §3、§5。
 
+## 4.5 Phase 3–4 落地摘要
+
+| 項目 | 落地內容 | 閘門 |
+|---|---|---|
+| 動作空間 | `mbt/r_actions.mbt`：96 Tier-1（10 域）＋ 15 巨集管線 ＋ 6 元動作，全部帶 `ActionSpec{id,domain,layer,tier,kind,fn_name,concept_ids,sub_actions}` | `agent-actions --check` |
+| 執行引擎 | `mbt/r_action_run.mbt`：dispatch 到既有定理函式並包 `WeightedCert`；未知動作 ⇒ `B₄::N`；巨集 = 子動作 `meet`（最弱環節）；E4 一律經 `WeightedCert::formal` | 96/96 成立、決定性 0 差異 |
+| 產物 | `agent/actions.json`（117 動作、137/137 名詞），由 `moon run tools -- agent-actions` 生成 | CI `grep` 三斷言 |
+| 單點協定 | `mbt/r_agent_rpc.mbt` + `cli agent-rpc`：每行一個 JSON 請求 → 一行 JSON 回應（stdio NDJSON） | CI 3 行 → 3 行、僅 1 行 `accepted` |
+| B₄ 信念機 | `mbt/r_agent_s2.mbt`：Belnap 資訊序 `⊕`、衝突不得洗白、`dual_path_verdict`（E0 不構成證據） | 白箱 `wb4_*` |
+| 雙路徑仲裁 | `proof.check_gate ∩ verif.cegis_box`、`alg.sturm_roots ∩ proof.list_contracts` 等；一方成立一方失敗 ⇒ **必報 `B`** | 白箱 `wb4n_dual_conflict_must_report_b` |
+| 迴圈偵測 | `detect_repeat_cycle` → `find_cycle11`；重複查詢回非空 | 白箱 `wb4_cycle_detection_finds_repeats` |
+| 會話/冪等/審計 | `AgentSession`：`op_key11` 冪等鍵、重複查詢不再套副作用、`sha256` 審計鏈可重算 | 白箱 `wb4_session_idempotent_and_audit` |
+| 檢索 | `mbt/r_agent_retrieval.mbt`：純 MoonBit BM25（k₁=1.2、b=0.75）+ 簽名匹配 + 雙軌 tie-break | 白箱 `wb4r_*` |
+| 自檢 | `mbt/r_agent_selftest.mbt`：19 條端到端（P1–P6 正向、N1–N8 必攔、G1–G3 治理、R1–R2 檢索） | `agent-selftest` 19/19 |
+
+**誠實限制**：`agent-rpc` 的 stdin 目前在 wasm 目標下不可用（本專案以原生/JS 執行），
+CI 只跑原生 `moon run cli`；wasm 端以 `agent-selftest` 與白箱測試覆蓋同一邏輯核心。
+檢索分詞只切英數（中文查詢靠名詞全名子串），Recall 較低是刻意取捨。
+
 ## 5. 重現
 
 ```bash
@@ -70,7 +102,20 @@ moon run cli -- suite               # 260 / 260
 moon run cli -- round12             # 13 條方法憑證
 moon run cli -- report12 > report12.md
 moon run cli -- report > report.md && cp report.md docs/auto_report.md
-moon test --target all              # 198 × 4
+moon test --target wasm             # 251 / 251（成本約束：只跑 wasm）
+```
+
+Phase 3–4（新增）：
+
+```bash
+moon run tools -- agent-kb          # 重建 kb.json（168 檔案 / 1377 函式 / 137 名詞）
+moon run tools -- agent-weights     # 重建 weights_snapshot.json
+moon run tools -- agent-actions     # 重建 agent/actions.json（117 動作）+ 閘門
+moon run cli -- agent-actions --check   # 137/137 可達、96/96 執行、決定性
+moon run cli -- agent-selftest          # 19/19 端到端契約（含 8 條必攔負向）
+moon run cli -- agent-ask 證明 Lyapunov 穩定
+printf '{"q":"證明 Lyapunov 穩定"}\n' | moon run cli -- agent-rpc
+bash scripts/verify_phase012.sh && bash scripts/verify_phase34.sh
 ```
 
 形式證明（需要 why3 / z3 / cvc5，apt 即可）：

@@ -159,7 +159,7 @@ pub fn table_api12() -> MdTable {
 
 ///|
 /// 第十二輪 Markdown 報告。
-pub fn render_report12() -> String {
+pub fn render_report12(binding : ProofBinding) -> String {
   let rf = RegFile16::new()
   let sb = StringBuilder()
   sb.write_string(
@@ -243,7 +243,7 @@ pub fn render_report12() -> String {
       pass = pass + 1
     }
   }
-  let (spass, stotal) = suite_stats(rf)
+  let (spass, stotal) = suite_stats(rf, binding)
   sb.write_string(
     "本輪方法憑證：" +
     pass.to_string() +

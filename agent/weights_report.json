@@ -1,0 +1,7 @@
+{
+  "schema": "robmath-weights-check/1.0",
+  "nodes": 1377,
+  "sum_score": 476.693,
+  "coefficients_ok": true,
+  "message": "Σλ=1.00 evidence=0.320 learn=0.100 tiers=0.20/0.50/0.70/0.85/1.00"
+}

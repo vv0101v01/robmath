@@ -4,6 +4,8 @@ package "vv0101v01/robmath/mbt"
 import {
   "moonbitlang/core/bigint",
   "moonbitlang/core/debug",
+  "moonbitlang/core/hashmap",
+  "moonbitlang/x/fs",
   "vv0101v01/rob/src/rt",
 }
 
@@ -17,6 +19,8 @@ pub fn abs_weight_entropy10(Array[Double], Double) -> Result[Double, String]
 pub fn abs_weight_mean10(Array[Double], Double) -> Double
 
 pub fn abs_weight_second10(Array[Double], Double) -> Double
+
+pub fn abstain_decision(RouteConfig, Array[String], EvidenceTier) -> (BeliefState, String)
 
 pub fn abstract_interpret14(Array[Stmt14], AbsState14) -> Result[AbsResult14, String]
 
@@ -32,6 +36,10 @@ pub fn accum_variance_cert11() -> Cert
 
 pub fn accum_variance_mc11(Double, Int32, Int32, UInt64) -> Double
 
+pub fn action_count(Array[ActionSpec]) -> Int32
+
+pub fn actions_in_domain(Array[ActionSpec], String) -> Array[ActionSpec]
+
 pub fn adaptive_selective_ucb(@rt.RegFile16, Array[Double], Double) -> Result[(Double, Double, Double, @rt.SigmaPair), String]
 
 pub fn adj_from11(Int32, Array[Int32], Array[Int32]) -> Array[Array[Int32]]
@@ -44,11 +52,17 @@ pub fn affine_image12(Array[Double], Array[Double], Int32, Box12) -> Result[Box1
 
 pub fn affine_step(@rt.Mat, @rt.Mat, Array[Double], Array[Double], Double) -> Result[Array[Double], String]
 
-pub fn all_proved13() -> Bool
+pub fn all_actions() -> Array[ActionSpec]
+
+pub fn all_proved13(ProofBinding) -> Bool
 
 pub fn ancestor_count11(Int32) -> Int32
 
 pub fn arch5_theorem_suite(@rt.RegFile16) -> Array[Cert]
+
+pub fn ask(Array[ActionSpec], String, @rt.RegFile16) -> AgentAnswer
+
+pub fn assert_no_relax(AgentSession, Bool) -> Bool
 
 pub fn assoc_res10(@rt.Mat, @rt.Mat, @rt.Mat) -> Result[Double, String]
 
@@ -70,6 +84,8 @@ pub fn attn_jensen_cert10() -> Cert
 
 pub fn attn_temperature_cert10() -> Cert
 
+pub fn audit_chain_ok(AgentSession) -> Bool
+
 pub fn audit_trace11(Array[Int32], Array[Bool]) -> (Int32, Int32)
 
 pub fn audit_trace11_gen(UInt64, Int32, Int32) -> (Array[Int32], Array[Bool])
@@ -79,6 +95,8 @@ pub fn b4_consistency_op(B4) -> B4
 pub fn b4_evidence_project(B4, Double) -> Result[K3, String]
 
 pub fn b4_is_designated(B4) -> Bool
+
+pub fn b4_name(B4) -> String
 
 pub fn b4_theorem_suite() -> Array[Cert]
 
@@ -111,6 +129,8 @@ pub fn binomial12(Int32, Int32) -> Int32
 pub fn bipartite_ref11(Int32, Array[Array[Int32]]) -> Int32
 
 pub fn bkwd_reach_bs(@rt.RegFile16, Array[Array[UInt64]], UInt64, Int32) -> Result[Array[UInt64], String]
+
+pub fn bm25_search(Array[Doc], String, Int32) -> Array[Hit]
 
 pub fn bonferroni_radius(Int32, Int32, Double) -> Double
 
@@ -148,9 +168,15 @@ pub fn budget_gap_cert11() -> Cert
 
 pub fn build_causal_2step_dist(Double, Double, Double) -> Array[Double]
 
+pub fn build_docs(String, String) -> Array[Doc]
+
+pub fn bytes_to_hex(Bytes) -> String
+
 pub fn calibration_decomposition_cert10() -> Cert
 
 pub fn calibration_gap_decomposition10(Array[Double], Array[Bool], Int32) -> Result[(Double, Double, Double), String]
+
+pub fn candidate_vec(ActionCandidate, Double) -> Array[Double]
 
 pub fn cantelli_safety_factor(@rt.RegFile16, Double) -> Result[Double, String]
 
@@ -169,6 +195,8 @@ pub fn cegis_inductive_box12(Box12, Box12, Array[Double], Array[Double], Int32, 
 pub fn ceil_log2(Int32) -> Int32
 
 pub fn cert_and(Cert, Cert) -> Cert
+
+pub fn cert_of_action(Array[ActionSpec], String, @rt.RegFile16) -> WeightedCert
 
 pub fn cert_row(String, Cert) -> Array[String]
 
@@ -206,7 +234,11 @@ pub fn circular_conv10(Array[Double], Array[Double]) -> Result[Array[Double], St
 
 pub fn ck_semigroup_cert10() -> Cert
 
+pub fn claim_guard(EvidenceTier, EvidenceTier, Bool) -> String?
+
 pub fn clamp(Double, Double, Double) -> Double
+
+pub fn classify_intent(String) -> Intent4
 
 pub fn clean_accuracy11(Double, Double) -> Double
 
@@ -236,6 +268,10 @@ pub fn compose_contracts11(Contract11, Contract11) -> Contract11
 
 pub fn comps_ref11(Int32, Array[Array[Int32]]) -> Array[Double]
 
+pub fn concept_coverage(Array[ActionSpec]) -> Array[(String, Array[String])]
+
+pub fn concept_total() -> Int32
+
 pub fn concolic_seed12(Array[Atom12], Int32, Array[Array[RQ]]) -> Array[RQ]?
 
 pub fn concrete_counterexample(Hybrid, Double, Double, Double, Double) -> Double
@@ -257,6 +293,8 @@ pub fn cond_entropy_yx(@rt.RegFile16, @rt.JointDist) -> Double
 pub fn cond_min_entropy(@rt.RegFile16, @rt.JointDist) -> (Double, Double, Double)
 
 pub fn conditional_coverage(@rt.RegFile16, Array[Int32], Int32, Array[Double], Array[Double], Array[Double], Double) -> Result[(Double, Double, Double), String]
+
+pub fn conformal_threshold(@rt.RegFile16, Array[Double], Array[Double], Double) -> (Double, Double, Double)?
 
 pub fn conformance12(Array[Array[Int32]], Array[Array[Int32]], Array[Int32], Array[Int32], Int32, Int32) -> Result[Int32?, String]
 
@@ -291,6 +329,8 @@ pub fn coupled_events_auto14(Int32, Array[DepEdge14], RQ) -> (Bool, Int32, RQ)
 pub fn coupling_cert12() -> Cert
 
 pub fn coupling_exact12(Array[RQ], Array[RQ]) -> Result[(RQ, RQ), String]
+
+pub fn covered_concept_count(Array[ActionSpec]) -> Int32
 
 pub fn cp_rank1_lower_bound_cert10() -> Cert
 
@@ -354,6 +394,8 @@ pub fn design_pareto(Int32) -> Array[Array[Double]]
 
 pub fn det10(@rt.Mat) -> Result[Double, String]
 
+pub fn detect_repeat_cycle(Array[String]) -> Array[Int32]
+
 pub fn dft10(Array[Double]) -> (Array[Double], Array[Double])
 
 pub fn dfz_family(Double) -> Result[SumEv, String]
@@ -392,6 +434,12 @@ pub fn dl_verify_di_dc(MPoly, MPoly, Array[MPoly], Array[MPoly], Array[MPoly], M
 
 pub fn dlist_predict11(DecisionList11, Array[Double]) -> Double
 
+pub fn domain_actions() -> Array[ActionSpec]
+
+pub fn domain_certs(String, @rt.RegFile16) -> Array[Cert]
+
+pub fn domain_ids() -> Array[String]
+
 pub fn dominates(Array[Double], Array[Double]) -> Bool
 
 pub fn dot10(Array[Double], Array[Double]) -> Double
@@ -415,6 +463,10 @@ pub fn dsem_simulate(@rt.RegFile16, DsemModel, Int32, UInt64) -> Result[DsemPath
 pub fn dsem_stationary_cov(@rt.RegFile16, DsemModel, Int32) -> Result[(@rt.Mat, Double, Double), String]
 
 pub fn dsem_unroll_scm(DsemModel, Int32) -> Result[@rt.ScmModel, String]
+
+pub fn dual_check(WeightedCert, WeightedCert) -> (BeliefState, EvidenceTier)
+
+pub fn dual_path_verdict(WeightedCert, WeightedCert) -> (B4, EvidenceTier)
 
 pub fn ece10(Array[Double], Array[Bool], Int32) -> Result[Double, String]
 
@@ -464,9 +516,17 @@ pub fn evidence_bound11(Int32, Double) -> Double
 
 pub fn evidence_project_k3(Double, Double, Double) -> Result[K3, String]
 
+pub fn evidence_tier_max(EvidenceTier, EvidenceTier) -> EvidenceTier
+
+pub fn evidence_tier_min(EvidenceTier, EvidenceTier) -> EvidenceTier
+
+pub fn evidence_tier_of_rank(Int32) -> EvidenceTier
+
 pub fn exit_time11(Double, Double, Double) -> Int32
 
 pub fn exit_time_staircase_cert11() -> Cert
+
+pub fn extension_items(@rt.RegFile16, ProofBinding) -> Array[(String, Cert)]
 
 pub fn extension_theorems(@rt.RegFile16) -> Array[(String, Cert)]
 
@@ -497,6 +557,10 @@ pub fn few_shot_cert11() -> Cert
 pub fn fgsm11(Double, Double, Double) -> Double
 
 pub fn fgsm_threshold_cert11() -> Cert
+
+pub fn filter_candidates(RouteConfig, Array[ActionCandidate], Int32) -> Array[ActionCandidate]
+
+pub fn find_action(Array[ActionSpec], String) -> ActionSpec?
 
 pub fn find_cycle11(Int32, Array[Array[Int32]]) -> Array[Int32]
 
@@ -694,6 +758,8 @@ pub fn inner_fro10(@rt.Mat, @rt.Mat) -> Result[Double, String]
 
 pub fn int_pow(Int32, Int32) -> Int32
 
+pub fn intent_name(Intent4) -> String
+
 pub fn interval_cert12() -> Cert
 
 pub fn interval_cover(Double, Double, Double) -> Bool
@@ -772,6 +838,8 @@ pub fn jacobian_fd10((Array[Double]) -> Array[Double], Array[Double], Double) ->
 
 pub fn joint_transpose(@rt.JointDist) -> @rt.JointDist
 
+pub fn json_get_str(String, String) -> String
+
 pub fn k33_graph11() -> (Array[Int32], Array[Int32])
 
 pub fn k3_fold(@rt.QuantKind, Array[K3]) -> K3
@@ -779,6 +847,8 @@ pub fn k3_fold(@rt.QuantKind, Array[K3]) -> K3
 pub fn k3_gate(K3, Double, Double, Double) -> Result[Double, String]
 
 pub fn k3_theorem_suite(@rt.RegFile16) -> Array[Cert]
+
+pub fn kb_tokenize(String) -> Array[String]
 
 pub fn kernel_l1_10(@rt.Mat, @rt.Mat) -> Result[Double, String]
 
@@ -858,6 +928,12 @@ pub fn lll_exact12(Array[RQ], Array[RQ], Array[Array[Bool]]) -> Result[Bool, Str
 
 pub fn ln_positive(Double) -> Double
 
+pub fn load_concepts(String) -> Array[ConceptRecord]
+
+pub fn load_functions_from_kb(String) -> Array[(String, String, String)]
+
+pub fn load_weights_snapshot(String) -> Array[FnRecord]
+
 pub fn local_lemma_check9(Array[Double], Array[Double], Array[Array[Bool]]) -> Result[Bool, String]
 
 pub fn local_lipschitz(@rt.RegFile16, (Array[Double]) -> @rt.Mat, Array[Double], Double, Int32, Int32) -> Result[Double, String]
@@ -898,7 +974,11 @@ pub fn lyap_solve_ct(@rt.Mat, @rt.Mat) -> Result[@rt.Mat, String]
 
 pub fn lyapunov_estimate((Double) -> Double, Double, Int32, Double) -> Double
 
+pub fn macro_actions() -> Array[ActionSpec]
+
 pub fn map_guessing_probability(@rt.JointDist) -> (Double, Array[Int32])
+
+pub fn margin_weight(Double, Double) -> Double
 
 pub fn marginal_coverage(@rt.RegFile16, Array[Double], Array[Double], Array[Double], Double) -> Result[(Double, Double), String]
 
@@ -959,6 +1039,8 @@ pub fn measurement_invariance8(Bool, Array[Double], Array[Double], Array[Double]
 pub fn merge_shrinkage_cert10() -> Cert
 
 pub fn meta_acceleration_cert11() -> Cert
+
+pub fn meta_actions() -> Array[ActionSpec]
 
 pub fn meta_affine_cert10() -> Cert
 
@@ -1108,6 +1190,10 @@ pub fn paraconsistent_kb_closure(@rt.RegFile16, Int32, Array[(Int32, B4)], Array
 
 pub fn pareto_front(Array[Array[Double]]) -> Array[Array[Double]]
 
+pub fn parse_proof_summary13(String) -> Array[Int32]
+
+pub fn parse_tier_claim(String) -> EvidenceTier
+
 pub fn path_box_sound12(Array[Atom12], Box12) -> (Int32, Bool)
 
 pub fn path_graph11(Int32) -> (Array[Int32], Array[Int32])
@@ -1139,6 +1225,8 @@ pub fn pctl_until_probs(@rt.RegFile16, @rt.Mat, Array[Bool], Array[Bool], Int32)
 pub fn permutation_equivalence_cert10() -> Cert
 
 pub fn pi_box_bridge(@rt.RegFile16, Int32, Box) -> Result[(@rt.PiVec, @rt.PiVec, Array[Iv]), String]
+
+pub fn plan_conclusion_tier(Array[StepEvidence]) -> EvidenceTier
 
 pub fn pocs_project(@rt.RegFile16, @rt.Polytope, Array[Double], Int32) -> (Bool, Double, Int32)
 
@@ -1198,11 +1286,29 @@ pub fn procrustes_perm10(@rt.Mat, @rt.Mat) -> Result[(@rt.Mat, Double, Double), 
 
 pub fn proj_onto10(Array[Array[Double]], Array[Double]) -> Array[Double]
 
-pub fn proof_coverage13() -> (Int32, Int32, Array[String])
+pub fn proof13_bound(ProofBinding) -> Bool
+
+pub fn proof13_expected_source_hash() -> String
+
+pub let proof13_goal_count : Int32
+
+pub fn proof13_status(String?, String?) -> ProofBinding
+
+pub fn proof13_status_live() -> ProofBinding raise @fs.IOError
+
+pub fn proof_contract_count() -> Int32
+
+pub fn proof_contracts_cert() -> Cert
+
+pub fn proof_coverage13(ProofBinding) -> (Int32, Int32, Array[String])
+
+pub fn proof_gate_cert() -> Cert
 
 pub fn proof_item_count13() -> Int32
 
-pub fn proof_items13() -> Array[ProofItem13]
+pub fn proof_items13(ProofBinding) -> Array[ProofItem13]
+
+pub fn proof_verify_cert() -> Cert
 
 pub fn property_test12(Rng, Int32, Int32, Int32, Int32, (Array[Int32]) -> Bool) -> (Int32, Int32, Array[Int32])
 
@@ -1234,6 +1340,8 @@ pub fn quad_form_matrix11(Double, Double, Double, Double) -> Array[Double]
 
 pub fn quad_step11(Double, Double, Double) -> Double
 
+pub fn query_seen(Array[AgentAnswer], String) -> Bool
+
 pub fn rank1_fit_residual10(Tensor10, UInt64, Int32) -> Double
 
 pub fn rank_numeric(@rt.Mat, Double) -> Int32
@@ -1244,7 +1352,11 @@ pub fn reach11(Int32, Array[Array[Int32]]) -> Array[Array[Bool]]
 
 pub fn reach_theorem_suite(@rt.RegFile16) -> Array[Cert]
 
+pub fn reachability_percent(Array[ActionSpec]) -> Int32
+
 pub fn reachable_dag11(Int32) -> Int32
+
+pub fn read_text_or_empty(String) -> String
 
 pub fn rect_extract11(Double, Double, Double, Double, Double, Double) -> RectRule11
 
@@ -1274,13 +1386,13 @@ pub fn render_plain(Array[String], Array[Array[String]]) -> String
 
 pub fn render_report() -> String
 
-pub fn render_report10() -> String
+pub fn render_report10(ProofBinding) -> String
 
-pub fn render_report11() -> String
+pub fn render_report11(ProofBinding) -> String
 
-pub fn render_report12() -> String
+pub fn render_report12(ProofBinding) -> String
 
-pub fn render_report13() -> String
+pub fn render_report13(ProofBinding) -> String
 
 pub fn render_report14() -> String
 
@@ -1295,6 +1407,8 @@ pub fn render_report7() -> String
 pub fn render_report8() -> String
 
 pub fn render_requirements_md() -> String
+
+pub fn render_selftest(Array[SelfTestResult]) -> (Int32, Int32, String)
 
 pub fn reptile_train11(Int32, Int32, Int32, Double, Double, Double, Double, UInt64, Double, Double) -> Array[Double]
 
@@ -1342,17 +1456,33 @@ pub fn round11_examples(@rt.RegFile16) -> Array[(String, Cert)]
 
 pub fn round12_methods() -> Array[(String, Cert)]
 
+pub fn round12_pairs() -> Array[(String, Cert)]
+
 pub fn round14_method_count() -> Int32
 
 pub fn round14_methods() -> Array[(String, Cert)]
+
+pub fn round6_pairs(@rt.RegFile16) -> Array[(String, Cert)]
 
 pub fn round8_examples(@rt.RegFile16) -> Array[(String, Cert)]
 
 pub fn round9_examples(@rt.RegFile16) -> Array[(String, Cert)]
 
+pub fn route_lexicographic(RouteConfig, Array[ActionCandidate], Int32) -> Array[String]
+
+pub fn route_score(RouteConfig, ActionCandidate, Bool) -> Double
+
+pub fn route_two_paths(String, Intent4) -> (String, String)
+
 pub fn row_mat10(Array[Double]) -> Result[@rt.Mat, String]
 
 pub fn row_stochastic_mix10(Array[@rt.Mat], Array[Double]) -> Result[@rt.Mat, String]
+
+pub fn rpc_answer_json(Array[ActionSpec], @rt.RegFile16, String) -> String
+
+pub fn rpc_batch(Array[ActionSpec], @rt.RegFile16, String) -> Array[String]
+
+pub fn rpc_handle_line(Array[ActionSpec], @rt.RegFile16, String) -> String
 
 pub fn rq_abs(RQ) -> RQ
 
@@ -1399,6 +1529,22 @@ pub fn rq_to_string(RQ) -> String
 pub fn rq_vec_to_string14(Array[RQ]) -> String
 
 pub fn rq_zero() -> RQ
+
+pub fn run_action(Array[ActionSpec], String, @rt.RegFile16) -> ActionOutcome
+
+pub fn run_all_tier1(Array[ActionSpec], @rt.RegFile16) -> (Int32, Int32, Array[String])
+
+pub fn run_lookup(ActionSpec) -> WeightedCert
+
+pub fn run_macro(Array[ActionSpec], ActionSpec, @rt.RegFile16) -> WeightedCert
+
+pub fn run_meta(ActionSpec) -> WeightedCert
+
+pub fn run_spec(Array[ActionSpec], ActionSpec, @rt.RegFile16) -> ActionOutcome
+
+pub fn run_theorem_rf(ActionSpec, @rt.RegFile16) -> WeightedCert
+
+pub fn run_theorems(ActionSpec, @rt.RegFile16) -> WeightedCert
 
 pub fn runtime_guard11(Contract11, Array[Double]) -> (Int32, Int32)
 
@@ -1452,6 +1598,8 @@ pub fn self_aware_bound_cert11() -> Cert
 
 pub fn self_disagreement11(Double, Double) -> Double
 
+pub fn selftest_all(Array[ActionSpec], @rt.RegFile16) -> Array[SelfTestResult]
+
 pub fn semi_halt_decide(@rt.RegFile16, TM, Int32) -> RunVerdict
 
 pub fn sensitivity_ratio10(Array[Double], Array[Double], Double) -> Double
@@ -1465,6 +1613,10 @@ pub fn session_ops11(UInt64, Int32) -> Array[Op11]
 pub fn session_resume11(Array[Op11], Int32, SessionState11, Int64) -> (SessionState11, Int32)
 
 pub fn session_run11(Array[Op11]) -> SessionState11
+
+pub fn sha256_bytes(Bytes) -> Bytes
+
+pub fn sha256_hex(String) -> String
 
 pub fn shared_param_cert10() -> Cert
 
@@ -1546,11 +1698,15 @@ pub fn spectral_entropy_max_cert10() -> Cert
 
 pub fn spike_uniform_leakage_channel(@rt.RegFile16, Int32, Double) -> Result[@rt.JointDist, String]
 
+pub fn split_lines(String) -> Array[String]
+
 pub fn sqrt_rq14(RQ) -> RQ?
 
 pub fn ssv_2x2_exact(@rt.RegFile16, @rt.Mat) -> Result[(Double, Double, Double, Array[Double]), String]
 
 pub fn ssv_d_scale_minimize(@rt.RegFile16, @rt.Mat, Int32) -> Result[(Double, Double), String]
+
+pub fn stable_hash(String) -> Int32
 
 pub fn state_space_bound14(Array[Int32], Int32) -> Int32
 
@@ -1561,6 +1717,8 @@ pub fn static_analysis_cert14() -> Cert
 pub fn stdp_kernel10(Double, Double, Double, Double) -> Double
 
 pub fn stdp_shift_cert10() -> Cert
+
+pub fn step_conclusion_tier(StepEvidence) -> EvidenceTier
 
 pub fn stepnet_forward11(StepNet11, Array[Double]) -> Double
 
@@ -1596,7 +1754,11 @@ pub fn subspace_projection_cert10() -> Cert
 
 pub fn succ_from_edges11(Int32, Array[Int32], Array[Int32]) -> Array[Array[Int32]]
 
-pub fn suite_stats(@rt.RegFile16) -> (Int32, Int32)
+pub fn suite_cert(ActionSpec, @rt.RegFile16) -> WeightedCert
+
+pub fn suite_stats(@rt.RegFile16, ProofBinding) -> (Int32, Int32)
+
+pub fn suite_stats_live(@rt.RegFile16, ProofBinding) -> (Int32, Int32)
 
 pub fn support_box(Box, Array[Double]) -> Double
 
@@ -2098,6 +2260,8 @@ pub fn truth_f11(Double, Double) -> Double
 
 pub fn two_stage_least_squares(IvData) -> Result[TwoSlsFit, String]
 
+pub fn uncovered_concepts(Array[ActionSpec]) -> Array[String]
+
 pub fn underconfident_report11(Double, Double) -> Double
 
 pub fn unfold10(Tensor10, Int32) -> Result[@rt.Mat, String]
@@ -2136,6 +2300,8 @@ pub fn wald_iv(Array[Double], Array[Double], Array[Double]) -> Result[Double, St
 
 pub fn weak_pareto_front(Array[Array[Double]]) -> Array[Array[Double]]
 
+pub fn weakest_link_tier(Array[EvidenceTier]) -> EvidenceTier
+
 pub fn weakest_pre11(Double, Double, Int32) -> Double
 
 pub fn weakest_pre_cert11() -> Cert
@@ -2149,6 +2315,8 @@ pub fn weight_spectral_entropy10(Double, Int32) -> Double
 pub fn wnorm10(Array[Double]) -> Double
 
 pub fn work_law_cert11() -> Cert
+
+pub fn wrap_outcome(ActionSpec, Cert) -> WeightedCert
 
 pub fn wrong_axis_counterexample10() -> Cert
 
@@ -2191,11 +2359,76 @@ pub fn AbsState14::join(Self, Self) -> Self
 pub fn AbsState14::new() -> Self
 pub fn AbsState14::set(Self, String, IntervalQ14) -> Self
 
+pub(all) struct ActionCandidate {
+  id : String
+  tier : EvidenceTier
+  w_margin : Double
+  w_rel : Double
+  w_struct : Double
+  w_concept : Double
+  w_learn : Double
+  cost_ms : Int32
+  pinned : Bool
+}
+
+#derive(Eq)
+pub(all) enum ActionKind {
+  Theorems
+  TheoremRf
+  Lookup
+  Macro
+  Meta
+}
+
+pub(all) struct ActionOutcome {
+  action_id : String
+  cert : WeightedCert
+}
+
+pub(all) struct ActionSpec {
+  id : String
+  domain : String
+  layer : String
+  title : String
+  signature : String
+  tier : EvidenceTier
+  kind : ActionKind
+  fn_name : String
+  concept_ids : Array[String]
+  cli : String
+  cost_ms : Int32
+  int_arg : Int32
+  sub_actions : Array[String]
+}
+
 #derive(@debug.Debug)
 pub(all) struct AffineMode {
   a : Double
   b : Double
 }
+
+pub(all) struct AgentAnswer {
+  query : String
+  intent : Intent4
+  claimed : EvidenceTier
+  claim_reject : String?
+  belief : B4
+  tier : EvidenceTier
+  path_a : String
+  path_b : String
+  accepted : Bool
+  note : String
+}
+
+pub(all) struct AgentSession {
+  state : SessionState11
+  keys : Array[Int64]
+  chain : Array[String]
+  chain_keys : Array[Int64]
+  answers : Array[AgentAnswer]
+}
+pub fn AgentSession::new() -> Self
+pub fn AgentSession::step(Self, Array[ActionSpec], String, @rt.RegFile16) -> Self
 
 #derive(@debug.Debug)
 pub(all) struct Atom12 {
@@ -2225,6 +2458,27 @@ pub fn B4::oplus(Self, Self) -> Self
 pub fn B4::otimes(Self, Self) -> Self
 pub fn B4::pos(Self) -> Int32
 pub fn B4::to_k3(Self) -> K3
+
+pub(all) struct BeliefMachine {
+  belief : B4
+  observations : Array[B4]
+  turn : Int32
+  saw_conflict : Bool
+}
+pub fn BeliefMachine::eq(Self, Self) -> Bool
+pub fn BeliefMachine::honest(Self) -> Bool
+pub fn BeliefMachine::new() -> Self
+pub fn BeliefMachine::observe(Self, B4) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum BeliefState {
+  NoneUnknown
+  FalseRefuted
+  TrueVerified
+  BothConflict
+}
+pub fn BeliefState::from_b4(B4) -> Self
+pub fn BeliefState::to_b4(Self) -> B4
 
 pub(all) struct BoundedValueCert8 {
   value : Double
@@ -2331,6 +2585,15 @@ pub(all) enum Cmp12 {
   Gt12
 }
 
+pub(all) struct ConceptRecord {
+  id : String
+  term : String
+  layer : String
+  kind : String
+  impl_file : String
+  default_tier : String
+}
+
 #derive(@debug.Debug)
 pub(all) struct ConcreteResult14 {
   vals : Array[(String, RQ)]
@@ -2425,6 +2688,13 @@ pub(all) enum DlProg {
   DlStar(DlProg, Int32)
 }
 
+pub(all) struct Doc {
+  id : String
+  tokens : Array[String]
+  concept_terms : Array[String]
+  score : Double
+}
+
 pub(all) struct DsemKalman {
   loglik : Double
   filtered : Array[Array[Double]]
@@ -2485,6 +2755,18 @@ pub(all) struct EventTriggerReport {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) enum EvidenceTier {
+  E0Narrative
+  E1BoundedTest
+  E2OutwardIv
+  E3ExactArith
+  E4FormalProof
+}
+pub fn EvidenceTier::rank(Self) -> Int32
+pub fn EvidenceTier::to_label(Self) -> String
+pub fn EvidenceTier::weight(Self) -> Double
+
+#derive(Eq, @debug.Debug)
 pub(all) enum FDivKind {
   FKL
   FTotalVar
@@ -2500,6 +2782,24 @@ pub(all) struct FarkasCert {
   lhs_norm : Double
   rhs : Double
 }
+
+pub(all) struct FnRecord {
+  id : String
+  file : String
+  layer : String
+  tier : String
+  w_struct : Double
+  w_evid : Double
+  w_concept : Double
+  w_margin : Double
+  w_rel : Double
+  w_learn : Double
+  score : Double
+  indeg : Int32
+  xmod_indeg : Int32
+  rt_calls : Int32
+}
+pub fn FnRecord::to_candidate(Self) -> ActionCandidate
 
 #derive(Eq, @debug.Debug)
 pub(all) enum FnoActivation10 {
@@ -2565,6 +2865,11 @@ pub(all) struct HinfSynthesisReport {
   closed_loop_hinf : Double
 }
 
+pub(all) struct Hit {
+  id : String
+  score : Double
+}
+
 #derive(@debug.Debug)
 pub(all) struct Hybrid {
   modes : Array[AffineMode]
@@ -2579,6 +2884,14 @@ pub fn Hybrid::mode_of(Self, Double) -> Int32
 pub fn Hybrid::new(Array[AffineMode], Array[Double], Double) -> Result[Self, String]
 pub fn Hybrid::simulate(Self, Double, Int32) -> Array[(Double, Int32)]
 pub fn Hybrid::step(Self, Double) -> (Double, Int32, Bool)
+
+#derive(Eq)
+pub(all) enum Intent4 {
+  Prove
+  Search
+  Explain
+  Unknown
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct IntervalQ14 {
@@ -2902,6 +3215,13 @@ pub(all) enum ProbabilityClass9 {
   ProbabilityOne9
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) enum ProofBinding {
+  BoundToSource
+  StaleHash
+  UnverifiedCache
+}
+
 pub struct ProofItem13 {
   name : String
   statement : String
@@ -3008,6 +3328,20 @@ pub fn Rng::normal(Self) -> Double
 pub fn Rng::rand_int(Self, Int32) -> Int32
 pub fn Rng::uniform(Self, Double, Double) -> Double
 
+pub(all) struct RouteConfig {
+  l_e : Double
+  l_r : Double
+  l_s : Double
+  l_c : Double
+  l_m : Double
+  l_l : Double
+  tau_evid : Double
+  abstain_on_conflict : Bool
+}
+pub fn RouteConfig::default_() -> Self
+pub fn RouteConfig::from_toml(@hashmap.HashMap[String, String]) -> Result[Self, String]
+pub fn RouteConfig::validate(Self) -> String?
+
 #derive(@debug.Debug)
 pub(all) enum RunVerdict {
   Halts(Int32, Int32)
@@ -3038,6 +3372,12 @@ pub(all) struct ScmData {
   observed : Array[Array[Double]]
 }
 
+pub(all) struct SelfTestResult {
+  id : String
+  ok : Bool
+  detail : String
+}
+
 pub struct SessionState11 {
   turn : Int32
   balance : Int32
@@ -3055,6 +3395,12 @@ pub(all) struct SparseKripke {
   labels : Array[UInt64]
 }
 pub fn SparseKripke::new(Array[Array[Int32]], Array[UInt64]) -> Result[Self, String]
+
+pub(all) struct StepEvidence {
+  premise_tier : EvidenceTier
+  verified_tier : EvidenceTier?
+  heuristic : Bool
+}
 
 pub struct StepNet11 {
   w : Array[Double]
@@ -3187,6 +3533,24 @@ pub(all) struct WaterTank {
 pub fn WaterTank::control(Self, Double, Bool) -> (Bool, Double)
 pub fn WaterTank::new(Double, Double, Double, Double, Double) -> Result[Self, String]
 pub fn WaterTank::simulate(Self, Double, Int32) -> Array[Double]
+
+pub(all) struct WeightedCert {
+  cert : Cert
+  tier : EvidenceTier
+  belief : BeliefState
+  concept_ids : Array[String]
+  action_id : String
+  proof_hash : String
+  w_evid : Double
+  w_margin : Double
+  confidence_cal : Double
+  cost_ms : Int32
+  parents : Array[String]
+}
+pub fn WeightedCert::formal(Cert, ProofBinding, String, String) -> Self
+pub fn WeightedCert::line(Self) -> String
+pub fn WeightedCert::meet(Self, Self) -> Self
+pub fn WeightedCert::wrap(Cert, EvidenceTier, String, Array[String]) -> Self
 
 // Type aliases
 pub type RQMat14 = Array[Array[RQ]]

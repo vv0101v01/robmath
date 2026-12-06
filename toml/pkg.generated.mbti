@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vv0101v01/robmath/toml"
+
+import {
+  "moonbitlang/core/hashmap",
+}
+
+// Values
+pub fn parse_simple_double(String) -> Double
+
+pub fn parse_toml(String) -> @hashmap.HashMap[String, String]
+
+pub fn toml_bool(@hashmap.HashMap[String, String], String) -> Bool
+
+pub fn toml_float(@hashmap.HashMap[String, String], String) -> Double
+
+pub fn toml_int(@hashmap.HashMap[String, String], String) -> Int32
+
+pub fn toml_str_array(@hashmap.HashMap[String, String], String) -> Array[String]
+
+pub fn toml_string(@hashmap.HashMap[String, String], String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

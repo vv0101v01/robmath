@@ -8,9 +8,10 @@ test "第十二輪 13 條方法憑證全過並納入套件統計" {
     assert_true(item.1.holds)
   }
   let rf = RegFile16::new()
-  let (pass, total) = suite_stats(rf)
-  assert_eq(pass, total)
+  let (pass, total) = suite_stats(rf, UnverifiedCache)
+  // Phase 0 誠實化：UnverifiedCache ⇒ 16 條 E4 契約不計通過；總數 260
   assert_eq(total, 260)
+  assert_eq(pass, total - 16)
 }
 
 ///|
@@ -22,7 +23,7 @@ test "第十二輪報告表格可產生且不含空列" {
   assert_eq(un.rows.length(), 6)
   let api = table_api12()
   assert_true(api.rows.length() >= 20)
-  let rep = render_report12()
+  let rep = render_report12(UnverifiedCache)
   assert_true(rep.has_prefix("# 第十二輪報告"))
   // 報告必須明說「未打通」而非宣稱全部解除
   assert_true(rep.contains("仍未打通的事項"))

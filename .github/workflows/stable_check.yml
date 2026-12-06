@@ -64,13 +64,50 @@ jobs:
           if [[ ! "$result" =~ ([0-9]+)[[:space:]]*/[[:space:]]*([0-9]+) ]]; then exit 1; fi
           if [[ "${BASH_REMATCH[1]}" != "${BASH_REMATCH[2]}" ]]; then exit 1; fi
 
-      - name: moon test
+      # 成本約束（業主指示）：只跑 wasm 一個後端，不再跑 wasm-gc/js/native 四後端矩陣。
+      - name: moon test (wasm)
         run: |
-          moon test --target all
+          moon test --target wasm
 
-      - name: moon test --release
+      - name: moon test --release (wasm)
         run: |
-          moon test --target all --release
+          moon test --target wasm --release
+
+      - name: agent knowledge graph gates (Phase 0–2)
+        shell: bash
+        run: |
+          # Phase 1：知識圖自對帳（檔案/函式/名詞/嚴格邊門檻）
+          moon run tools -- agent-kb
+          moon run tools -- agent-kb --check
+          # Phase 0：模組級 SCC 必須為 0
+          moon run tools -- check-layers
+          # Phase 2：雙軌權重硬斷言（Σλ=1、λ_e≥0.30、λ_l≤0.15、E0<…<E4、無 NaN）
+          moon run tools -- agent-weights
+          moon run cli -- agent-weights --check
+
+      - name: agent action space + System-2 agent gates (Phase 3–4)
+        shell: bash
+        run: |
+          # Phase 3：動作空間（96 Tier-1 + 15 巨集 + 6 元動作），
+          # 硬門檻 137/137 名詞可達、96/96 動作成立、決定性、不降級。
+          moon run tools -- agent-actions
+          moon run cli -- agent-actions --check | tee agent-actions-ci.log
+          grep -q 'reach=100%' agent-actions-ci.log
+          grep -q 'concepts=137/137' agent-actions-ci.log
+          grep -q 'executed=96/96' agent-actions-ci.log
+          # Phase 4：System-2 智能體端到端契約（含 8 條必攔負向）
+          moon run cli -- agent-selftest | tee agent-selftest-ci.log
+          grep -q 'agent-selftest: 19 / 19 PASS' agent-selftest-ci.log
+          # Phase 3：NDJSON stdio 單點協定（3 行請求 → 3 行回應，僅 1 行接受）
+          printf '{"q":"證明 Lyapunov 穩定"}\n{"q":"搜尋 sturm cert"}\n{"q":"xyz"}\n' \
+            | moon run cli -- agent-rpc | tee agent-rpc-ci.log
+          test "$(grep -c '"ok": true' agent-rpc-ci.log)" = "3"
+          test "$(grep -c '"accepted": true' agent-rpc-ci.log)" = "1"
+          # Phase 4：白箱測試（34 條，含 8 條必攔負向）。
+          # 注意：moon test --file 只接受相對於套件根的檔名，這裡用 wasm 過濾跑整個 mbt 包。
+          moon test --target wasm 2>&1 | tee moon-test-wasm-ci.log
+          tail -1 moon-test-wasm-ci.log
+          grep -qE 'failed: 0' moon-test-wasm-ci.log
 
       - name: round13 pillar suite
         shell: bash
