@@ -40,7 +40,7 @@ pub(all) struct ConceptRecord {
 
 ///|
 /// 從扁平 JSON 物件取字串欄位 `"key":"value"`。
-fn json_field_str(raw : String, key : String) -> String {
+pub fn json_field_str(raw : String, key : String) -> String {
   let pat = "\"" + key + "\":\""
   match raw.find(pat) {
     Some(i) => {

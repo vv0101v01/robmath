@@ -85,13 +85,6 @@ pub(all) struct BeliefMachine {
 ///|
 
 ///|
-pub fn BeliefMachine::eq(self : BeliefMachine, other : BeliefMachine) -> Bool {
-  self.belief == other.belief &&
-  self.turn == other.turn &&
-  self.saw_conflict == other.saw_conflict
-}
-
-///|
 pub fn BeliefMachine::new() -> BeliefMachine {
   { belief: B4::U, observations: [], turn: 0, saw_conflict: false, }
 }

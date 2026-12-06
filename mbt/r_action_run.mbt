@@ -68,13 +68,41 @@ pub fn run_spec(
 /// 釘死的公開定理函式**，因此此處的「反射」不引入新語義。
 pub fn run_theorems(spec : ActionSpec, rf : RegFile16) -> WeightedCert {
   let name = spec.fn_name
-  // 無名 ⇒ 走該域的定理套件（`*_theorem_suite(rf) -> Array[Cert]`）
   if name.length() == 0 {
     return suite_cert(spec, rf)
+  }
+  // `suite:<KEY>` ⇒ 具名解析既有案例套件（不隨機挑選）
+  if name.length() >= 6 && name[0:6].to_owned() == "suite:" {
+    let key = name[6:].to_owned()
+    let resolved : WeightedCert? = match named_cert(spec.domain, rf, key) {
+      Some(c) => Some(wrap_outcome(spec, c))
+      None => None
+    }
+    return match resolved {
+      Some(w) => w
+      None =>
+        WeightedCert::wrap(
+          Cert::fail(
+            "域 " +
+            spec.domain +
+            " 找不到具名憑證 " +
+            key +
+            "（動作 " +
+            spec.id +
+            "）",
+            [0.0],
+          ),
+          E0Narrative,
+          spec.id,
+          spec.concept_ids,
+        )
+    }
   }
   let c = match name {
     // --- L1 / proof ---
     "theorem_lipschitz" => theorem_lipschitz(rf)
+    "theorem_ingleton_not_shannon" => theorem_ingleton_not_shannon()
+    "theorem_involution" => theorem_involution()
     "proof_gate_cert" => proof_gate_cert()
     "proof_contracts_cert" => proof_contracts_cert()
     "proof_verify_cert" => proof_verify_cert()
@@ -151,7 +179,32 @@ pub fn run_theorem_rf(spec : ActionSpec, rf : RegFile16) -> WeightedCert {
   if name.length() == 0 {
     return suite_cert(spec, rf)
   }
-  // 無名動作：以套件池成績證書（見 suite_cert）
+  if name.length() >= 6 && name[0:6].to_owned() == "suite:" {
+    let key = name[6:].to_owned()
+    let resolved : WeightedCert? = match named_cert(spec.domain, rf, key) {
+      Some(c) => Some(wrap_outcome(spec, c))
+      None => None
+    }
+    return match resolved {
+      Some(w) => w
+      None =>
+        WeightedCert::wrap(
+          Cert::fail(
+            "域 " +
+            spec.domain +
+            " 找不到具名憑證 " +
+            key +
+            "（動作 " +
+            spec.id +
+            "）",
+            [0.0],
+          ),
+          E0Narrative,
+          spec.id,
+          spec.concept_ids,
+        )
+    }
+  }
   let c = match name {
     "theorem_heyting_ipl" => theorem_heyting_ipl(rf)
     "theorem_ltl_ctl" => theorem_ltl_ctl(rf)
@@ -193,6 +246,7 @@ pub fn run_theorem_rf(spec : ActionSpec, rf : RegFile16) -> WeightedCert {
     "theorem_chance_constrained" => theorem_chance_constrained(rf)
     "theorem_kleene_fixpoint" => theorem_kleene_fixpoint(rf)
     "theorem_mine_variational" => theorem_mine_variational(rf)
+    "theorem_lipschitz_interval" => theorem_lipschitz_interval(rf)
     _ =>
       Cert::fail(
         "未接線的 rf 定理 " + name + "（動作 " + spec.id + "）",
@@ -341,73 +395,65 @@ pub fn run_all_tier1(
 }
 
 ///|
-/// 無名定理動作：以「該動作第一個 concept 的實作套件」為證書來源。
-/// 這裡不重造定理，而是把**既有的** `roundN_examples` / `*_theorem_suite`
-/// 輸出中與該動作主題相符的憑證挑出，取最弱者（誠實的 weakest-link）。
+/// **具名憑證解析**：`fn_name` 形如 `suite:<KEY>` 時，於該域的既有案例套件
+/// （`roundN_examples` / `*_theorem_suite`）中找 **名字含 KEY** 的那一條。
+///
+/// 這是 Phase 3 修正的要點：早期版本以「動作 id 雜湊取模」從域憑證池**任意挑**
+/// 一條，會讓 `info.entropy_cone` 之類的動作拿到不相關的憑證（假證據）。
+/// 現在一律**具名對應**；找不到 ⇒ 誠實 `fail`（fail-closed），絕不亂配。
+pub fn named_cert(domain : String, rf : RegFile16, key : String) -> Cert? {
+  for (name, c) in domain_pairs(domain, rf) {
+    if name.contains(key) {
+      return Some(c)
+    }
+  }
+  None
+}
+
+///|
+/// `fn_name` 為空 ⇒ **失敗即閉**（不得以任意憑證充數）。
 pub fn suite_cert(spec : ActionSpec, rf : RegFile16) -> WeightedCert {
-  let pool = domain_certs(spec.domain, rf)
-  if pool.length() == 0 {
-    return WeightedCert::wrap(
-      Cert::fail(
-        "域 " + spec.domain + " 無可用憑證池（動作 " + spec.id + "）",
-        [0.0],
-      ),
-      E0Narrative,
-      spec.id,
-      spec.concept_ids,
-    )
-  }
-  // 決定性挑選：以動作 id 之雜湊取模（非亂數，跨平台穩定）
-  let h = stable_hash(spec.id)
-  let n = pool.length()
-  let idx : Int32 = (h % n + n) % n
-  let pick = pool[idx]
-  WeightedCert::wrap(pick, spec.tier, spec.id, spec.concept_ids)
+  ignore(rf)
+  WeightedCert::wrap(
+    Cert::fail(
+      "動作 " +
+      spec.id +
+      " 未指定具體憑證函式（Phase 3 要求具名對應，不得以域池充數）",
+      [0.0],
+    ),
+    E0Narrative,
+    spec.id,
+    spec.concept_ids,
+  )
 }
 
 ///|
-/// 穩定字串雜湊（FNV-1a 32 位），用於決定性索引選取。
-pub fn stable_hash(s : String) -> Int32 {
-  let mut h : Int32 = 0x811C9DC5
-  for i = 0; i < s.length(); i = i + 1 {
-    h = h ^ s[i].to_int()
-    h = (h * 16777619) & 0xFFFFFFFF
-  }
-  h
-}
-
-///|
-/// 各域「憑證池」：取自該域既有的 examples / suite 輸出。
-pub fn domain_certs(domain : String, rf : RegFile16) -> Array[Cert] {
-  let out : Array[Cert] = []
-  let pairs : Array[(String, Cert)] = match domain {
-    "proof" => round12_pairs()
+/// 各域「具名憑證清單」：`(案例名, Cert)`，全部取自**既有**輸出。
+pub fn domain_pairs(domain : String, rf : RegFile16) -> Array[(String, Cert)] {
+  match domain {
+    "proof" => round12_methods()
     "algebra" => round14_methods()
-    "logic" => k3_theorem_suite(rf).map(fn(c) { ("", c) })
+    "logic" => zip_unnamed(k3_theorem_suite(rf))
     "verif" => round8_examples(rf)
-    "control" => round6_pairs(rf)
+    "control" => extension_theorems6(rf)
     "reach" => round9_examples(rf)
-    "info_causal" => entropy_theorem_suite(rf).map(fn(c) { ("", c) })
+    "info_causal" => zip_unnamed(entropy_theorem_suite(rf))
     "neural_merge" => round10_examples(rf)
     "agent_gov" => round11_examples(rf)
     _ => []
   }
-  for (_, c) in pairs {
-    out.push(c)
+}
+
+///|
+/// 無名套件 → 以序號造名（僅供 `suite:` 查找的域用；不參與隨機挑選）。
+pub fn zip_unnamed(certs : Array[Cert]) -> Array[(String, Cert)] {
+  let out : Array[(String, Cert)] = []
+  let mut i = 0
+  for c in certs {
+    out.push(("#" + i.to_string(), c))
+    i = i + 1
   }
   out
-}
-
-///|
-/// `round12_methods` 為 `Array[(String, Cert)]`（r_examples12.mbt）。
-pub fn round12_pairs() -> Array[(String, Cert)] {
-  round12_methods()
-}
-
-///|
-/// 控制域憑證池：round6 擴充定理（既有，`r_report6.mbt`）。
-pub fn round6_pairs(rf : RegFile16) -> Array[(String, Cert)] {
-  extension_theorems6(rf)
 }
 
 ///|

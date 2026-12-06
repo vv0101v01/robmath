@@ -62,7 +62,6 @@ pub(all) struct ActionSpec {
   /// 預估耗時（毫秒）
   cost_ms : Int32
   /// 整數參數預設值（保留給需要 `Int32` 參數的定理）
-  int_arg : Int32
   /// 巨集的子動作 ID（`Macro` 用）
   sub_actions : Array[String]
 }
@@ -105,7 +104,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: [],
       cli: "proof-status",
       cost_ms: 1,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -120,7 +118,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: [],
       cli: "round13",
       cost_ms: 1,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -135,7 +132,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: [],
       cli: "round13",
       cost_ms: 1,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -150,7 +146,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: [],
       cli: "",
       cost_ms: 1,
-      int_arg: 0,
       sub_actions: [],
     },
     // ===== dom.algebra（L2，7 個，E3）=====
@@ -166,7 +161,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["46"],
       cli: "round14",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -181,7 +175,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["47"],
       cli: "round14",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -196,7 +189,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["46"],
       cli: "round12",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -211,7 +203,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["76"],
       cli: "round14",
       cost_ms: 3,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -226,7 +217,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["19", "22"],
       cli: "round12",
       cost_ms: 3,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -241,7 +231,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["135"],
       cli: "round14",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -252,11 +241,10 @@ pub fn domain_actions() -> Array[ActionSpec] {
       signature: "()",
       tier: E2OutwardIv,
       kind: TheoremRf,
-      fn_name: "",
+      fn_name: "theorem_lipschitz_interval",
       concept_ids: ["79", "80"],
       cli: "round12",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     // ===== dom.logic（L3，10 個）=====
@@ -268,11 +256,10 @@ pub fn domain_actions() -> Array[ActionSpec] {
       signature: "()",
       tier: E1BoundedTest,
       kind: Theorems,
-      fn_name: "",
+      fn_name: "theorem_involution",
       concept_ids: ["01"],
       cli: "logic",
       cost_ms: 1,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -287,7 +274,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["02"],
       cli: "logic",
       cost_ms: 1,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -302,7 +288,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["03"],
       cli: "logic",
       cost_ms: 1,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -317,7 +302,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["52", "53"],
       cli: "round6",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -332,7 +316,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["28", "29"],
       cli: "temp28",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -347,7 +330,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["30"],
       cli: "temp28",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -362,7 +344,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["79"],
       cli: "round7",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -377,7 +358,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["80"],
       cli: "round7",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -392,7 +372,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["10"],
       cli: "bb5",
       cost_ms: 1,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -407,7 +386,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["61"],
       cli: "round6",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     // ===== dom.verif（L3，10 個）=====
@@ -423,7 +401,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["90"],
       cli: "round14",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -438,7 +415,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["79", "82"],
       cli: "round14",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -453,7 +429,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["37"],
       cli: "round12",
       cost_ms: 3,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -468,7 +443,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["88"],
       cli: "round12",
       cost_ms: 3,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -483,7 +457,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["89"],
       cli: "round12",
       cost_ms: 3,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -498,7 +471,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["37", "89"],
       cli: "round14",
       cost_ms: 3,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -513,7 +485,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["79"],
       cli: "arch5",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -528,7 +499,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["82"],
       cli: "round12",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -543,7 +513,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["46", "100"],
       cli: "arch5",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -558,7 +527,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["47", "48", "101"],
       cli: "arch5",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     // ===== dom.control（L4，10 個）=====
@@ -574,7 +542,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["04", "05", "06"],
       cli: "report",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -589,7 +556,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["19", "20", "21"],
       cli: "lyap19",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -604,7 +570,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["70", "71", "72"],
       cli: "round7",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -619,7 +584,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["22", "23", "24"],
       cli: "cbf22",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -634,7 +598,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["73", "74", "75"],
       cli: "round7",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -649,7 +612,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["25", "26", "27"],
       cli: "hinf25",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -664,7 +626,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["76", "77", "78"],
       cli: "round7",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -679,7 +640,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["13"],
       cli: "feasible",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -694,7 +654,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["14", "64"],
       cli: "pareto",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -709,7 +668,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["57"],
       cli: "round6",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     // ===== dom.reach（L4，8 個）=====
@@ -725,7 +683,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["31"],
       cli: "zono31",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -740,7 +697,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["83", "84"],
       cli: "round7",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -755,7 +711,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["32"],
       cli: "reach34",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -770,7 +725,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["33"],
       cli: "reach34",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -785,7 +739,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["34", "35", "36"],
       cli: "reach34",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -800,7 +753,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["15", "37", "38", "39"],
       cli: "inv37",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -815,7 +767,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["40", "41", "42"],
       cli: "lip40",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -830,7 +781,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["91", "92", "102"],
       cli: "round8",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     // ===== dom.info_causal（L5，10 個）=====
@@ -846,7 +796,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["07", "08", "09"],
       cli: "entropy",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -856,12 +805,11 @@ pub fn domain_actions() -> Array[ActionSpec] {
       title: "高維熵域不等式（Ingleton/ZY）",
       signature: "()",
       tier: E1BoundedTest,
-      kind: TheoremRf,
-      fn_name: "",
+      kind: Theorems,
+      fn_name: "theorem_ingleton_not_shannon",
       concept_ids: ["12"],
       cli: "entropy",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -876,7 +824,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["16", "17", "18"],
       cli: "info16",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -891,7 +838,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["67", "68"],
       cli: "round6",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -901,12 +847,11 @@ pub fn domain_actions() -> Array[ActionSpec] {
       title: "InfoNCE 有限字母表精確期望",
       signature: "()",
       tier: E1BoundedTest,
-      kind: Theorems,
-      fn_name: "",
+      kind: TheoremRf,
+      fn_name: "theorem_f_mutual_info",
       concept_ids: ["69"],
       cli: "round9",
       cost_ms: 1,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -921,7 +866,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["43", "44", "45"],
       cli: "risk43",
       cost_ms: 3,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -932,11 +876,10 @@ pub fn domain_actions() -> Array[ActionSpec] {
       signature: "()",
       tier: E1BoundedTest,
       kind: TheoremRf,
-      fn_name: "",
+      fn_name: "theorem_risk_coverage",
       concept_ids: ["93", "94", "95"],
       cli: "round8",
       cost_ms: 3,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -951,7 +894,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["49"],
       cli: "causal49",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -966,7 +908,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["50"],
       cli: "causal49",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -981,7 +922,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["51", "96", "97", "98"],
       cli: "causal49",
       cost_ms: 3,
-      int_arg: 0,
       sub_actions: [],
     },
     // ===== dom.neural_merge（L6，10 個）=====
@@ -997,7 +937,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["103", "104", "106"],
       cli: "round10",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1012,7 +951,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["104", "105"],
       cli: "round10",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1027,7 +965,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["107", "117"],
       cli: "round10",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1042,7 +979,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["112", "113"],
       cli: "round10",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1057,7 +993,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["107"],
       cli: "round10",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1072,7 +1007,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["117"],
       cli: "round10",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1087,7 +1021,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["108", "116", "118", "119"],
       cli: "round10",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1102,7 +1035,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["110"],
       cli: "round10",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1117,7 +1049,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["111"],
       cli: "round10",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1132,7 +1063,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["114"],
       cli: "round10",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     // ===== dom.agent_gov（L7，11 個）=====
@@ -1148,7 +1078,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["124"],
       cli: "round11",
       cost_ms: 4,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1163,7 +1092,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["125"],
       cli: "round11",
       cost_ms: 3,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1178,7 +1106,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["132"],
       cli: "round11",
       cost_ms: 3,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1193,7 +1120,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["136"],
       cli: "round11",
       cost_ms: 3,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1208,7 +1134,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["133"],
       cli: "round11",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1223,7 +1148,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["128"],
       cli: "round11",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1238,7 +1162,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["126"],
       cli: "round11",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1253,7 +1176,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["131"],
       cli: "round11",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1268,7 +1190,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["137"],
       cli: "round11",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1283,7 +1204,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["134"],
       cli: "round11",
       cost_ms: 3,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1298,7 +1218,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["135"],
       cli: "round11",
       cost_ms: 3,
-      int_arg: 0,
       sub_actions: [],
     },
     // ===== 名詞補覆蓋（01–137 全可達所需的剩餘名詞域）=====
@@ -1314,7 +1233,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["06"],
       cli: "report",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1329,7 +1247,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["58", "59", "60"],
       cli: "round6",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1344,7 +1261,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["54"],
       cli: "round6",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1359,7 +1275,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["62", "63"],
       cli: "round6",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1374,7 +1289,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["65", "66"],
       cli: "round6",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1385,11 +1299,10 @@ pub fn domain_actions() -> Array[ActionSpec] {
       signature: "()",
       tier: E1BoundedTest,
       kind: TheoremRf,
-      fn_name: "",
+      fn_name: "theorem_forward_backward",
       concept_ids: ["85", "86", "87"],
       cli: "round8",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1400,11 +1313,10 @@ pub fn domain_actions() -> Array[ActionSpec] {
       signature: "()",
       tier: E1BoundedTest,
       kind: TheoremRf,
-      fn_name: "",
+      fn_name: "theorem_refinement_subtyping",
       concept_ids: ["90", "99"],
       cli: "round8",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1419,7 +1331,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["121", "122", "127"],
       cli: "round11",
       cost_ms: 3,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1434,7 +1345,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["109", "115"],
       cli: "round10",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1449,7 +1359,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["108", "116", "118"],
       cli: "round10",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1464,7 +1373,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["120", "130"],
       cli: "round11",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1479,7 +1387,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["129"],
       cli: "round11",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1494,7 +1401,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["11"],
       cli: "reach",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1509,7 +1415,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["55", "56"],
       cli: "round6",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1524,7 +1429,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["81"],
       cli: "round7",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1539,7 +1443,6 @@ pub fn domain_actions() -> Array[ActionSpec] {
       concept_ids: ["123"],
       cli: "round11",
       cost_ms: 3,
-      int_arg: 0,
       sub_actions: [],
     },
   ]
@@ -1567,7 +1470,6 @@ pub fn macro_actions() -> Array[ActionSpec] {
       concept_ids: ["19", "20", "21", "37"],
       cli: "",
       cost_ms: 8,
-      int_arg: 0,
       sub_actions: ["ctrl.lyap_family", "alg.sos_search", "verif.inv_loop"],
     },
     {
@@ -1582,7 +1484,6 @@ pub fn macro_actions() -> Array[ActionSpec] {
       concept_ids: ["46", "47"],
       cli: "",
       cost_ms: 6,
-      int_arg: 0,
       sub_actions: ["alg.sturm_roots", "alg.resultant", "alg.discriminant"],
     },
     {
@@ -1597,7 +1498,6 @@ pub fn macro_actions() -> Array[ActionSpec] {
       concept_ids: ["73", "31", "30"],
       cli: "",
       cost_ms: 8,
-      int_arg: 0,
       sub_actions: ["ctrl.cbf_qp_filter", "reach.zonotope", "logic.stl_robust"],
     },
     {
@@ -1612,7 +1512,6 @@ pub fn macro_actions() -> Array[ActionSpec] {
       concept_ids: ["90", "79", "88"],
       cli: "",
       cost_ms: 8,
-      int_arg: 0,
       sub_actions: ["verif.static_dep", "verif.abs_interp", "verif.k_ind_bmc"],
     },
     {
@@ -1627,7 +1526,6 @@ pub fn macro_actions() -> Array[ActionSpec] {
       concept_ids: ["50", "111", "93"],
       cli: "",
       cost_ms: 9,
-      int_arg: 0,
       sub_actions: [
         "causal.tsls_iv", "nn.calibrate_ece_temp", "risk.selective_abstain",
       ],
@@ -1644,7 +1542,6 @@ pub fn macro_actions() -> Array[ActionSpec] {
       concept_ids: ["112", "107", "117", "119", "135", "111"],
       cli: "",
       cost_ms: 14,
-      int_arg: 0,
       sub_actions: [
         "nn.subspace_merge", "nn.fisher_merge", "nn.loss_barrier", "nn.weight_entropy",
         "gov.neg_transfer", "nn.calibrate_ece_temp",
@@ -1662,7 +1559,6 @@ pub fn macro_actions() -> Array[ActionSpec] {
       concept_ids: ["43", "44", "45", "93", "94", "95"],
       cli: "",
       cost_ms: 9,
-      int_arg: 0,
       sub_actions: ["risk.conformal_cov", "risk.selective_abstain"],
     },
     {
@@ -1677,7 +1573,6 @@ pub fn macro_actions() -> Array[ActionSpec] {
       concept_ids: ["28", "29", "30", "79"],
       cli: "",
       cost_ms: 6,
-      int_arg: 0,
       sub_actions: ["logic.ltl_ctl", "logic.stl_robust", "logic.dl_box"],
     },
     {
@@ -1692,7 +1587,6 @@ pub fn macro_actions() -> Array[ActionSpec] {
       concept_ids: ["31", "32", "15", "37"],
       cli: "",
       cost_ms: 6,
-      int_arg: 0,
       sub_actions: ["reach.zonotope", "reach.hj_grid", "reach.inv_kernel"],
     },
     {
@@ -1707,7 +1601,6 @@ pub fn macro_actions() -> Array[ActionSpec] {
       concept_ids: ["07", "08", "12"],
       cli: "",
       cost_ms: 5,
-      int_arg: 0,
       sub_actions: ["info.cond_entropy", "info.entropy_cone"],
     },
     {
@@ -1722,7 +1615,6 @@ pub fn macro_actions() -> Array[ActionSpec] {
       concept_ids: ["124", "125", "132", "136"],
       cli: "",
       cost_ms: 12,
-      int_arg: 0,
       sub_actions: [
         "gov.session_resume", "gov.audit_policy", "gov.guarded_plan", "gov.contract_wp",
       ],
@@ -1739,7 +1631,6 @@ pub fn macro_actions() -> Array[ActionSpec] {
       concept_ids: ["46", "47"],
       cli: "",
       cost_ms: 4,
-      int_arg: 0,
       sub_actions: ["proof.check_gate", "alg.sturm_roots", "alg.sos_search"],
     },
     {
@@ -1754,7 +1645,6 @@ pub fn macro_actions() -> Array[ActionSpec] {
       concept_ids: ["90", "79"],
       cli: "",
       cost_ms: 5,
-      int_arg: 0,
       sub_actions: ["verif.static_dep", "verif.abs_interp", "proof.check_gate"],
     },
     {
@@ -1769,7 +1659,6 @@ pub fn macro_actions() -> Array[ActionSpec] {
       concept_ids: ["107", "119", "40"],
       cli: "",
       cost_ms: 8,
-      int_arg: 0,
       sub_actions: [
         "nn.fisher_merge", "nn.weight_entropy", "reach.lipschitz_bound",
       ],
@@ -1786,7 +1675,6 @@ pub fn macro_actions() -> Array[ActionSpec] {
       concept_ids: [],
       cli: "suite",
       cost_ms: 30,
-      int_arg: 0,
       sub_actions: ["proof.check_gate", "alg.sturm_roots", "verif.static_dep"],
     },
   ]
@@ -1813,7 +1701,6 @@ pub fn meta_actions() -> Array[ActionSpec] {
       concept_ids: [],
       cli: "",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1828,7 +1715,6 @@ pub fn meta_actions() -> Array[ActionSpec] {
       concept_ids: [],
       cli: "agent-weights",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1843,7 +1729,6 @@ pub fn meta_actions() -> Array[ActionSpec] {
       concept_ids: ["124"],
       cli: "",
       cost_ms: 1,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1858,7 +1743,6 @@ pub fn meta_actions() -> Array[ActionSpec] {
       concept_ids: ["61"],
       cli: "",
       cost_ms: 1,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1873,7 +1757,6 @@ pub fn meta_actions() -> Array[ActionSpec] {
       concept_ids: [],
       cli: "proof-status",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
     {
@@ -1888,7 +1771,6 @@ pub fn meta_actions() -> Array[ActionSpec] {
       concept_ids: [],
       cli: "suite",
       cost_ms: 2,
-      int_arg: 0,
       sub_actions: [],
     },
   ]
@@ -1900,9 +1782,6 @@ pub fn meta_actions() -> Array[ActionSpec] {
 
 ///|
 /// 動作總數。
-pub fn action_count(specs : Array[ActionSpec]) -> Int32 {
-  specs.length()
-}
 
 ///|
 /// 名詞 ID → 覆蓋它的動作 ID 清單。

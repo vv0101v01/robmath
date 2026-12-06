@@ -242,6 +242,8 @@ pub fn layer_evidence_weight(layer : String) -> (Double, String) {
 /// 產生權重快照與驗證報告。回傳 `(節點數, Σscore, 是否通過)`。
 pub fn generate_weights() -> (Int32, Double, Bool) raise @fs.IOError {
   let kb = @fs.read_file_to_string("agent/kb.json")
+  let stats_raw = @fs.read_file_to_string("agent/graph_stats.json")
+  let repo_commit = json_str(stats_raw, "repo_commit")
   let toml = @toml.parse_toml(@fs.read_file_to_string("agent/weights.toml"))
   let fns = load_kb_fns(kb)
   let n = fns.length()
@@ -430,7 +432,7 @@ pub fn generate_weights() -> (Int32, Double, Bool) raise @fs.IOError {
   let cgap = @toml.toml_float(toml, "concept_weight:gap")
   let buf = StringBuilder()
   buf.write_string("{\n  \"schema\": \"robmath-weights/1.0\",\n")
-  buf.write_string("  \"repo_commit\": \"c8bda6a\",\n")
+  buf.write_string("  \"repo_commit\": \"" + repo_commit + "\",\n")
   buf.write_string(
     "  \"coefficients\": {\"evidence\": " +
     fmt_d(l_ev) +
@@ -448,6 +450,11 @@ pub fn generate_weights() -> (Int32, Double, Bool) raise @fs.IOError {
   )
   buf.write_string("  \"nodes\": [\n")
   let mut sum_score = 0.0
+  // 四來源分解累加（規劃書 Phase 2：全域 PR / 查詢局部 PPR / @rt 接地度 / Cert 裕度）
+  let mut src_global = 0.0
+  let mut src_query = 0.0
+  let mut src_rt = 0.0
+  let mut src_margin = 0.0
   for i = 0; i < n; i = i + 1 {
     let f = fns[i]
     let (w_ev, tier_label) = layer_evidence_weight(f.layer)
@@ -493,6 +500,10 @@ pub fn generate_weights() -> (Int32, Double, Bool) raise @fs.IOError {
       l_ma * w_ma +
       l_le * w_le
     sum_score = sum_score + score
+    src_global = src_global + l_st * (g_share * prg)
+    src_query = src_query + l_st * (q_share * prg)
+    src_rt = src_rt + l_co * (cx * xmod)
+    src_margin = src_margin + l_ma * w_ma
     if i > 0 {
       buf.write_string(",\n")
     }
@@ -536,6 +547,17 @@ pub fn generate_weights() -> (Int32, Double, Bool) raise @fs.IOError {
   rep.write_string("  \"sum_score\": " + fmt_d(sum_score) + ",\n")
   rep.write_string(
     "  \"coefficients_ok\": " + (if ok { "true" } else { "false" }) + ",\n",
+  )
+  rep.write_string(
+    "  \"sources\": {\"global_pr\": " +
+    fmt_d(src_global) +
+    ", \"query_ppr\": " +
+    fmt_d(src_query) +
+    ", \"rt_grounding\": " +
+    fmt_d(src_rt) +
+    ", \"cert_margin\": " +
+    fmt_d(src_margin) +
+    "},\n",
   )
   rep.write_string("  \"message\": \"" + jesc(msg) + "\"\n}\n")
   @fs.write_string_to_file("agent/weights_report.json", rep.to_string())

@@ -1,6 +1,6 @@
 # `agent/`：可驗證智能體的地基層（Phase 0–4）
 
-本目錄是「把 1,377 個函式、137 個數學名詞、16 條形式契約編譯成
+本目錄是「把 1,374 個函式、137 個數學名詞、16 條形式契約編譯成
 **可路由、可審計的知識圖與動作空間**」的產出位置。全部檔案皆由純 MoonBit 工具
 `moon run tools` 生成，**沒有一行手寫 JSON**。
 
@@ -8,10 +8,10 @@
 
 | 檔案 | 生成器 | 內容 |
 |---|---|---|
-| `kb.json` | `moon run tools -- agent-kb` | 知識圖：168 個檔案節點（分 15 層）、1,377 個函式節點、137 個名詞節點、12 類有向邊 |
+| `kb.json` | `moon run tools -- agent-kb` | 知識圖：170 個檔案節點（分 15 層）、1,374 個函式節點、137 個名詞節點、12 類有向邊 |
 | `graph_stats.json` | 同上 | 對帳統計（檔案/函式/名詞/各類邊數/各層檔案數） |
 | `weights.toml` | **手寫**（受 CI 驗證） | 雙軌係數、證據級距、pinned 清單、Conformal 參數 |
-| `weights_snapshot.json` | `moon run tools -- agent-weights` | 1,377 個函式節點的 `(w_struct, w_evid, w_concept, w_margin, w_rel, w_learn, score)` 快照 |
+| `weights_snapshot.json` | `moon run tools -- agent-weights` | 1,374 個函式節點的 `(w_struct, w_evid, w_concept, w_margin, w_rel, w_learn, score)` 快照 |
 | `weights_report.json` | 同上 | 四條硬斷言的驗證結果 |
 | `actions.json` | `moon run tools -- agent-actions` | Phase 3 動作空間：117 動作（96 Tier-1 / 15 巨集 / 6 元動作）、137/137 名詞覆蓋、每動作的等級/簽名/實作函式 |
 
@@ -45,17 +45,17 @@ moon run tools -- check-layers             # 模組級 SCC = 0
 moon run cli -- agent-weights --check      # 雙軌權重硬斷言
 moon run tools -- agent-actions            # 動作空間 + 閘門（Phase 3）
 moon run cli -- agent-actions --check      # 137/137 可達、96/96 執行、決定性
-moon run cli -- agent-selftest             # System-2 端到端 19 條（Phase 4）
+moon run cli -- agent-selftest             # System-2 端到端 22 條（Phase 4）
 ```
 
 最新結果：
 
 ```
-agent-kb check PASS: files=168 functions=1377 concepts=137 strict_edges=2319
-check-layers PASS: files=94 cross_file_edges=1179 reverse_layer_edges=34 nontrivial_scc=0
+agent-kb check PASS: files=170 functions=1374 concepts=137 strict_edges=2328
+check-layers PASS: files=94 cross_file_edges=1185 reverse_layer_edges=34 nontrivial_scc=0
 agent-weights PASS: l_e=0.32 l_l=0.10 (Σλ=1.00)
 agent-actions PASS: tier1=96 macros=15 meta=6 reach=100% concepts=137/137 executed=96/96 nondeterministic=0 uncovered=0
-agent-selftest: 19 / 19 PASS
+agent-selftest: 22 / 22 PASS
 moon test --target wasm: 251/251
 ```
 

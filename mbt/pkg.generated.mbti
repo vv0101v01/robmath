@@ -36,8 +36,6 @@ pub fn accum_variance_cert11() -> Cert
 
 pub fn accum_variance_mc11(Double, Int32, Int32, UInt64) -> Double
 
-pub fn action_count(Array[ActionSpec]) -> Int32
-
 pub fn actions_in_domain(Array[ActionSpec], String) -> Array[ActionSpec]
 
 pub fn adaptive_selective_ucb(@rt.RegFile16, Array[Double], Double) -> Result[(Double, Double, Double, @rt.SigmaPair), String]
@@ -436,9 +434,9 @@ pub fn dlist_predict11(DecisionList11, Array[Double]) -> Double
 
 pub fn domain_actions() -> Array[ActionSpec]
 
-pub fn domain_certs(String, @rt.RegFile16) -> Array[Cert]
-
 pub fn domain_ids() -> Array[String]
+
+pub fn domain_pairs(String, @rt.RegFile16) -> Array[(String, Cert)]
 
 pub fn dominates(Array[Double], Array[Double]) -> Bool
 
@@ -838,7 +836,7 @@ pub fn jacobian_fd10((Array[Double]) -> Array[Double], Array[Double], Double) ->
 
 pub fn joint_transpose(@rt.JointDist) -> @rt.JointDist
 
-pub fn json_get_str(String, String) -> String
+pub fn json_field_str(String, String) -> String
 
 pub fn k33_graph11() -> (Array[Int32], Array[Int32])
 
@@ -1103,6 +1101,8 @@ pub fn mv_odot(@rt.RegFile16, Double, Double) -> Result[Double, String]
 pub fn mv_oplus(@rt.RegFile16, Double, Double) -> Result[Double, String]
 
 pub fn nagumo_check(@rt.RegFile16, @rt.Polytope, Array[Double], Array[Double], Double) -> Result[Unit, Int32]
+
+pub fn named_cert(String, @rt.RegFile16, String) -> Cert?
 
 pub fn near(Double, Double, Double) -> Bool
 
@@ -1456,13 +1456,9 @@ pub fn round11_examples(@rt.RegFile16) -> Array[(String, Cert)]
 
 pub fn round12_methods() -> Array[(String, Cert)]
 
-pub fn round12_pairs() -> Array[(String, Cert)]
-
 pub fn round14_method_count() -> Int32
 
 pub fn round14_methods() -> Array[(String, Cert)]
-
-pub fn round6_pairs(@rt.RegFile16) -> Array[(String, Cert)]
 
 pub fn round8_examples(@rt.RegFile16) -> Array[(String, Cert)]
 
@@ -1705,8 +1701,6 @@ pub fn sqrt_rq14(RQ) -> RQ?
 pub fn ssv_2x2_exact(@rt.RegFile16, @rt.Mat) -> Result[(Double, Double, Double, Array[Double]), String]
 
 pub fn ssv_d_scale_minimize(@rt.RegFile16, @rt.Mat, Int32) -> Result[(Double, Double), String]
-
-pub fn stable_hash(String) -> Int32
 
 pub fn state_space_bound14(Array[Int32], Int32) -> Int32
 
@@ -2326,6 +2320,8 @@ pub fn zero_shot_engine11(Int32, Array[Array[Int32]], Array[Double], (Double, Do
 
 pub fn zero_shot_graph_cert11() -> Cert
 
+pub fn zip_unnamed(Array[Cert]) -> Array[(String, Cert)]
+
 pub fn zocbf_filter(@rt.RegFile16, Double, Double, Double, Double) -> Result[(Double, Double), String]
 
 pub fn zono_area_2d(@rt.Zonotope) -> Double
@@ -2397,7 +2393,6 @@ pub(all) struct ActionSpec {
   concept_ids : Array[String]
   cli : String
   cost_ms : Int32
-  int_arg : Int32
   sub_actions : Array[String]
 }
 
@@ -2465,7 +2460,6 @@ pub(all) struct BeliefMachine {
   turn : Int32
   saw_conflict : Bool
 }
-pub fn BeliefMachine::eq(Self, Self) -> Bool
 pub fn BeliefMachine::honest(Self) -> Bool
 pub fn BeliefMachine::new() -> Self
 pub fn BeliefMachine::observe(Self, B4) -> Self

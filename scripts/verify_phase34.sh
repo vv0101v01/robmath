@@ -26,7 +26,7 @@ echo
 
 # ── Phase 3：動作空間 ──
 step "moon check --deny-warn"            moon check --deny-warn
-step "kb 重建（168 檔案 / 137 名詞）"     moon run tools -- agent-kb
+step "kb 重建（170 檔案 / 137 名詞）"     moon run tools -- agent-kb
 step "kb 對帳（嚴格邊 ≥ 2000）"          moon run tools -- agent-kb --check
 step "權重快照重建"                       moon run tools -- agent-weights
 step "agent-actions 生成 + 閘門"          moon run tools -- agent-actions
@@ -53,7 +53,7 @@ else
 fi
 
 # ── Phase 4：System-2 智能體 ──
-step "agent-selftest（19 項端到端契約）" moon run cli -- agent-selftest
+step "agent-selftest（22 項端到端契約）" moon run cli -- agent-selftest
 step "agent-ask 正向（E4 驗證通過）"      moon run cli -- agent-ask 證明 Lyapunov 穩定
 
 # agent-rpc 單點 NDJSON：三行輸入 → 三行 JSON，且第 2/3 行必須 accepted=false

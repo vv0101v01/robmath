@@ -116,8 +116,8 @@ pub fn build_docs(kb_raw : String, weights_raw : String) -> Array[Doc] {
 
 ///|
 /// 從 `kb.json` 的 `functions` 段抽 `(id, name, file)`。
-/// 注意：`kb.json` 為壓縮輸出（`{"id":"..."` 無空白）；分隔符不同會使
-/// 解析失敗而靜默回空陣列——此處以 `json_get_str` 的空格容錯兜底。
+/// 注意：`kb.json` 為壓縮輸出（`{"id":"..."` 無空白）；解析器共用
+/// `r_agent_kb::json_field_str`（只認 `"k":"v"` 這一種形狀）。
 pub fn load_functions_from_kb(
   kb_raw : String,
 ) -> Array[(String, String, String)] {
@@ -136,9 +136,9 @@ pub fn load_functions_from_kb(
           None => kb_raw.length()
         }
         let obj = kb_raw[start:end].to_owned()
-        let id = json_get_str(obj, "id")
-        let name = json_get_str(obj, "name")
-        let file = json_get_str(obj, "file")
+        let id = json_field_str(obj, "id")
+        let name = json_field_str(obj, "name")
+        let file = json_field_str(obj, "file")
         if id.length() > 0 {
           out.push((id, name, file))
         }
@@ -148,28 +148,6 @@ pub fn load_functions_from_kb(
     }
   }
   out
-}
-
-///|
-/// 寬鬆 JSON 字串欄位提取（允許 `"k": "v"` 與 `"k":"v"` 兩種空格）。
-pub fn json_get_str(raw : String, key : String) -> String {
-  let pat_a = "\"" + key + "\": \""
-  let pat_b = "\"" + key + "\":\""
-  let pat = match raw.find(pat_a) {
-    Some(_) => pat_a
-    None => pat_b
-  }
-  match raw.find(pat) {
-    Some(i) => {
-      let start = i + pat.length()
-      let tail = raw[start:].to_owned()
-      match tail.find("\"") {
-        Some(q) => raw[start:start + q].to_owned()
-        None => ""
-      }
-    }
-    None => ""
-  }
 }
 
 ///|

@@ -646,10 +646,11 @@ pub fn repo_files() -> Array[String] {
     "toml/moon.pkg",
     // L8f 敘事記憶
      "AGENTS.md", "README.mbt.md", "docs/auto_report.md", "docs/functions.md", "docs/requirements.md",
-    "docs/status.md", "report.md", "report2.md", "report3.md", "report4.md", "report5.md",
-    "report6.md", "report7.md", "report8.md", "report9.md", "report10.md", "report11.md",
-    "report12.md", "report13.md", "report14.md", "agent/README.md", "agent/weights.toml",
-    "agent/kb.json", "agent/graph_stats.json", "agent/weights_snapshot.json", "agent/weights_report.json",
+    "docs/status.md", "docs/plan/robmath_weighted_agent_llm_plan.md", "docs/status.md",
+    "report.md", "report2.md", "report3.md", "report4.md", "report5.md", "report6.md",
+    "report7.md", "report8.md", "report9.md", "report10.md", "report11.md", "report12.md",
+    "report13.md", "report14.md", "agent/README.md", "agent/weights.toml", "agent/kb.json",
+    "agent/graph_stats.json", "agent/weights_snapshot.json", "agent/weights_report.json",
     // L8g
      ".githooks/README.md", ".githooks/pre-commit", ".github/workflows/stable_check.yml",
   ]

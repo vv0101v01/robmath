@@ -18,7 +18,7 @@ pub fn rpc_handle_line(
   rf : RegFile16,
   line : String,
 ) -> String {
-  let q = json_get_str(line, "q")
+  let q = json_field_str(line, "q")
   if q.length() == 0 {
     // 允許無鍵裸字串（REPL 友善）
     let cmd = trim_space(line)

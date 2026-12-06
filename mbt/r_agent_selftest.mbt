@@ -191,6 +191,46 @@ pub fn selftest_all(
       "失敗後不降級為「假裝成功」",
     ),
   )
+  // ---- r_agent11 原語直測（規劃書 Phase 4 ①）----
+  let c1 : Contract11 = {
+    pre: fn(x) { x >= -1.0 && x <= 1.0 },
+    f: fn(x) { x * x },
+    post: fn(x, y) { y >= 0.0 && (y - x * x).abs() <= 1.0e-12 },
+  }
+  // G4：契約組合後仍無反例（compose_contracts11 + check_contract11）
+  let composed = compose_contracts11(c1, c1)
+  let bad = check_contract11(composed, -1.0, 1.0, 500)
+  out.push(
+    check(
+      "G4.compose_contracts",
+      bad == 0,
+      "組合契約在 500 樣本上反例 " +
+      bad.to_string() +
+      "（要求 0）",
+    ),
+  )
+  // G5：weakest_pre11 掃描落於定義域
+  let wp = weakest_pre11(-1.0, 1.0, 10)
+  out.push(
+    check(
+      "G5.weakest_pre",
+      wp >= -1.0 && wp <= 1.0,
+      "最弱前置掃描回 " + wp.to_string() + "（須落於 [-1,1]）",
+    ),
+  )
+  // G6：runtime_guard11 分割正確（接受 = 前置內、拒絕 = 前置外）
+  let (gacc, grej) = runtime_guard11(c1, [-2.0, 0.5, 3.0])
+  out.push(
+    check(
+      "G6.runtime_guard_split",
+      gacc == 1 && grej == 2,
+      "護欄分割 acc=" +
+      gacc.to_string() +
+      " rej=" +
+      grej.to_string() +
+      "（要求 1/2）",
+    ),
+  )
   let mut bm = BeliefMachine::new()
   bm = bm.observe(B4::T)
   bm = bm.observe(B4::F)

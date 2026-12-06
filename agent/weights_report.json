@@ -1,7 +1,8 @@
 {
   "schema": "robmath-weights-check/1.0",
-  "nodes": 1377,
-  "sum_score": 476.693,
+  "nodes": 1374,
+  "sum_score": 476.143,
   "coefficients_ok": true,
+  "sources": {"global_pr": 97.823, "query_ppr": 65.215, "rt_grounding": 0.214, "cert_margin": 48.090},
   "message": "Σλ=1.00 evidence=0.320 learn=0.100 tiers=0.20/0.50/0.70/0.85/1.00"
 }

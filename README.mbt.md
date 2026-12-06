@@ -2,7 +2,7 @@
 
 > **第九輪審計更正：** 本文件保留當時結果；下文「全部解除」「精確／健全證書」等字樣不能解讀為一般性或浮點舍入認證。各項仍有的前提、限制和修正請以 [report9.md](report9.md) 為準。
 >
-> **目前數字一律以 [`docs/status.md`](docs/status.md) 為準**（單一真實來源；各輪報告內文數字為該輪歷史快照）。
+> **目前數字一律以 [`docs/status.md`](docs/status.md) 為準**（各輪報告內文數字為該輪歷史快照）。
 >
 > **第十二輪更新（2026-12-06）：** 新增 [report12.md](report12.md)：以 13 種方法（抽象解譯／CEGIS、k‑歸納／BMC、**對外舍入區間算術**、Sturm／o‑極小性、SOS 與正性定理、符號執行／concolic、契約與變量、精化／餘歸納、耦合／Lovász 局部引理、屬性測試與模型測試、比較原理、非標準分析轉移原理片段、第二動差法）逐條處理第 2–11 回合的已知限制，並明確列出 **6 項仍未打通**（U1–U6）。定理套件由 226 增至 **239/239**，白箱測試四後端 **177/177**。
 
@@ -41,7 +41,7 @@
 
 > **一句話**：本專案目前整理 **137 個**「關於計算」的數學名詞（01–68 的基礎專題見 [`report2.md`](report2.md)–[`report6.md`](report6.md)，69–102 見 [`report7.md`](report7.md)/[`report8.md`](report8.md)，103–119 見 [`report10.md`](report10.md)，120–137 見 [`report11.md`](report11.md)），逐項給出**計算機表示 → 數學定義 → 演算法 → 可執行案例**，
 > 以 MoonBit 實作並使用 RoB 執行期 `vv0101v01/rob/src/rt`；數值證書有明確前提，測試通過不等於一般形式化證明。
-> 定理案例套件 **260/260**（其中 **16 條**由 `moon prove` 機械證明、**5 條**為第十四輪方法憑證）；`moon check --deny-warn` 零警告零錯誤；wasm 後端測試 **251/251**（依成本約束不再跑四後端矩陣）；文件抽取 **1377 個公開函式**（[`docs/functions.md`](docs/functions.md)）；智能體動作空間 **117 動作 / 137 名詞 100% 可達**（[`agent/actions.json`](agent/actions.json)）。
+> 定理案例套件 **260/260**（其中 **16 條**由 `moon prove` 機械證明、**5 條**為第十四輪方法憑證）；`moon check --deny-warn` 零警告零錯誤；wasm 後端測試 **251/251**（依成本約束不再跑四後端矩陣）；文件抽取 **1374 個公開函式**（[`docs/functions.md`](docs/functions.md)）；智能體動作空間 **117 動作 / 137 名詞 100% 可達**（[`agent/actions.json`](agent/actions.json)）。
 >
 > 環境：`moon 0.1.20261126` / `moonc v1.0.0-rc1+3c0520448`（MoonBit 1.0-RC）。`cli bb5` 仍可重跑 S(5)=47,176,870 步；完整總報告由 `moon run cli -- report` 產生。
 
@@ -109,7 +109,7 @@ moon run tools && moon check --deny-warn && moon test --target all && moon run c
 | `mbt/r_action_run.mbt` | **Phase 3**：動作 dispatch 引擎（包 `WeightedCert`、巨集 `meet`、未知動作 ⇒ `B₄::N`） |
 | `mbt/r_agent_s2.mbt` | **Phase 4**：B₄ 信念機、雙路徑仲裁、冪等會話、SHA-256 審計鏈、迴圈偵測 |
 | `mbt/r_agent_retrieval.mbt` | **Phase 4**：純 MoonBit BM25 + 簽名匹配檢索（零外部依賴） |
-| `mbt/r_agent_selftest.mbt` / `r_agent_rpc.mbt` | **Phase 3–4**：19 條端到端自檢電池、NDJSON stdio 協定 |
+| `mbt/r_agent_selftest.mbt` / `r_agent_rpc.mbt` | **Phase 3–4**：22 條端到端自檢電池、NDJSON stdio 協定 |
 | `mbt/r_agent_phase34_wbtest.mbt` | **Phase 3–4**：34 條白箱測試（含 8 條必攔負向） |
 | `agent/actions.json` | **Phase 3** 產物：117 個動作的完整規格（id/域/層/等級/簽名/實作函式/名詞/子動作） |
 | `mbt/r_examples11.mbt` / `r_report11.mbt` | 第十一輪 18 個案例與 Markdown 報告 |
@@ -118,7 +118,8 @@ moon run tools && moon check --deny-warn && moon test --target all && moon run c
 | `mbt/suite_wbtest.mbt` / `r_arch5_wbtest.mbt` / `r_round6_wbtest.mbt` | 原第六輪 74 個白箱測試；第七輪 18 項、第八輪 8 項測試 |
 | `tools/gen_docs.mbt` / `tools/requirements_data.mbt` | **純 MoonBit** 文件與需求碼生成器（`moon run tools`） |
 | `cli/main.mbt` | 50 個子命令（含 round10–14、對應報告，以及 Phase 3–4 的 `agent-actions`/`agent-selftest`/`agent-ask`/`agent-rpc`） |
-| `docs/status.md` | **目前指標的單一真實來源**（名詞／套件／測試／函式數與證據等級） |
+| `docs/status.md` | **目前指標出處**（名詞／套件／測試／函式數與證據等級） |
+| `docs/plan/robmath_weighted_agent_llm_plan.md` | **規劃書本體**（Phase 0–7 路線圖、八階段驗收、治理機制），Phase 0–4 已完成 |
 | `report12.md` | 第十二輪：13 種方法打通第 2–11 回合限制，含未打通清單 U1–U6 |
 | `proof/` | 第十三輪：`proof_enabled = true` 的形式證明套件（`spec.mbtp` 語彙 + `arith`/`search`/`numeric` 契約），`moon prove` → Why3 → Z3/CVC5 |
 | `report13.md` | 第十三輪：`moon prove` 接成 CI 閘門，16 條機械證明命題與 trusted surface |
@@ -129,7 +130,7 @@ moon run tools && moon check --deny-warn && moon test --target all && moon run c
 | `mbt/r_ipm14.mbt` | 第十四輪：原對偶內點法 + Gram 搜尋（SOS 搜尋端）→ **U6** |
 | `report14.md` | 第十四輪：U1–U6 逐條對照（打通／局部／取代）與 trusted surface |
 | `docs/auto_report.md` / `report.md` | **自動生成**的完整計算報告（含 137 個名詞與 260 個數值案例）；第十二輪方法論見 `report12.md` |
-| `docs/functions.md` | **純 MoonBit 自動抽取**的 **1377 個公開函式**總表（功用／依賴／簡介） |
+| `docs/functions.md` | **純 MoonBit 自動抽取**的 **1374 個公開函式**總表（功用／依賴／簡介） |
 | `docs/requirements.md` | **137 名詞**：計算機表示／數學定義／演算法／定理 |
 | `report2.md` / `report3.md` / `report4.md` / `report5.md` / `report6.md` | 第 2–6 輪專題報告（含已知限制解除對照表） |
 | `report7.md` / `report8.md` / `report9.md` / `report10.md` / `report11.md` | 第 7–11 輪專題報告；`report11.md` 覆蓋名詞 120–137 |
@@ -153,7 +154,7 @@ moon test --target wasm                # 251 tests（成本約束：只跑 wasm�
 moon run cli -- bb5                    # S(5)=47,176,870 實跑
 moon run tools -- agent-actions        # Phase 3：重建 agent/actions.json
 moon run cli -- agent-actions --check   # 137/137 可達、96/96 執行、決定性
-moon run cli -- agent-selftest          # Phase 4：19 條端到端契約（含 8 條必攔負向）
+moon run cli -- agent-selftest          # Phase 4：22 條端到端契約（含 8 條必攔負向）
 printf '{"q":"證明 Lyapunov 穩定"}\n' | moon run cli -- agent-rpc   # NDJSON
 
 # 形式證明（需 why3 / z3 / cvc5，apt 安裝即可）

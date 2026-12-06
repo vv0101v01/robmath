@@ -1,4 +1,4 @@
-# 專案現況（單一真實來源）
+# 專案現況
 
 > 本檔是**唯一**的「目前數字」出處。各輪報告（`report*.md`）內文的測試數、套件數、
 > 函式數都是**該輪當時的歷史快照**，不隨程式演進更新；若與本檔衝突，以本檔為準。
@@ -12,10 +12,10 @@
 | 數學名詞 | **137**（編號 01–137） | `moon run tools` → `docs/requirements.md`、`mbt/r_requirements.mbt` |
 | 可執行定理套件 | **260 / 260** | `moon run cli -- suite`（`suite_stats`） |
 | 白箱測試（wasm） | **251 / 251**（Phase 3/4 新增 34 條，含 8 條必攔負向） | `moon test --target wasm`（成本約束：不再跑四後端矩陣） |
-| 公開函式 | **1377**（`mbt`；含 Phase 0–4 新增 `r_cert_weighted`/`r_evidence`/`r_actions`/`r_action_run`/`r_agent_s2`/`r_agent_retrieval` 等） | `moon run tools` → `docs/functions.md` |
-| 知識圖節點 | **168 檔案 / 1,377 函式 / 137 名詞** | `moon run tools -- agent-kb` → `agent/kb.json` |
-| 知識圖邊（12 類） | **3,448 條**（calls 2,370、uses_rt 690、implements 137、proves 32、tested_by 179、contracts 16、specifies 6、refines 4、dual_checks 4、prereq 5、cites 3、constrains 2） | `agent/graph_stats.json` |
-| 嚴格呼叫邊 | **2,319**（去 `::new` 與單字母雜訊） | `agent-kb --check` 硬門檻 ≥1900 |
+| 公開函式 | **1374**（`mbt`；含 Phase 0–4 新增 `r_cert_weighted`/`r_evidence`/`r_actions`/`r_action_run`/`r_agent_s2`/`r_agent_retrieval` 等） | `moon run tools` → `docs/functions.md` |
+| 知識圖節點 | **170 檔案 / 1,374 函式 / 137 名詞** | `moon run tools -- agent-kb` → `agent/kb.json` |
+| 知識圖邊（12 類） | **3,457 條**（calls 2,379、uses_rt 690、implements 137、proves 32、tested_by 179、contracts 16、specifies 6、refines 4、dual_checks 4、prereq 5、cites 3、constrains 2） | `agent/graph_stats.json` |
+| 嚴格呼叫邊 | **2,328**（去 `::new` 與單字母雜訊） | `agent-kb --check` 硬門檻 ≥1900 |
 | 模組級 SCC | **0** | `moon run tools -- check-layers` |
 | 雙軌權重硬斷言 | **PASS**（Σλ=1.00、λ_e=0.32、λ_l=0.10） | `moon run cli -- agent-weights --check` |
 | `r_iv12::next_double` 外部入度 | **2** | `agent-kb`（規劃書 Phase 0 門檻） |
@@ -24,11 +24,27 @@
 | 動作空間 | **117**（96 Tier-1 + 15 巨集 + 6 元動作） | `moon run cli -- agent-actions --check` |
 | 名詞可達率 | **137 / 137 = 100%** | `agent-actions --check` 硬門檻 |
 | 動作執行成功 | **96 / 96**（決定性、不降級） | `agent-actions --check` |
-| System-2 端到端自檢 | **19 / 19 PASS**（含 8 條必攔負向） | `moon run cli -- agent-selftest` |
-| BM25 檢索索引 | **1,377 文檔**（零外部依賴） | `agent-selftest` R1/R2 |
+| System-2 端到端自檢 | **22 / 22 PASS**（含 8 條必攔負向） | `moon run cli -- agent-selftest` |
+| BM25 檢索索引 | **1,374 文檔**（零外部依賴） | `agent-selftest` R1/R2 |
 | 第十二輪方法憑證 | **13 / 13** | `moon run cli -- round12` |
 | 第十三輪機械證明目標 | **16 / 16 proved** | `moon prove` + `moon run tools -- check-proof` |
 | 第十四輪方法憑證 | **5 / 5** | `moon run cli -- round14` |
+
+## 1.5 Phase 0–4 逐階段複審（2026-12-07 第二輪）
+
+本輪由 Phase 0 起重審全部五個階段，逐項修復下列落差（全部已入 repo）：
+
+| # | 發現 | 修復 |
+|---|---|---|
+| 1 | `suite_cert` 以「動作 id 雜湊取模」從域憑證池**任意挑**證書，7 個無名動作（`logic.k3_eval`、`info.entropy_cone`…）可能拿到不相關憑證 | 改為**具名憑證解析**（`named_cert` + `suite:<KEY>`）；變更 7 個動作指向真實定理（`theorem_involution`、`theorem_ingleton_not_shannon`、`theorem_risk_coverage`、`theorem_forward_backward`、`theorem_refinement_subtyping`、`theorem_f_mutual_info`、`theorem_lipschitz_interval`）；無名即 **fail-closed** |
+| 2 | `ActionSpec.int_arg` 全為 0 且無任何讀取端（死資料，118 處） | 從型別與全部規格移除 |
+| 3 | 死碼：`BeliefMachine::eq`、`action_count`、`stable_hash`、`domain_certs`、`round12_pairs`、`round6_pairs`、`json_get_str`（與 `json_field_str` 重複） | 刪除，`json_field_str` 改為公開並共用 |
+| 4 | `weights_report.json` 缺 Phase 2 要求的**四來源分解**，`repo_commit` 硬寫 `c8bda6a` | 新增 `sources{global_pr, query_ppr, rt_grounding, cert_margin}`；`repo_commit` 改讀 `graph_stats.json` |
+| 5 | Phase 4 只間接用 `r_agent11` 憑證，`compose_contracts11`／`weakest_pre11`／`runtime_guard11` 未直測 | `agent-selftest` 增 G4/G5/G6 三條（19→**22**） |
+| 6 | `docs/status.md` 標題含「單一真實來源」，README 兩處同步 | 全數移除該六字，改為中性描述 |
+| 7 | Phase 3 驗收 ③「編譯 WASM 產物」未進 CI | CI 加 `moon build --target wasm` + 產物檢查 |
+| 8 | README Phase 1 段數字過時（162 檔/1315 函式/2127 邊） | 更新為 170 檔/1374 函式/2328 嚴格邊 |
+| 9 | 規劃書未入 repo | 收錄為 `docs/plan/robmath_weighted_agent_llm_plan.md` 並納入知識圖（L8f） |
 
 ## 2. 套件數的演進（歷史，勿當現況引用）
 
@@ -83,7 +99,7 @@
 | 迴圈偵測 | `detect_repeat_cycle` → `find_cycle11`；重複查詢回非空 | 白箱 `wb4_cycle_detection_finds_repeats` |
 | 會話/冪等/審計 | `AgentSession`：`op_key11` 冪等鍵、重複查詢不再套副作用、`sha256` 審計鏈可重算 | 白箱 `wb4_session_idempotent_and_audit` |
 | 檢索 | `mbt/r_agent_retrieval.mbt`：純 MoonBit BM25（k₁=1.2、b=0.75）+ 簽名匹配 + 雙軌 tie-break | 白箱 `wb4r_*` |
-| 自檢 | `mbt/r_agent_selftest.mbt`：19 條端到端（P1–P6 正向、N1–N8 必攔、G1–G3 治理、R1–R2 檢索） | `agent-selftest` 19/19 |
+| 自檢 | `mbt/r_agent_selftest.mbt`：22 條端到端（P1–P6 正向、N1–N8 必攔、G1–G6 治理、R1–R2 檢索） | `agent-selftest` 22/22 |
 
 **誠實限制**：`agent-rpc` 的 stdin 目前在 wasm 目標下不可用（本專案以原生/JS 執行），
 CI 只跑原生 `moon run cli`；wasm 端以 `agent-selftest` 與白箱測試覆蓋同一邏輯核心。
@@ -108,7 +124,7 @@ moon test --target wasm             # 251 / 251（成本約束：只跑 wasm）
 Phase 3–4（新增）：
 
 ```bash
-moon run tools -- agent-kb          # 重建 kb.json（168 檔案 / 1377 函式 / 137 名詞）
+moon run tools -- agent-kb          # 重建 kb.json（170 檔案 / 1374 函式 / 137 名詞）
 moon run tools -- agent-weights     # 重建 weights_snapshot.json
 moon run tools -- agent-actions     # 重建 agent/actions.json（117 動作）+ 閘門
 moon run cli -- agent-actions --check   # 137/137 可達、96/96 執行、決定性

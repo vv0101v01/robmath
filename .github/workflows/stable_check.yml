@@ -97,7 +97,7 @@ jobs:
           grep -q 'executed=96/96' agent-actions-ci.log
           # Phase 4：System-2 智能體端到端契約（含 8 條必攔負向）
           moon run cli -- agent-selftest | tee agent-selftest-ci.log
-          grep -q 'agent-selftest: 19 / 19 PASS' agent-selftest-ci.log
+          grep -q 'agent-selftest: 22 / 22 PASS' agent-selftest-ci.log
           # Phase 3：NDJSON stdio 單點協定（3 行請求 → 3 行回應，僅 1 行接受）
           printf '{"q":"證明 Lyapunov 穩定"}\n{"q":"搜尋 sturm cert"}\n{"q":"xyz"}\n' \
             | moon run cli -- agent-rpc | tee agent-rpc-ci.log
@@ -108,6 +108,9 @@ jobs:
           moon test --target wasm 2>&1 | tee moon-test-wasm-ci.log
           tail -1 moon-test-wasm-ci.log
           grep -qE 'failed: 0' moon-test-wasm-ci.log
+          # Phase 3 ③：編譯 WASM 產物（wasm 後端建置執行檔，產物必須存在）
+          moon build --target wasm | tee moon-build-wasm-ci.log
+          grep -q 'cli.wasm' moon-build-wasm-ci.log
 
       - name: round13 pillar suite
         shell: bash
