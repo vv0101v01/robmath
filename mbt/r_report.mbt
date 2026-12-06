@@ -751,5 +751,12 @@ pub fn suite_stats(rf : RegFile16) -> (Int32, Int32) {
       pass = pass + 1
     }
   }
+  // 第十四輪：五條路線（靜態分析器／結式／不變量迴圈／ℚ[ε] 代數／內點法）
+  for item in round14_methods() {
+    total = total + 1
+    if item.1.holds {
+      pass = pass + 1
+    }
+  }
   (pass, total)
 }

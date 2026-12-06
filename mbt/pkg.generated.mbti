@@ -18,6 +18,8 @@ pub fn abs_weight_mean10(Array[Double], Double) -> Double
 
 pub fn abs_weight_second10(Array[Double], Double) -> Double
 
+pub fn abstract_interpret14(Array[Stmt14], AbsState14) -> Result[AbsResult14, String]
+
 pub fn acbf_step_control(@rt.RegFile16, Array[Double], @rt.Mat, @rt.Mat, Array[Double], Double, Array[Double], Array[Double], Double, Double, Double, Array[Double]) -> Result[(Array[Double], Array[Double], Double), String]
 
 pub fn accum_snr11(Double, Double, Int32) -> Double
@@ -81,6 +83,8 @@ pub fn b4_is_designated(B4) -> Bool
 pub fn b4_theorem_suite() -> Array[Cert]
 
 pub fn b4_vote(Array[B4]) -> B4
+
+pub fn bareiss_det14(Array[Array[RQ]]) -> (RQ, Bool)
 
 pub fn bb1() -> TM
 
@@ -236,6 +240,8 @@ pub fn concolic_seed12(Array[Atom12], Int32, Array[Array[RQ]]) -> Array[RQ]?
 
 pub fn concrete_counterexample(Hybrid, Double, Double, Double, Double) -> Double
 
+pub fn concrete_run14(Array[Stmt14], Array[(String, RQ)]) -> Result[ConcreteResult14, String]
+
 pub fn concrete_trace12(Array[Double], Array[Double], Int32, Array[Double], Int32) -> Array[Array[Double]]
 
 pub fn cond_ce_temperature_calibrate(@rt.RegFile16, @rt.JointDist, @rt.Mat, Array[Double]) -> Result[(Double, Double, Double), String]
@@ -279,6 +285,8 @@ pub fn controlled_invariant_kernel(GridGame, Array[Bool], Int32) -> (Array[Bool]
 pub fn count_minima11(Double, Double, Double, Int32) -> Int32
 
 pub fn counter_doubler() -> Minsky
+
+pub fn coupled_events_auto14(Int32, Array[DepEdge14], RQ) -> (Bool, Int32, RQ)
 
 pub fn coupling_cert12() -> Cert
 
@@ -336,6 +344,12 @@ pub fn deflection_bound11(Double, Double, Int32) -> Double
 
 pub fn deflection_sim11(Double, Double, Int32) -> Double
 
+pub fn dependence_from_effects14(Array[Effect14], Bool) -> Array[DepEdge14]
+
+pub fn derivative_via_eps14(Array[RQ], RQ, Int32) -> Result[RQ, String]
+
+pub fn derive_invariant14(Array[QPoly14], Int32, Int32) -> LoopResult14
+
 pub fn design_pareto(Int32) -> Array[Array[Double]]
 
 pub fn det10(@rt.Mat) -> Result[Double, String]
@@ -358,6 +372,8 @@ pub fn directed_info_2step(@rt.RegFile16, Array[Double]) -> Result[DirectedInfoR
 
 pub fn discrete_comparison_bound(@rt.Mat, Array[Double], Double, Int32) -> Result[Array[Array[Double]], String]
 
+pub fn discriminant14(Array[RQ]) -> Result[RQ, String]
+
 pub fn disturbed_forward8(DisturbedGraph8, UInt64, Int32) -> Result[Array[UInt64], String]
 
 pub fn disturbed_graph8(Array[Array[UInt64]]) -> Result[DisturbedGraph8, String]
@@ -367,6 +383,8 @@ pub fn disturbed_post8(DisturbedGraph8, UInt64) -> Result[UInt64, String]
 pub fn dkw_conformal_band(Array[Double], Double) -> Result[(Double, Double, Bool), String]
 
 pub fn dkw_radius(Int32, Double) -> Double
+
+pub fn dl79_link14(QPoly14, Array[QPoly14], Array[Array[Double]], (Array[Double]) -> Bool) -> (Bool, Bool, Bool)
 
 pub fn dl_box_eval(DlProg, Array[Double], (Array[Double]) -> Bool) -> Bool
 
@@ -548,6 +566,8 @@ pub fn gauss_vf10(Double, Double, Double, Double, Double, Double) -> Double
 
 pub fn gaussian_entropy(Int32, @rt.Mat) -> Result[Double, String]
 
+pub fn gcd_degree14(Array[RQ], Array[RQ]) -> Result[Int32, String]
+
 pub fn gen_int_vec12(Rng, Int32, Int32, Int32) -> Array[Int32]
 
 pub fn generator_action10((Double) -> Double, (Double) -> Double, (Double) -> Double, Double, Double) -> Result[Double, String]
@@ -591,6 +611,12 @@ pub fn guardrail_invariance_cert11() -> Cert
 pub fn guardrail_tradeoff_cert11() -> Cert
 
 pub fn halting_theorem_suite(@rt.RegFile16) -> Array[Cert]
+
+pub fn has_bad_cycle14(Int32, Array[DepEdge14]) -> (Bool, Array[Int32])
+
+pub fn has_common_root14(Array[RQ], Array[RQ]) -> Bool
+
+pub fn has_multiple_root14(Array[RQ]) -> Bool
 
 pub fn hebb_step10(Double, Double, Double, Double) -> Double
 
@@ -675,6 +701,10 @@ pub fn interval_cover(Double, Double, Double) -> Bool
 pub fn invariant_algebra8(MPoly, Array[MPoly], Array[MPoly]) -> Result[Bool, String]
 
 pub fn invariant_cegis9(SparseGame9, Array[Bool], Array[Bool], Array[Array[Bool]]) -> Result[InvariantSearch9, String]
+
+pub fn invariant_loop_cert14() -> Cert
+
+pub fn ipm_cert14() -> Cert
 
 pub fn is_finite(Double) -> Bool
 
@@ -798,6 +828,8 @@ pub fn lasalle_invariant_kernel_prune(@rt.RegFile16, Array[Array[Double]], (Arra
 
 pub fn lasso_obj10(@rt.Mat, Array[Double], Array[Double], Double) -> Result[Double, String]
 
+pub fn ldl_pivots14(Array[Array[RQ]]) -> (Array[RQ], Bool)
+
 pub fn lemma_insight_cert11() -> Cert
 
 pub fn lerp_w10(Array[Double], Array[Double], Double) -> Array[Double]
@@ -890,13 +922,21 @@ pub fn mat_exp(@rt.Mat) -> Result[@rt.Mat, String]
 
 pub fn mat_exp10(@rt.Mat, Double) -> Result[@rt.Mat, String]
 
+pub fn mat_lin_comb14(Array[Array[RQ]], Array[Array[Array[RQ]]], Array[RQ]) -> Result[Array[Array[RQ]], String]
+
 pub fn mat_nonneg(@rt.Mat, Double) -> Bool
+
+pub fn mat_pos_def14(Array[Array[RQ]]) -> Bool
 
 pub fn mat_scale(@rt.Mat, Double) -> @rt.Mat
 
 pub fn mat_scale10(Double, @rt.Mat) -> @rt.Mat
 
+pub fn mat_square14(Array[Array[RQ]], Int32) -> Bool
+
 pub fn mat_sym(@rt.Mat) -> @rt.Mat
+
+pub fn mat_sym14(Array[Array[RQ]]) -> Bool
 
 pub fn mat_vec(@rt.Mat, Array[Double]) -> Array[Double]
 
@@ -983,6 +1023,8 @@ pub fn mv_oplus(@rt.RegFile16, Double, Double) -> Result[Double, String]
 pub fn nagumo_check(@rt.RegFile16, @rt.Polytope, Array[Double], Array[Double], Double) -> Result[Unit, Int32]
 
 pub fn near(Double, Double, Double) -> Bool
+
+pub fn needs_abstraction14(Array[Int32], Int32) -> (Int32, Bool)
 
 pub fn negative_transfer_cert11() -> Cert
 
@@ -1136,6 +1178,8 @@ pub fn poly_scale_q(Array[RQ], RQ) -> Array[RQ]
 
 pub fn poly_sign_at(Array[RQ], RQ) -> Int32
 
+pub fn poly_sub_q(Array[RQ], Array[RQ]) -> Array[RQ]
+
 pub fn poly_trim(Array[RQ]) -> Array[RQ]
 
 pub fn poly_zono_eval(PolyZonotope, Array[Double], Array[Double]) -> Result[Array[Double], String]
@@ -1173,6 +1217,10 @@ pub fn psatz_cbf_cert(MPoly, Array[MPoly], Double, Array[MPoly], MPoly) -> Resul
 pub fn psatz_diamond_nagumo() -> Bool
 
 pub fn psatz_verify(PsatzCert) -> Bool
+
+pub fn qpoly_lie14(QPoly14, Array[QPoly14]) -> Result[QPoly14, String]
+
+pub fn qpoly_to_mpoly14(QPoly14) -> MPoly
 
 pub fn quad_feat_loss11(Double, Double, Double, Double) -> Double
 
@@ -1234,6 +1282,8 @@ pub fn render_report12() -> String
 
 pub fn render_report13() -> String
 
+pub fn render_report14() -> String
+
 pub fn render_report4() -> String
 
 pub fn render_report5() -> String
@@ -1250,9 +1300,25 @@ pub fn reptile_train11(Int32, Int32, Int32, Double, Double, Double, Double, UInt
 
 pub fn requirements() -> Array[RequirementRow]
 
+pub fn resultant14(Array[RQ], Array[RQ]) -> Result[RQ, String]
+
+pub fn resultant_bezout14(Array[RQ], Array[RQ]) -> Result[Bool, String]
+
+pub fn resultant_cert14() -> Cert
+
 pub fn resume_all_cuts_cert11() -> Cert
 
 pub fn rewrite_assoc_cert10() -> Cert
+
+pub fn rho14_const(RQ, Int32) -> Rho14
+
+pub fn rho14_eps(Int32) -> Rho14
+
+pub fn rho14_eval_poly(Array[RQ], Rho14) -> Rho14
+
+pub fn rho14_make(Array[RQ], Int32) -> Rho14
+
+pub fn rho_cert14() -> Cert
 
 pub fn rice_bridge(@rt.RegFile16) -> Cert
 
@@ -1275,6 +1341,10 @@ pub fn round10_examples(@rt.RegFile16) -> Array[(String, Cert)]
 pub fn round11_examples(@rt.RegFile16) -> Array[(String, Cert)]
 
 pub fn round12_methods() -> Array[(String, Cert)]
+
+pub fn round14_method_count() -> Int32
+
+pub fn round14_methods() -> Array[(String, Cert)]
 
 pub fn round8_examples(@rt.RegFile16) -> Array[(String, Cert)]
 
@@ -1325,6 +1395,8 @@ pub fn rq_sub(RQ, RQ) -> RQ
 pub fn rq_to_double(RQ) -> Double
 
 pub fn rq_to_string(RQ) -> String
+
+pub fn rq_vec_to_string14(Array[RQ]) -> String
 
 pub fn rq_zero() -> RQ
 
@@ -1424,6 +1496,8 @@ pub fn soft_threshold10(Double, Double) -> Double
 
 pub fn softmax10(Array[Double], Double) -> Result[Array[Double], String]
 
+pub fn solve_lmi_center14(Array[Array[RQ]], Array[Array[Array[RQ]]], Array[RQ], RQ, Int32, RQ) -> IpResult14
+
 pub fn sorted_copy(Array[Double]) -> Array[Double]
 
 pub fn sorted_insert8(Array[Int32], Int32) -> Result[Array[Int32], String]
@@ -1434,9 +1508,15 @@ pub fn sos_cert12() -> Cert
 
 pub fn sos_lyapunov_cert(MPoly, Array[MPoly], Double, Array[MPoly], Array[MPoly]) -> Result[Bool, String]
 
+pub fn sos_search_homog2_14(RQ, RQ, RQ) -> (Array[Array[RQ]], Bool)
+
+pub fn sos_search_quad14(RQ, RQ, RQ) -> (Array[Array[RQ]], Bool)
+
 pub fn sos_verify(MPoly, Array[MPoly]) -> Bool
 
 pub fn sos_verify12(Array[(Int32, Int32, RQ)], Array[(Int32, Int32)], Array[Array[RQ]]) -> Bool
+
+pub fn sos_witness_neg14(QPoly14) -> (Bool, Bool)
 
 pub fn soup_geometry10(Array[Array[Double]]) -> (Double, Double)
 
@@ -1466,11 +1546,17 @@ pub fn spectral_entropy_max_cert10() -> Cert
 
 pub fn spike_uniform_leakage_channel(@rt.RegFile16, Int32, Double) -> Result[@rt.JointDist, String]
 
+pub fn sqrt_rq14(RQ) -> RQ?
+
 pub fn ssv_2x2_exact(@rt.RegFile16, @rt.Mat) -> Result[(Double, Double, Double, Array[Double]), String]
 
 pub fn ssv_d_scale_minimize(@rt.RegFile16, @rt.Mat, Int32) -> Result[(Double, Double), String]
 
+pub fn state_space_bound14(Array[Int32], Int32) -> Int32
+
 pub fn state_tracking_cert11() -> Cert
+
+pub fn static_analysis_cert14() -> Cert
 
 pub fn stdp_kernel10(Double, Double, Double, Double) -> Double
 
@@ -1519,6 +1605,8 @@ pub fn support_polytope(@rt.RegFile16, @rt.Polytope, Array[Double]) -> Result[Do
 pub fn support_zono(@rt.Zonotope, Array[Double]) -> Double
 
 pub fn switch_control_law(Int32, Int32, Int32, Int32) -> (Int32, Int32)
+
+pub fn sylvester_matrix14(Array[RQ], Array[RQ]) -> Result[Array[Array[RQ]], String]
 
 pub fn sylvester_residual10(@rt.Mat, @rt.Mat, @rt.Mat, @rt.Mat) -> Result[Double, String]
 
@@ -1605,6 +1693,8 @@ pub fn table_terms8() -> MdTable
 pub fn table_theorems(@rt.RegFile16) -> Array[Array[String]]
 
 pub fn table_unresolved12() -> MdTable
+
+pub fn table_unresolved14() -> MdTable
 
 pub fn tank_invariance(@rt.RegFile16, WaterTank) -> Cert
 
@@ -1990,6 +2080,8 @@ pub fn transfer_cert12() -> Cert
 
 pub fn transfer_derivative12(Array[RQ]) -> Result[(Bool, Array[RQ]), String]
 
+pub fn transfer_principle14(Array[RQ], Array[RQ], Int32) -> (Bool, String)
+
 pub fn translation_depth_cert11() -> Cert
 
 pub fn translation_inverse_cert11() -> Cert
@@ -1999,6 +2091,8 @@ pub fn true_error_a11(Double, Double) -> Double
 pub fn true_label11(Double) -> Double
 
 pub fn trusted_surface13() -> Array[(String, String)]
+
+pub fn trusted_surface14() -> Array[(String, String)]
 
 pub fn truth_f11(Double, Double) -> Double
 
@@ -2017,6 +2111,8 @@ pub fn variational_dv_bound(@rt.RegFile16, @rt.JointDist, @rt.Mat) -> Result[Dou
 pub fn variational_nwj_bound(@rt.RegFile16, @rt.JointDist, @rt.Mat) -> Result[Double, String]
 
 pub fn vaxpy10(Double, Array[Double], Double, Array[Double]) -> Result[Array[Double], String]
+
+pub fn vec_to_string14(Array[Int32]) -> String
 
 pub fn verify_lipschitz_pairs(@rt.RegFile16, Array[(Array[Double], Array[Double])], (Array[Double]) -> Array[Double], Double) -> Result[(Double, Bool), String]
 
@@ -2046,6 +2142,8 @@ pub fn weakest_pre_cert11() -> Cert
 
 pub fn weight_amplitude_entropy10(Array[Double]) -> Result[Double, String]
 
+pub fn weight_grid14() -> Array[RQ]
+
 pub fn weight_spectral_entropy10(Double, Int32) -> Double
 
 pub fn wnorm10(Array[Double]) -> Double
@@ -2053,6 +2151,8 @@ pub fn wnorm10(Array[Double]) -> Double
 pub fn work_law_cert11() -> Cert
 
 pub fn wrong_axis_counterexample10() -> Cert
+
+pub fn zero_powers14(Int32) -> Array[Int32]
 
 pub fn zero_shot_engine11(Int32, Array[Array[Int32]], Array[Double], (Double, Double) -> Double, Int32) -> (Array[Double], Int32)
 
@@ -2075,6 +2175,22 @@ pub fn zono_to_box(@rt.Zonotope) -> Result[Box, String]
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
+pub(all) struct AbsResult14 {
+  state : AbsState14
+  unbound : Array[String]
+}
+
+#derive(@debug.Debug)
+pub(all) struct AbsState14 {
+  names : Array[String]
+  vals : Array[IntervalQ14]
+}
+pub fn AbsState14::get(Self, String) -> Result[IntervalQ14, String]
+pub fn AbsState14::join(Self, Self) -> Self
+pub fn AbsState14::new() -> Self
+pub fn AbsState14::set(Self, String, IntervalQ14) -> Self
+
 #derive(@debug.Debug)
 pub(all) struct AffineMode {
   a : Double
@@ -2215,6 +2331,12 @@ pub(all) enum Cmp12 {
   Gt12
 }
 
+#derive(@debug.Debug)
+pub(all) struct ConcreteResult14 {
+  vals : Array[(String, RQ)]
+  violated : Bool
+}
+
 pub struct Contract11 {
   pre : (Double) -> Bool
   f : (Double) -> Double
@@ -2252,6 +2374,21 @@ pub struct DecisionList11 {
   w : Array[Double]
   thresholds : Array[Double]
   classes : Array[Double]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DepEdge14 {
+  from : Int32
+  to : Int32
+  vname : String
+  kind : DepKind14
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DepKind14 {
+  RAW14
+  WAR14
+  WAW14
 }
 
 #derive(@debug.Debug)
@@ -2330,6 +2467,13 @@ pub struct DynSys {
 }
 pub fn DynSys::linear(@rt.Mat, @rt.Mat) -> Result[Self, String]
 pub fn DynSys::new(Int32, Int32, (Array[Double]) -> Array[Double], (Array[Double]) -> @rt.Mat, (Array[Double]) -> @rt.Mat) -> Result[Self, String]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Effect14 {
+  reads : Array[String]
+  writes : Array[String]
+}
+pub fn Effect14::new(Array[String], Array[String]) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct EventTriggerReport {
@@ -2437,9 +2581,42 @@ pub fn Hybrid::simulate(Self, Double, Int32) -> Array[(Double, Int32)]
 pub fn Hybrid::step(Self, Double) -> (Double, Int32, Bool)
 
 #derive(Eq, @debug.Debug)
+pub(all) struct IntervalQ14 {
+  lo : RQ
+  hi : RQ
+}
+pub fn IntervalQ14::add(Self, Self) -> Self
+pub fn IntervalQ14::contains(Self, RQ) -> Bool
+pub fn IntervalQ14::contains_iv(Self, Self) -> Bool
+pub fn IntervalQ14::div(Self, Self) -> Result[Self, String]
+pub fn IntervalQ14::mul(Self, Self) -> Self
+pub fn IntervalQ14::of_iv(DIv12) -> Self
+pub fn IntervalQ14::point(RQ) -> Self
+pub fn IntervalQ14::sub(Self, Self) -> Self
+pub fn IntervalQ14::to_string(Self) -> String
+pub fn IntervalQ14::width(Self) -> RQ
+
+#derive(Eq, @debug.Debug)
 pub(all) struct InvariantSearch9 {
   chosen : Int32
   counterexamples : Array[String]
+}
+
+#derive(@debug.Debug)
+pub(all) struct IpResult14 {
+  status : IpStatus14
+  x : Array[RQ]
+  min_pivot : RQ
+  steps : Int32
+  dual_residual : RQ
+}
+
+#derive(@debug.Debug)
+pub(all) enum IpStatus14 {
+  Feasible14
+  Converged14
+  Infeasible14
+  Unknown14
 }
 
 #derive(Eq, @debug.Debug)
@@ -2556,6 +2733,23 @@ pub(all) struct LoopContract12 {
   guard_v : RQ
   inv_lo : RQ
   inv_hi : RQ
+}
+
+#derive(@debug.Debug)
+pub(all) struct LoopIter14 {
+  weights : Array[RQ]
+  lie : String
+  lie_zero : Bool
+  sos_ok : Bool
+  counterexample : Array[RQ]
+}
+
+#derive(@debug.Debug)
+pub(all) struct LoopResult14 {
+  iterations : Array[LoopIter14]
+  found : Array[RQ]
+  ok : Bool
+  exhausted : Bool
 }
 
 #derive(Eq, @debug.Debug)
@@ -2724,6 +2918,35 @@ pub(all) struct PsatzCert {
   eq_multipliers : Array[MPoly]
 }
 
+#derive(@debug.Debug)
+pub(all) struct QPoly14 {
+  nv14 : Int32
+  terms : Array[QTerm14]
+}
+pub fn QPoly14::add(Self, Self) -> Self
+pub fn QPoly14::constant(Int32, RQ) -> Self
+pub fn QPoly14::eval(Self, Array[RQ]) -> RQ
+pub fn QPoly14::is_zero(Self) -> Bool
+pub fn QPoly14::mul(Self, Self) -> Self
+pub fn QPoly14::normalize(Self) -> Self
+pub fn QPoly14::partial(Self, Int32) -> Self
+pub fn QPoly14::scale(Self, RQ) -> Self
+pub fn QPoly14::sub(Self, Self) -> Self
+pub fn QPoly14::to_string(Self) -> String
+pub fn QPoly14::variable(Int32, Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct QTerm14 {
+  powers : Array[Int32]
+  coeff : RQ
+}
+
+#derive(@debug.Debug)
+pub(all) struct QuadTemplate14 {
+  weights : Array[RQ]
+}
+pub fn QuadTemplate14::build(Self, Int32) -> QPoly14
+
 #derive(Eq, @debug.Debug)
 pub(all) struct RQ {
   num : @bigint.BigInt
@@ -2758,6 +2981,21 @@ pub(all) struct RequirementRow {
   algorithm : String
   theorem : String
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Rho14 {
+  coeffs : Array[RQ]
+  k : Int32
+}
+pub fn Rho14::add(Self, Self) -> Self
+pub fn Rho14::derivative(Self) -> Self
+pub fn Rho14::is_infinitesimal(Self) -> Bool
+pub fn Rho14::is_unit(Self) -> Bool
+pub fn Rho14::is_unlimited(Self) -> Bool
+pub fn Rho14::mul(Self, Self) -> Self
+pub fn Rho14::neg(Self) -> Self
+pub fn Rho14::standard_part(Self) -> RQ
+pub fn Rho14::sub(Self, Self) -> Self
 
 #derive(@debug.Debug)
 pub(all) struct Rng {
@@ -2824,6 +3062,16 @@ pub struct StepNet11 {
   jumps : Array[Double]
   offset : Double
 }
+
+#derive(@debug.Debug)
+pub(all) enum Stmt14 {
+  Add14(String, String, String)
+  Sub14(String, String, String)
+  Mul14(String, String, String)
+  Const14(String, RQ)
+  AssumeNonneg14(String)
+}
+pub fn Stmt14::effect(Self) -> Effect14
 
 #derive(@debug.Debug)
 pub(all) struct SubspaceMerge112 {
@@ -2941,5 +3189,12 @@ pub fn WaterTank::new(Double, Double, Double, Double, Double) -> Result[Self, St
 pub fn WaterTank::simulate(Self, Double, Int32) -> Array[Double]
 
 // Type aliases
+pub type RQMat14 = Array[Array[RQ]]
+
+pub type RQMatSet14 = Array[Array[Array[RQ]]]
+
+pub type RQRes14 = Result[RQ, String]
+
+pub type RQVec14 = Array[RQ]
 
 // Traits

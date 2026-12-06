@@ -10,7 +10,7 @@ test "第十二輪 13 條方法憑證全過並納入套件統計" {
   let rf = RegFile16::new()
   let (pass, total) = suite_stats(rf)
   assert_eq(pass, total)
-  assert_eq(total, 255)
+  assert_eq(total, 260)
 }
 
 ///|

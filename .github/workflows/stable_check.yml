@@ -84,6 +84,19 @@ jobs:
           if ! grep -q '溢位' report13-ci.md; then exit 1; fi
           if ! grep -q 'IEEE' report13-ci.md; then exit 1; fi
 
+      - name: round14 pillar suite
+        shell: bash
+        run: |
+          # 第十四輪：五條路線（U4 靜態分析器／U1 結式／U2 不變量迴圈／U5 ℚ[ε]／U6 內點法）
+          moon run cli -- round14 | tee round14-ci.log
+          if grep -q 'FAIL' round14-ci.log; then exit 1; fi
+          if [ "$(grep -c 'PASS' round14-ci.log)" != "5" ]; then exit 1; fi
+          moon run cli -- report14 > report14-ci.md
+          # 報告必須誠實列出 partial／取代，且不得聲稱 U1–U6 全部解除
+          if ! grep -q '局部打通' report14-ci.md; then exit 1; fi
+          if ! grep -q '取代' report14-ci.md; then exit 1; fi
+          if ! grep -q 'trusted surface' report14-ci.md; then exit 1; fi
+
   # 形式驗證是獨立 job：只有 Linux 需要（why3 / z3 / cvc5 走 apt）。
   # 失敗判準 = moon prove 的 JSON 報告中 invalid/timeout/unknown/oom/failure 任一非零。
   formal_proof:

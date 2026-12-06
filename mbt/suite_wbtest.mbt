@@ -578,12 +578,12 @@ test "擴充層 28–30：LTL / CTL / STL" {
 }
 
 ///|
-test "擴充層全部案例：255 條全過" {
+test "擴充層全部案例：260 條全過" {
   let rf = RegFile16::new()
   let (pass, total) = suite_stats(rf)
   assert_eq(pass, total)
   // 第十二輪加入 13 條方法憑證（226 + 13），第十三輪再加入 16 條機械證明契約
-  assert_eq(total, 255)
+  assert_eq(total, 260)
 }
 
 ///|

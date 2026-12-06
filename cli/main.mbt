@@ -39,6 +39,8 @@
 ///   report12 第十二輪報告（含未打通清單與除債表）
 ///   round13  第十三輪 16 條 `moon prove` 機械證明契約清單
 ///   report13 第十三輪報告（形式證明語彙、trusted surface、U1–U6 進度）
+///   round14  第十四輪五條路線（靜態分析器／結式／不變量迴圈／ℚ[ε] 代數／內點法）
+///   report14 第十四輪報告（U1–U6 逐條對照與 trusted surface）
 ///   report11 第十一輪報告
 ///   round7   名詞 69–84 的數值案例
 ///   report7  第七輪報告
@@ -73,6 +75,11 @@ fn main {
         )
       }
     "report13" => println(@mbt.render_report13())
+    "round14" =>
+      for item in @mbt.round14_methods() {
+        println(item.0 + " " + item.1.line())
+      }
+    "report14" => println(@mbt.render_report14())
     "round11" =>
       for item in @mbt.round11_examples(rf) {
         println(item.0 + " " + item.1.line())
@@ -179,7 +186,7 @@ fn main {
       println(
         "未知子命令：" +
         other +
-        "（可用：report report4 report5 report6 report7 report8 report10 report11 report12 report13 arch5 round6 round7 round8 round9 round10 round11 round12 round13 req theorems logic entropy info16 lyap19 cbf22 hinf25 temp28 zono31 reach34 inv37 lip40 risk43 causal49 limits4 bb bb5 kernel reach pareto feasible suite）",
+        "（可用：report report4 report5 report6 report7 report8 report10 report11 report12 report13 report14 arch5 round6 round7 round8 round9 round10 round11 round12 round13 round14 req theorems logic entropy info16 lyap19 cbf22 hinf25 temp28 zono31 reach34 inv37 lip40 risk43 causal49 limits4 bb bb5 kernel reach pareto feasible suite）",
       )
   }
 }

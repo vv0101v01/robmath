@@ -12,7 +12,7 @@ test "第十三輪 16 條可證項全部標記已證且納入套件統計" {
   let rf = RegFile16::new()
   let (pass, t) = suite_stats(rf)
   assert_eq(pass, t)
-  assert_eq(t, 255)
+  assert_eq(t, 260)
 }
 
 ///|
