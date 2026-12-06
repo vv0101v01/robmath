@@ -111,7 +111,7 @@
 | 6 | PAV 首版把「置信度和」當樣本數，塊合併比例全錯 | `isotonic_cert10` 殘差 0.5 > 網格最佳 0 | 重寫 `isotonic_fit10`（conf 和/觀測和/計數三分量）；殘差=枚舉最小 |
 | 7 | Mallows 型四階閉包說法過強（差異結構不保證 4 階閉包） | 推導檢查（C=[[2,1],[1,1]] 無一維 4 階閉包） | `multistep_compose_cert10` 改證「二次損失+Σc=1 精確可加；否則 O(η) 偏差；四次損失兩步 O(η²)」 |
 | 8 | 死碼與 API 雜訊：`vec_to_mat10`/`isotonic_pav10`/`csum_count10`、`String>` 括號筆誤、未用變數 | `moon check --deny-warn` 逐項列出 | 删除死函式、修正括號、`let _ =` 明確丟棄；`--deny-warn` 乾淨 |
-| 9 | 世代陳舊的總數斷言（185→191→197→208） | `suite_wbtest`、`r_round6_wbtest` 失敗 | 更新為 208/208 與 119 需求；由 `suite_stats` 驅動，不再手寫 |
+| 9 | 世代陳舊的總數斷言（185→191→197→208） | `suite_wbtest`、`r_round6_wbtest` 失敗 | 第十輪完成時為 208/208 與 119 需求；加入第十一輪後更新至 226/226、137 需求，套件統計由 `suite_stats` 驅動 |
 
 | 名詞／層面 | 已做（可執行見證） | 未做／不可宣稱 |
 |---|---|---|
@@ -131,12 +131,12 @@ moon update            # 需要 registry 的 moonbitlang/x 套件
 git submodule update --init --recursive   # RoB 執行期
 moon fmt && moon info
 moon check --deny-warn
-moon run tools         # 由 tools/requirements_data.mbt 重新生成 119 條需求表
+moon run tools         # 由 tools/requirements_data.mbt 重新生成 137 條需求表
 moon run cli -- round10   # 17 則案例逐條 PASS
-moon run cli -- suite     # 全專案套件 208 / 208
+moon run cli -- suite     # 全專案套件 226 / 226
 moon test --target all
 moon test --target all --release
 ```
 
-本次執行：`round10_examples` = 17 條；全專案 suite = 208 / 208；`moon test` 在 wasm／wasm-gc／js／native 四後端各 127/127 通過（含本輪 17 個測試函式）。
+本次執行：`round10_examples` = 17 條；全專案 suite = 226 / 226；`moon test` 在 wasm／wasm-gc／js／native 四後端各 145/145 通過（含第十輪 17 個與第十一輪 18 個測試函式）。
 

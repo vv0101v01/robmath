@@ -291,6 +291,19 @@ fn file_to_req_label(fname : String) -> String {
     "r_operator10.mbt" => "114 傅立葉神經算子"
     "r_examples10.mbt" => "第十輪案例"
     "r_report10.mbt" => "第十輪報告"
+    "r_dynamics11.mbt" =>
+      "120、128–130 梯度累積/死鎖/對抗動力/多臨界點"
+    "r_emerge11.mbt" =>
+      "121、122、127、133 對稱表徵/HMM/圖算法/符號神經翻譯"
+    "r_agent11.mbt" =>
+      "124、125、132、136 會話恢復/治理/護欄智能體/契約"
+    "r_fewshot11.mbt" =>
+      "123、134、135 少樣本歸納/證明搜尋/元訓練"
+    "r_safety11.mbt" => "131、137 安全自覺/對抗魯棒性"
+    "r_orbit11.mbt" => "126 回溯軌道重入"
+    "r_examples11.mbt" => "第十一輪案例"
+    "r_report11.mbt" => "第十一輪報告"
+    "r_round11_wbtest.mbt" => "第十一輪白箱測試"
     "r_reach_inv8.mbt" => "85-90 擾動可達與不變量"
     "r_lip8.mbt" => "91-92、102 連續性和梯度"
     "r_risk8.mbt" => "93-95 選擇分類與線上覆蓋"

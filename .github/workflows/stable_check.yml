@@ -55,6 +55,10 @@ jobs:
         run: |
           moon run cli -- round9 | tee round9-ci.log
           if grep -q '^.*FAIL' round9-ci.log; then exit 1; fi
+          moon run cli -- round10 | tee round10-ci.log
+          if grep -q '^.*FAIL' round10-ci.log; then exit 1; fi
+          moon run cli -- round11 | tee round11-ci.log
+          if grep -q '^.*FAIL' round11-ci.log; then exit 1; fi
           result=$(moon run cli -- suite)
           echo "$result"
           if [[ ! "$result" =~ ([0-9]+)[[:space:]]*/[[:space:]]*([0-9]+) ]]; then exit 1; fi

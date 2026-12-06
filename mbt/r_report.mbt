@@ -547,6 +547,11 @@ pub fn render_report() -> String {
   )
   let ext10 = round10_examples(rf)
   sb.write_string(table_extension_fn(ext10).render())
+  sb.write_string(
+    "\n## 9i. 名詞 120–137（第十一輪：離散相變、湧現、治理與魯棒性）\n\n",
+  )
+  let ext11 = round11_examples(rf)
+  sb.write_string(table_extension_fn(ext11).render())
   sb.write_string("\n## 10. 全部定理憑證（")
   let ths = table_theorems(rf)
   sb.write_string(
@@ -558,7 +563,8 @@ pub fn render_report() -> String {
     ext6.length() +
     ext7.length() +
     ext8.length() +
-    ext10.length()).to_string() +
+    ext10.length() +
+    ext11.length()).to_string() +
     " 條）\n\n",
   )
   let t2 = MdTable::new(["領域", "定理／性質", "裕度", "狀態"])
@@ -587,6 +593,9 @@ pub fn render_report() -> String {
     t2.add(cert_row(item.0, item.1))
   }
   for item in ext10 {
+    t2.add(cert_row(item.0, item.1))
+  }
+  for item in ext11 {
     t2.add(cert_row(item.0, item.1))
   }
   sb.write_string(t2.render())
@@ -730,6 +739,12 @@ pub fn suite_stats(rf : RegFile16) -> (Int32, Int32) {
     }
   }
   for item in round10_examples(rf) {
+    total = total + 1
+    if item.1.holds {
+      pass = pass + 1
+    }
+  }
+  for item in round11_examples(rf) {
     total = total + 1
     if item.1.holds {
       pass = pass + 1

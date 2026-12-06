@@ -235,7 +235,7 @@ test "報告產生器：所有表格皆可產生且格式正確" {
   let req = table_requirements().render()
   assert_true(req.has_prefix("| # |"))
   assert_true(req.contains("Kleene"))
-  assert_eq(requirements().length(), 119)
+  assert_eq(requirements().length(), 137)
   assert_true(req.contains("Zonotope"))
   assert_true(req.contains("選擇性風險"))
   assert_true(req.contains("精煉型別"))
@@ -578,11 +578,11 @@ test "擴充層 28–30：LTL / CTL / STL" {
 }
 
 ///|
-test "擴充層全部案例：208 條全過" {
+test "擴充層全部案例：226 條全過" {
   let rf = RegFile16::new()
   let (pass, total) = suite_stats(rf)
   assert_eq(pass, total)
-  assert_eq(total, 208)
+  assert_eq(total, 226)
 }
 
 ///|

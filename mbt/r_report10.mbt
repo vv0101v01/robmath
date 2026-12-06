@@ -257,7 +257,7 @@ pub fn table_debug10() -> MdTable {
   ])
   t.add([
     "9", "世代陳舊的總數斷言（185→191→197→208）", "`suite_wbtest`、`r_round6_wbtest` 失敗",
-    "更新為 208/208 與 119 需求；由 `suite_stats` 驅動，不再手寫",
+    "第十輪完成時為 208/208 與 119 需求；加入第十一輪後更新至 226/226、137 需求，套件統計由 `suite_stats` 驅動",
   ])
   t
 }
@@ -401,9 +401,9 @@ pub fn render_report10() -> String {
     "git submodule update --init --recursive   # RoB 執行期\n" +
     "moon fmt && moon info\n" +
     "moon check --deny-warn\n" +
-    "moon run tools         # 由 tools/requirements_data.mbt 重新生成 119 條需求表\n" +
+    "moon run tools         # 由 tools/requirements_data.mbt 重新生成 137 條需求表\n" +
     "moon run cli -- round10   # 17 則案例逐條 PASS\n" +
-    "moon run cli -- suite     # 全專案套件 208 / 208\n" +
+    "moon run cli -- suite     # 全專案套件 226 / 226\n" +
     "moon test --target all\n" +
     "moon test --target all --release\n" +
     "```\n\n",
@@ -416,7 +416,7 @@ pub fn render_report10() -> String {
     pass.to_string() +
     " / " +
     total.to_string() +
-    "；`moon test` 在 wasm／wasm-gc／js／native 四後端各 127/127 通過（含本輪 17 個測試函式）。\n",
+    "；`moon test` 在 wasm／wasm-gc／js／native 四後端各 145/145 通過（含第十輪 17 個與第十一輪 18 個測試函式）。\n",
   )
   sb.to_string()
 }

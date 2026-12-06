@@ -2,18 +2,11 @@
 
 > **第九輪審計更正：** 本文件保留當時結果；下文「全部解除」「精確／健全證書」等字樣不能解讀為一般性或浮點舍入認證。各項仍有的前提、限制和修正請以 [report9.md](report9.md) 為準。
 
-> **一句話**：把 **68 個**「關於計算」的數學名詞（`01`–`15` 見本篇、`16`–`30` 見 [`report2.md`](report2.md)、`31`–`45` 見 [`report3.md`](report3.md)、`49`–`51` 與限制打通見 [`report4.md`](report4.md)、`46`–`48` 與跨輪結構定形見 [`report5.md`](report5.md)、`52`–`68` 見 [`report6.md`](report6.md)），各自給出**計算機表示 → 數學定義 → 演算法 → 定理**四件事，
-> 全部寫成 **100% 純 MoonBit**（最新穩定語法，無任何 Python 腳本），核心語義一律**呼叫 RoB 函式庫 `vv0101v01/rob/src/rt`**，
-> 並以**可執行的定理套件（151 條）**取代口頭證明：每條定理都回傳「是否成立 + 裕度 slack + 見證」。
+> **一句話**：本專案目前整理 **137 個**「關於計算」的數學名詞（01–68 的基礎專題見 [`report2.md`](report2.md)–[`report6.md`](report6.md)，69–102 見 [`report7.md`](report7.md)/[`report8.md`](report8.md)，103–119 見 [`report10.md`](report10.md)，120–137 見 [`report11.md`](report11.md)），逐項給出**計算機表示 → 數學定義 → 演算法 → 可執行案例**，
+> 以 MoonBit 實作並使用 RoB 執行期 `vv0101v01/rob/src/rt`；數值證書有明確前提，測試通過不等於一般形式化證明。
+> 定理案例套件 **226/226**；`moon check --deny-warn` 零警告零錯誤；debug/release 的 wasm、wasm-gc、js、native 測試均 **145/145**；文件抽取 **1054 個公開函式**（[`docs/functions.md`](docs/functions.md)）。
 >
-> 環境：`moon 0.1.20261126` / `moonc v1.0.0-rc1+3c0520448`（MoonBit 1.0-RC）。
-> 驗收現況：`moon check --deny-warn` **零警告零錯誤**、`moon test --target all` **四大後端（wasm / wasm-gc / js / native）100/100 通過**、
-> 定理套件 **151/151 通過**、`cli bb5` **實跑 47,176,870 步**、公開函式 **604 個**（見 [`docs/functions.md`](docs/functions.md)）。
-> 名詞 16–30（資訊度量／李雅普諾夫家族／CBF／H∞／時態邏輯）見 [`report2.md`](report2.md)；
-> 名詞 31–45（集合傳播／HJ／支援函數／前後向可達／可控性／不變量／Lipschitz／覆蓋率）見 [`report3.md`](report3.md)；
-> 名詞 49–51（SCM／2SLS／DSEM）及第 1–3 回合 18 個已知限制的打通見 [`report4.md`](report4.md)；
-> 名詞 46–48（精煉／Π／Σ 型別）與五大跨回合結構支柱見 [`report5.md`](report5.md)；
-> 名詞 52–68（Heyting／MV-代數／Paraconsistent／事件觸發／滑動模態／MDP／條件交叉熵／條件最小熵／序列熵率／PCP／LRA-NRA 邊界／非線性 Lyapunov 邊界／弱帕累托／機會約束／遞迴可行域／f-互資訊／定向互資訊）見 [`report6.md`](report6.md)。
+> 環境：`moon 0.1.20261126` / `moonc v1.0.0-rc1+3c0520448`（MoonBit 1.0-RC）。`cli bb5` 仍可重跑 S(5)=47,176,870 步；完整總報告由 `moon run cli -- report` 產生。
 
 ---
 
@@ -21,7 +14,7 @@
 
 | 問題 | 答案 |
 |---|---|
-| 怎麼保證「數學」不是空話？ | 每個名詞都有**可執行定理**：`Cert{holds, slack, note, witness}`，套件 **208/208** 案例通過；`report` 的每個數字都是執行值。 |
+| 怎麼保證「數學」不是空話？ | 每個名詞都有**可執行定理**：`Cert{holds, slack, note, witness}`，套件 **226/226** 案例通過；`report` 的每個數字都是執行值。 |
 | 怎麼保證「有真的用到 RoB」？ | 三值／四值／Łukasiewicz 的閘、狀態轉變／零越守衛、熵與條件熵／互資訊、Lyapunov／CBF、圖可達、polytope（PGD/KKT/Farkas）、`fuel_*`／`semi_decide`、SCM、精煉／Π／Σ 型別全部走 `@rt`；並用**雙實作差異測試**（robmath vs `@rt`）逐值比對。 |
 | 怎麼保證「用了最新語法」？ | 目標 MoonBit 1.0-RC（2026-11-26）：`Int32`/`UInt`、`#derive`、`pub(all)`、labelled block、list comprehension、`guard`、`extenum` 等皆依最新穩定規範實作。 |
 
@@ -49,7 +42,7 @@ moon run tools && moon check --deny-warn && moon test --target all && moon run c
 | `mbt/r_halting.mbt` | 圖靈機（**可成長紙帶**）、週期偵測、BB(1..5)（D1–D6） |
 | `mbt/r_reach.mbt` | Kleene lfp、伴隨對、Minsky 兩計數器機、CEGAR（R1–R7） |
 | `mbt/r_opt.mbt` | POCS／Farkas／KKT、Pareto、控制不變核（I1–I4、P1–P5、C1–C5） |
-| `mbt/r_requirements.mbt` | **102 名詞**的四要素靜態總表（由 `moon run tools` 自 `tools/requirements_data.mbt` 自動生成） |
+| `mbt/r_requirements.mbt` | **137 名詞**的四要素靜態總表（由 `moon run tools` 自 `tools/requirements_data.mbt` 自動生成） |
 | `mbt/r_info2.mbt` | 名詞 16–18：KL／條件互資訊／多變量交互資訊 |
 | `mbt/r_lyap2.mbt` | 名詞 19–21：CLF／VLF／MLF |
 | `mbt/r_cbf2.mbt` | 名詞 22–24：ZOCBF／ECBF／HOCBF |
@@ -69,33 +62,42 @@ moon run tools && moon check --deny-warn && moon test --target all && moon run c
 | `mbt/r_bound6.mbt` | 名詞 61–63：Post 對應問題／LRA 與非線性擴展邊界／非線性 Lyapunov 判定邊界 |
 | `mbt/r_feas6.mbt` | 名詞 64–66：有效前沿與弱帕累托集／機會約束可行域／遞迴可行域 |
 | `mbt/r_genmi6.mbt` | 名詞 67–68：f-互資訊與泛化互資訊／定向互資訊 |
+| `mbt/r_dynamics11.mbt` | 名詞 120、128–130：微梯度相變、死鎖、軌道偏轉、多臨界點 |
+| `mbt/r_emerge11.mbt` | 名詞 121、122、127、133：對稱表徵、隱式 HMM、零樣本圖算法、符號—神經翻譯 |
+| `mbt/r_agent11.mbt` | 名詞 124、125、132、136：會話恢復、治理、受護欄智能體與契約 |
+| `mbt/r_fewshot11.mbt` | 名詞 123、134–135：少樣本規則歸納、證明搜尋、元訓練 |
+| `mbt/r_orbit11.mbt` | 名詞 126：有限狀態仿射映射的軌道重入與回溯 |
+| `mbt/r_safety11.mbt` | 名詞 131、137：誤差界自覺、FGSM 與魯棒性躍遷 |
+| `mbt/r_examples11.mbt` / `r_report11.mbt` | 第十一輪 18 個案例與 Markdown 報告 |
+| `mbt/r_round11_wbtest.mbt` | 第十一輪 18 項白箱測試 |
 | `mbt/r_report.mbt` / `r_report4.mbt` / `r_report5.mbt` / `r_report6.mbt` | Markdown 表格產生器與各輪報告渲染器 |
 | `mbt/suite_wbtest.mbt` / `r_arch5_wbtest.mbt` / `r_round6_wbtest.mbt` | 原第六輪 74 個白箱測試；第七輪 18 項、第八輪 8 項測試 |
 | `tools/gen_docs.mbt` / `tools/requirements_data.mbt` | **純 MoonBit** 文件與需求碼生成器（`moon run tools`） |
-| `cli/main.mbt` | 29 個子命令 |
-| `docs/auto_report.md` / `report.md` | **自動生成**的完整計算報告（含 119 個名詞與 208 個數值案例） |
-| `docs/functions.md` | **純 MoonBit 自動抽取**的 **604 個公開函式**總表（功用／依賴／簡介） |
-| `docs/requirements.md` | **102 名詞**：計算機表示／數學定義／演算法／定理 |
+| `cli/main.mbt` | 38 個子命令（含 round10/11 與 report10/11） |
+| `docs/auto_report.md` / `report.md` | **自動生成**的完整計算報告（含 137 個名詞與 226 個數值案例） |
+| `docs/functions.md` | **純 MoonBit 自動抽取**的 **1054 個公開函式**總表（功用／依賴／簡介） |
+| `docs/requirements.md` | **137 名詞**：計算機表示／數學定義／演算法／定理 |
 | `report2.md` / `report3.md` / `report4.md` / `report5.md` / `report6.md` | 第 2–6 輪專題報告（含已知限制解除對照表） |
+| `report7.md` / `report8.md` / `report9.md` / `report10.md` / `report11.md` | 第 7–11 輪專題報告；`report11.md` 覆蓋名詞 120–137 |
 | `report3.md` | **名詞 31–45 的完整報告**（15 個名詞 × 定理 × 推導 × 除錯／去重／減債／清死碼） |
 
 ```bash
-export PATH="/home/user/.moon/bin:$PATH"
-cd /home/user/robtop
+export PATH="$HOME/.moon/bin:$PATH"
+cd robmath
 
-moon check --deny-warn          # 0 警告 0 錯誤
-moon test                       # 49 / 49
-moon run robmath/cli -- suite   # 定理套件 96 / 96
-moon run robmath/cli -- bb5     # S(5)=47,176,870 實跑
-
-# 重新生成文件（不需手改數字）
-moon run robmath/cli -- report  > robmath/docs/auto_report.md
-python3 robmath/tools/gen_table.py          # docs/functions.md
-python3 robmath/tools/gen_requirements.py   # docs/requirements.md
-moon test --enable-coverage && moon coverage analyze   # 覆蓋率
+moon fmt && moon info
+moon check --deny-warn
+moon run tools                         # requirements.md、functions.md
+moon run cli -- round11                # 本輪 18 個可執行案例
+moon run cli -- suite                  # 226 / 226
+moon run cli -- report11 > report11.md
+moon run cli -- report > report.md
+moon test --target all                 # 四後端 × 145 tests
+moon test --target all --release       # release 驗收
+moon run cli -- bb5                    # S(5)=47,176,870 實跑
 ```
 
-子命令：`report | req | theorems | logic | entropy | info16 | lyap19 | cbf22 | hinf25 | temp28 | zono31 | reach34 | inv37 | lip40 | risk43 | bb | bb5 | kernel | reach | pareto | feasible | suite`。
+子命令還包括各輪案例與報告：`round9 | round10 | report10 | round11 | report11`；完整可用清單見 `cli/main.mbt`。
 
 ---
 
@@ -199,7 +201,7 @@ moon test --enable-coverage && moon coverage analyze   # 覆蓋率
 
 ---
 
-## 8. 函式總表（節選；完整 604 條見 [`docs/functions.md`](docs/functions.md)）
+## 8. 函式總表（節選；完整 1054 條見 [`docs/functions.md`](docs/functions.md)）
 
 | 函式 | 需求 | 依賴（本專案內） | 簡介 |
 |---|---|---|---|
@@ -225,12 +227,12 @@ moon test --enable-coverage && moon coverage analyze   # 覆蓋率
 | 指標 | 值 |
 |---|---|
 | `moon check --deny-warn` | 0 警告 / 0 錯誤 |
-| `moon test --target all` | **100 / 100**（`wasm`、`wasm-gc`、`js`、`native` 四大後端全過） |
-| 定理套件（`moon run cli -- suite`） | **208 / 208**（含第七輪 16 個、第八輪 18 個、第十輪 17 個案例） |
-| 數學名詞覆蓋（`docs/requirements.md`） | **102 / 102**（編號 `01`–`102` 連續完整） |
-| 公開函式數（`docs/functions.md`） | **680 個**（由純 MoonBit `moon run tools` 靜態掃描產生） |
-| CLI 子命令 | 29（含 `bb5`、`causal49`、`limits4`、`arch5`、`round6`、`report4`、`report5`、`report6`、`suite`） |
-| 工具鏈純度 | **100% MoonBit**（0 個 Python 檔案） |
+| `moon test --target all` | **145 / 145 × 4 後端**（debug；release 同樣全過） |
+| 定理套件（`moon run cli -- suite`） | **226 / 226**（含第七輪 16 個、第八輪 18 個、第十輪 17 個、第十一輪 18 個案例） |
+| 數學名詞覆蓋（`docs/requirements.md`） | **137 / 137**（編號 `01`–`137`） |
+| 公開函式數（`docs/functions.md`） | **1054 個**（由純 MoonBit `moon run tools` 靜態掃描產生） |
+| CLI 子命令 | 38（含 `round10`/`report10`、`round11`/`report11`、`bb5`、`suite`） |
+| 定理與文件生成 | MoonBit；舊 Python 生成器不在目前驗收路徑 |
 
 ---
 
@@ -254,3 +256,12 @@ moon test --enable-coverage && moon coverage analyze   # 覆蓋率
 ## 第九輪：跨輪審計與支柱
 
 見 [report9.md](report9.md)：稀疏博弈、仿真安全、定性 PCTL、有限 CEGIS、有限批次 InfoNCE、最大耦合與餘歸納；舊版 Σ 證書及概率門檻的相容性改變亦列於報告。
+
+
+## 第十輪（103–119）
+
+張量收縮、權重融合、神經 SDE/流與絕對權重熵相變；詳見 [report10.md](report10.md)。
+
+## 第十一輪（120–137）
+
+18 個新增名詞包含微梯度閾值、對稱表徵、隱式狀態機、會話恢復、零樣本圖推理、回溯軌道重入、契約驗證與對抗魯棒性。`moon run cli -- round11` 可重現每個名詞的代表證書；完整定義與有限證據界線見 [report11.md](report11.md)。

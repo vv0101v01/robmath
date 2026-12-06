@@ -2,8 +2,8 @@
 /// RoB-Math 命令列介面
 ///
 /// 用法： `moon run robmath/cli -- <子命令>`
-///   report   完整 Markdown 報告（預設，含 119 個名詞）
-///   req      119 個數學名詞的需求總表
+///   report   完整 Markdown 報告（預設，含 137 個名詞）
+///   req      137 個數學名詞的需求總表
 ///   theorems 全部定理與裕度
 ///   logic    K₃ / Ł₃ / B₄ 邏輯表
 ///   entropy  熵與資訊不等式掃描
@@ -32,6 +32,10 @@
 ///   feasible 可行性（Farkas / KKT）
 ///   round8   名詞 85–102 的案例
 ///   report8  第八輪報告
+///   round10  名詞 103–119：第十輪 17 個案例
+///   report10 第十輪報告
+///   round11  名詞 120–137：第十一輪 18 個案例
+///   report11 第十一輪報告
 ///   round7   名詞 69–84 的數值案例
 ///   report7  第七輪報告
 ///   suite    定理案例套件統計
@@ -47,6 +51,11 @@ fn main {
     "report7" => println(@mbt.render_report7())
     "report8" => println(@mbt.render_report8())
     "report10" => println(@mbt.render_report10())
+    "report11" => println(@mbt.render_report11())
+    "round11" =>
+      for item in @mbt.round11_examples(rf) {
+        println(item.0 + " " + item.1.line())
+      }
     "round10" =>
       for item in @mbt.round10_examples(rf) {
         println(item.0 + " " + item.1.line())
@@ -149,7 +158,7 @@ fn main {
       println(
         "未知子命令：" +
         other +
-        "（可用：report report4 report5 report6 report7 report8 report10 arch5 round6 round7 round8 round9 round10 req theorems logic entropy info16 lyap19 cbf22 hinf25 temp28 zono31 reach34 inv37 lip40 risk43 causal49 limits4 bb bb5 kernel reach pareto feasible suite）",
+        "（可用：report report4 report5 report6 report7 report8 report10 report11 arch5 round6 round7 round8 round9 round10 round11 req theorems logic entropy info16 lyap19 cbf22 hinf25 temp28 zono31 reach34 inv37 lip40 risk43 causal49 limits4 bb bb5 kernel reach pareto feasible suite）",
       )
   }
 }

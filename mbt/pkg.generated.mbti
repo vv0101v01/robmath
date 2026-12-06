@@ -19,15 +19,35 @@ pub fn abs_weight_second10(Array[Double], Double) -> Double
 
 pub fn acbf_step_control(@rt.RegFile16, Array[Double], @rt.Mat, @rt.Mat, Array[Double], Double, Array[Double], Array[Double], Double, Double, Double, Array[Double]) -> Result[(Array[Double], Array[Double], Double), String]
 
+pub fn accum_snr11(Double, Double, Int32) -> Double
+
+pub fn accum_snr_cert11() -> Cert
+
+pub fn accum_variance11(Double, Int32) -> Double
+
+pub fn accum_variance_cert11() -> Cert
+
+pub fn accum_variance_mc11(Double, Int32, Int32, UInt64) -> Double
+
 pub fn adaptive_selective_ucb(@rt.RegFile16, Array[Double], Double) -> Result[(Double, Double, Double, @rt.SigmaPair), String]
 
+pub fn adj_from11(Int32, Array[Int32], Array[Int32]) -> Array[Array[Int32]]
+
+pub fn adv_train_set11() -> (Array[Double], Array[Double])
+
+pub fn adversarial_set11(Double, Double) -> Array[Double]
+
 pub fn affine_step(@rt.Mat, @rt.Mat, Array[Double], Array[Double], Double) -> Result[Array[Double], String]
+
+pub fn ancestor_count11(Int32) -> Int32
 
 pub fn arch5_theorem_suite(@rt.RegFile16) -> Array[Cert]
 
 pub fn assoc_res10(@rt.Mat, @rt.Mat, @rt.Mat) -> Result[Double, String]
 
 pub fn atan2_approx(Double, Double) -> Double
+
+pub fn attack_success11(Double, Double, Double) -> Bool
 
 pub fn attn_concentration10(Array[Double]) -> Double
 
@@ -40,6 +60,10 @@ pub fn attn_entropy_bound_cert10() -> Cert
 pub fn attn_jensen_cert10() -> Cert
 
 pub fn attn_temperature_cert10() -> Cert
+
+pub fn audit_trace11(Array[Int32], Array[Bool]) -> (Int32, Int32)
+
+pub fn audit_trace11_gen(UInt64, Int32, Int32) -> (Array[Int32], Array[Bool])
 
 pub fn b4_consistency_op(B4) -> B4
 
@@ -61,7 +85,13 @@ pub fn bb4() -> TM
 
 pub fn bb5() -> TM
 
+pub fn bfs_dist_ref11(Int32, Array[Array[Int32]], Int32) -> Array[Double]
+
+pub fn bfs_path11(Int32, Int32, Int32, Int32) -> Array[(Int32, Int32)]
+
 pub fn binary_entropy(Double) -> Double
+
+pub fn bipartite_ref11(Int32, Array[Array[Int32]]) -> Int32
 
 pub fn bkwd_reach_bs(@rt.RegFile16, Array[Array[UInt64]], UInt64, Int32) -> Result[Array[UInt64], String]
 
@@ -79,6 +109,8 @@ pub fn boolset_lfp(Array[Bool], (Array[Bool]) -> Array[Bool], Int32) -> (Array[B
 
 pub fn boolset_to_mask(Array[Bool]) -> UInt64
 
+pub fn boundary11(Double, Double) -> Double
+
 pub fn bounded_halting_refutation(Int32) -> Cert
 
 pub fn bounded_spec8(Double, Double) -> Bool
@@ -88,6 +120,8 @@ pub fn brier10(Array[Double], Array[Bool]) -> Double
 pub fn brier_proper_cert10() -> Cert
 
 pub fn brl_verify(@rt.RegFile16, BrlCert) -> Bool
+
+pub fn budget_gap_cert11() -> Cert
 
 pub fn build_causal_2step_dist(Double, Double, Double) -> Array[Double]
 
@@ -139,11 +173,15 @@ pub fn chance_tightened_polytope(@rt.RegFile16, @rt.Mat, Array[Double], Array[Do
 
 pub fn chebyshev_pareto_scan(Array[Array[Double]], Array[Double], Double, Int32) -> Array[Array[Double]]
 
+pub fn check_contract11(Contract11, Double, Double, Int32) -> Int32
+
 pub fn circular_conv10(Array[Double], Array[Double]) -> Result[Array[Double], String]
 
 pub fn ck_semigroup_cert10() -> Cert
 
 pub fn clamp(Double, Double, Double) -> Double
+
+pub fn clean_accuracy11(Double, Double) -> Double
 
 pub fn clf_closed_loop(@rt.RegFile16, @rt.Mat, @rt.Mat, @rt.Mat, Array[Double], Double, Int32) -> Result[(Array[Double], Double), String]
 
@@ -157,7 +195,13 @@ pub fn colsum_dev10(@rt.Mat) -> Double
 
 pub fn commutator_res10(@rt.Mat, @rt.Mat) -> Result[Double, String]
 
+pub fn compile11(DecisionList11) -> StepNet11
+
 pub fn componentwise_strictly_dominates(Array[Double], Array[Double]) -> Bool
+
+pub fn compose_contracts11(Contract11, Contract11) -> Contract11
+
+pub fn comps_ref11(Int32, Array[Array[Int32]]) -> Array[Double]
 
 pub fn concrete_counterexample(Hybrid, Double, Double, Double, Double) -> Double
 
@@ -175,15 +219,27 @@ pub fn cond_min_entropy(@rt.RegFile16, @rt.JointDist) -> (Double, Double, Double
 
 pub fn conditional_coverage(@rt.RegFile16, Array[Int32], Int32, Array[Double], Array[Double], Array[Double], Double) -> Result[(Double, Double, Double), String]
 
+pub fn conj_predict11(Int32, Int32) -> Bool
+
+pub fn contains_int11(Array[Int32], Int32) -> Bool
+
+pub fn contains_key11(Array[Int64], Int64) -> Bool
+
 pub fn continuous_comparison_bound(@rt.Mat, Array[Double], Double) -> Result[Array[Double], String]
 
 pub fn contract_axes10(Tensor10, Array[Int32], Tensor10, Array[Int32]) -> Result[Tensor10, String]
+
+pub fn contract_checker_cert11() -> Cert
+
+pub fn contraction_no_escape_cert11() -> Cert
 
 pub fn controllability_gramian(@rt.Mat, @rt.Mat) -> Result[@rt.Mat, String]
 
 pub fn controllability_matrix(@rt.Mat, @rt.Mat) -> Result[@rt.Mat, String]
 
 pub fn controlled_invariant_kernel(GridGame, Array[Bool], Int32) -> (Array[Bool], Int32, Bool)
+
+pub fn count_minima11(Double, Double, Double, Int32) -> Int32
 
 pub fn counter_doubler() -> Minsky
 
@@ -201,6 +257,12 @@ pub fn cqlf_hull_eval_2mat(@rt.RegFile16, @rt.Mat, @rt.Mat, Array[Double], Int32
 
 pub fn cqlf_max_eval(@rt.RegFile16, Array[@rt.Mat], Array[Double]) -> Result[(Double, Array[Int32]), String]
 
+pub fn critical_accum11(Double, Double) -> Double
+
+pub fn critical_delta11(Double, Double, Int32) -> Double
+
+pub fn critical_delta_cert11() -> Cert
+
 pub fn cross_check_rt(@rt.RegFile16) -> Cert
 
 pub fn cross_check_rt_luka(@rt.RegFile16) -> Cert
@@ -213,11 +275,25 @@ pub fn ctl_sat(@rt.RegFile16, Kripke, Ctl) -> UInt64
 
 pub fn ctl_sat_forall(@rt.RegFile16, Kripke, Ctl) -> UInt64
 
+pub fn cycle_graph11(Int32) -> (Array[Int32], Array[Int32])
+
+pub fn d4_equivariance_cert11() -> Cert
+
+pub fn dag_id11(Int32, Int32) -> Int32
+
 pub fn dd_cbf_filter_step(@rt.RegFile16, Array[Double], Double, Array[Double], Double, Array[Double], Array[Array[Double]], Array[Double], Double, Double) -> Result[(Array[Double], Double, Double), String]
 
 pub fn dd_cbf_uncertainty_lcb(@rt.RegFile16, Array[Double], Array[Array[Double]], Array[Double], Double, Double) -> Result[(Double, Double, Double), String]
 
+pub fn deadlock_equiv_cert11() -> Cert
+
+pub fn deadlock_transition_cert11() -> Cert
+
 pub fn decode_machine(Int32, Int32) -> Result[TM, String]
+
+pub fn deflection_bound11(Double, Double, Int32) -> Double
+
+pub fn deflection_sim11(Double, Double, Int32) -> Double
 
 pub fn design_pareto(Int32) -> Array[Array[Double]]
 
@@ -255,11 +331,17 @@ pub fn dl_box_eval(DlProg, Array[Double], (Array[Double]) -> Bool) -> Bool
 
 pub fn dl_verify_di_dc(MPoly, MPoly, Array[MPoly], Array[MPoly], Array[MPoly], MPoly) -> Result[(Bool, Bool, Bool), String]
 
+pub fn dlist_predict11(DecisionList11, Array[Double]) -> Double
+
 pub fn dominates(Array[Double], Array[Double]) -> Bool
 
 pub fn dot10(Array[Double], Array[Double]) -> Double
 
 pub fn double_integrator_cbf(Double) -> CbfSystem
+
+pub fn double_sigmoid11(Double, Double, Double, Double) -> Double
+
+pub fn double_sigmoid_cert11() -> Cert
 
 pub fn doubling_map(Double) -> Double
 
@@ -287,6 +369,10 @@ pub fn effective_support10(Array[Double], Double) -> Double
 
 pub fn effective_support_cert10() -> Cert
 
+pub fn effects_at_least_once11(Array[Op11], Int32) -> Int32
+
+pub fn effects_exactly_once11(Array[Op11]) -> Int32
+
 pub fn elementary_symmetric(Array[Double]) -> Array[Double]
 
 pub fn em_kernel_cert10() -> Cert
@@ -295,19 +381,31 @@ pub fn em_step10((Double) -> Double, (Double) -> Double, Double, Double, Double)
 
 pub fn empirical_bernstein_radius(Int32, Double, Double) -> Double
 
+pub fn entropy_nats11(Array[Double]) -> Double
+
 pub fn entropy_theorem_suite(@rt.RegFile16) -> Array[Cert]
 
 pub let eps : Double
 
 pub let eps_abs : Double
 
+pub fn er_graph11(Int32, Double, UInt64) -> (Array[Int32], Array[Int32])
+
 pub fn erase_certificate8(BoundedValueCert8) -> Result[Double, String]
+
+pub fn eval_path11(Array[(Int32, Int32)]) -> (Int32, Int32)
 
 pub fn event_trigger_threshold_max(@rt.Mat, @rt.Mat, @rt.Mat, Double) -> Result[Double, String]
 
 pub fn event_triggered_simulate(@rt.RegFile16, @rt.Mat, @rt.Mat, @rt.Mat, @rt.Mat, Array[Double], Double, Int32, Double, Int32) -> Result[EventTriggerReport, String]
 
+pub fn evidence_bound11(Int32, Double) -> Double
+
 pub fn evidence_project_k3(Double, Double, Double) -> Result[K3, String]
+
+pub fn exit_time11(Double, Double, Double) -> Int32
+
+pub fn exit_time_staircase_cert11() -> Cert
 
 pub fn extension_theorems(@rt.RegFile16) -> Array[(String, Cert)]
 
@@ -321,6 +419,8 @@ pub fn extension_theorems6(@rt.RegFile16) -> Array[(String, Cert)]
 
 pub fn extension_theorems7(@rt.RegFile16) -> Array[(String, Cert)]
 
+pub fn extract11(StepNet11) -> DecisionList11
+
 pub fn extract_bounded8(BoundedValueCert8) -> Result[Double, String]
 
 pub fn f_generator_eval(FDivKind, Double) -> Double
@@ -330,6 +430,14 @@ pub fn f_mutual_info(@rt.RegFile16, @rt.JointDist, FDivKind) -> Double
 pub fn factorial10(Int32) -> Double
 
 pub fn farkas_search(Array[Array[Double]], Array[Double]) -> FarkasCert
+
+pub fn few_shot_cert11() -> Cert
+
+pub fn fgsm11(Double, Double, Double) -> Double
+
+pub fn fgsm_threshold_cert11() -> Cert
+
+pub fn find_cycle11(Int32, Array[Array[Int32]]) -> Array[Int32]
 
 pub fn fisher_merge10(Array[Array[Double]], Array[Array[Double]], Double) -> Result[Array[Double], String]
 
@@ -367,6 +475,8 @@ pub fn fno_truncation_cert10() -> Cert
 
 pub fn fold10(@rt.Mat, Array[Int32], Int32) -> Result[Tensor10, String]
 
+pub fn format_mask11(Int32) -> String
+
 pub fn forward_reach_linear(@rt.RegFile16, @rt.Mat, @rt.Zonotope, @rt.Zonotope, Int32) -> Result[Array[@rt.Zonotope], String]
 
 pub fn forward_reach_nonlinear(DynSys, Box, Double, Int32, Double) -> Result[Array[Box], String]
@@ -374,6 +484,8 @@ pub fn forward_reach_nonlinear(DynSys, Box, Double, Int32, Double) -> Result[Arr
 pub fn fourier_motzkin_2d_decide(@rt.RegFile16, @rt.Polytope, Double) -> Result[LraDecision, String]
 
 pub fn fourier_multiplier10(Array[Double], Array[Double], Array[Double]) -> Result[Array[Double], String]
+
+pub fn gauge_orbit_cert11() -> Cert
 
 pub fn gauss_hermite10(Int32) -> Result[(Array[Double], Array[Double]), String]
 
@@ -388,6 +500,10 @@ pub fn generator_analytic10((Double) -> Double, (Double) -> Double, (Double) -> 
 pub fn glivenko_double_neg_check(HeytingPoset, (HeytingPoset, UInt64, UInt64) -> UInt64) -> (Double, Double)
 
 pub fn global_lipschitz(@rt.RegFile16, (Array[Double]) -> @rt.Mat, Array[Array[Double]], Int32) -> Result[Double, String]
+
+pub fn governance_audit_cert11() -> Cert
+
+pub fn governance_evidence_cert11() -> Cert
 
 pub fn gram_schmidt10(Array[Array[Double]]) -> Array[Array[Double]]
 
@@ -406,6 +522,16 @@ pub fn graph_reach_lfp(@rt.RegFile16, @rt.BitGraph, UInt64, Int32) -> (UInt64, I
 pub fn graph_simulation9(Array[Array[Int32]], Array[Array[Int32]], Array[Int32]) -> Result[Bool, String]
 
 pub fn greedy_counterexample_cert10() -> Cert
+
+pub fn grid_goal_data11() -> (Array[Int32], Array[Int32], Array[Int32])
+
+pub fn grid_safe11(Int32, Int32) -> Bool
+
+pub fn guarded_plan11(Int32, Int32) -> (Array[(Int32, Int32)], Int32, Int32)
+
+pub fn guardrail_invariance_cert11() -> Cert
+
+pub fn guardrail_tradeoff_cert11() -> Cert
 
 pub fn halting_theorem_suite(@rt.RegFile16) -> Array[Cert]
 
@@ -435,6 +561,18 @@ pub fn hj_reach_1d((Double) -> Double, Double, Double, Double, Double, Double, I
 
 pub fn hj_stats(Array[Double], Int32, Double, Double) -> (Double, Double)
 
+pub fn hmm_emit11(Int32, Int32) -> Double
+
+pub fn hmm_forward11(Array[Int32]) -> Array[Double]
+
+pub fn hmm_predict11(Array[Double]) -> Array[Double]
+
+pub fn hmm_sample11(UInt64, Int32) -> (Array[Int32], Array[Int32])
+
+pub fn hmm_step11(Array[Double], Int32) -> Array[Double]
+
+pub fn hmm_trans11(Int32, Int32) -> Double
+
 pub fn hocbf_chain_simulate(Int32, Array[Double], Double, Int32) -> Result[(Double, Double), String]
 
 pub fn hocbf_chain_u_max(Array[Double], Double, Array[Double]) -> Result[Double, String]
@@ -447,11 +585,19 @@ pub fn hoeffding_radius(Int32, Double) -> Double
 
 pub fn holder_samples8(Array[Double], Array[Double], Double, Double, Double) -> Result[Bool, String]
 
+pub fn honest_bound11(Double, Double) -> Double
+
+pub fn honesty_tradeoff_cert11() -> Cert
+
 pub fn hybrid_theorem_suite(@rt.RegFile16) -> Array[Cert]
+
+pub fn identification_speed_cert11() -> Cert
 
 pub fn identity_rewrite_cert10() -> Cert
 
 pub fn idft10(Array[Double], Array[Double]) -> (Array[Double], Array[Double])
+
+pub fn implicit_machine_cert11() -> Cert
 
 pub fn inductive_invariant_holds(@rt.RegFile16, Array[Array[Double]], (Array[Double]) -> Bool, (Array[Double]) -> Array[Double]) -> Result[Int32, Int32]
 
@@ -517,6 +663,8 @@ pub fn jacobian_fd10((Array[Double]) -> Array[Double], Array[Double], Double) ->
 
 pub fn joint_transpose(@rt.JointDist) -> @rt.JointDist
 
+pub fn k33_graph11() -> (Array[Int32], Array[Int32])
+
 pub fn k3_fold(@rt.QuantKind, Array[K3]) -> K3
 
 pub fn k3_gate(K3, Double, Double, Double) -> Result[Double, String]
@@ -549,6 +697,14 @@ pub fn l2_interconnect_gain(@rt.RegFile16, Double, Double, Int32) -> (Double, Do
 
 pub fn l3_truth_table() -> L3TruthTable
 
+pub fn landau_ddf11(Double, Double, Double, Double) -> Double
+
+pub fn landau_df11(Double, Double, Double, Double) -> Double
+
+pub fn landau_f11(Double, Double, Double, Double) -> Double
+
+pub fn landau_multicritical_cert11() -> Cert
+
 pub fn large_n_cert10() -> Cert
 
 pub fn large_n_exact_moments10(Int32) -> (Double, Double, Double)
@@ -563,6 +719,8 @@ pub fn lasalle_invariant_kernel_prune(@rt.RegFile16, Array[Array[Double]], (Arra
 
 pub fn lasso_obj10(@rt.Mat, Array[Double], Array[Double], Double) -> Result[Double, String]
 
+pub fn lemma_insight_cert11() -> Cert
+
 pub fn lerp_w10(Array[Double], Array[Double], Double) -> Array[Double]
 
 pub fn limitation_resolutions4(@rt.RegFile16) -> Array[(String, String, String, Cert)]
@@ -570,6 +728,8 @@ pub fn limitation_resolutions4(@rt.RegFile16) -> Array[(String, String, String, 
 pub fn lin_flow_exact10(@rt.Mat, Array[Double], Array[Double], Double) -> Result[Array[Double], String]
 
 pub fn lin_model_out10(Array[Double], Array[Double]) -> Double
+
+pub fn lin_predict11(Double, Double, Double) -> Double
 
 pub fn linear_mediation8(Double, Double, Double, Double, Double) -> Result[(Double, Double, Double), String]
 
@@ -665,15 +825,33 @@ pub fn measurement_invariance8(Bool, Array[Double], Array[Double], Array[Double]
 
 pub fn merge_shrinkage_cert10() -> Cert
 
+pub fn meta_acceleration_cert11() -> Cert
+
 pub fn meta_affine_cert10() -> Cert
 
 pub fn meta_gradient_cert10() -> Cert
 
+pub fn meta_h1_11() -> Double
+
+pub fn meta_h2_11() -> Double
+
+pub fn meta_lr_11() -> Double
+
 pub fn meta_rank_bound_cert10() -> Cert
+
+pub fn meta_run11(Array[Double], Double, Double, Double, Double, Double, Int32) -> Array[Double]
+
+pub fn meta_step11(Array[Double], Double, Double, Double, Double, Double) -> Array[Double]
+
+pub fn meta_task_loss11(Array[Double], Double, Double, Double, Double) -> Double
 
 pub fn metaconj_weights10(Array[Double], Array[Array[Double]], Array[Double]) -> Result[Array[Double], String]
 
 pub fn metalinear_weights10(@rt.Mat, Array[Double], Array[Double]) -> Result[Array[Double], String]
+
+pub fn min_disagreement11(Array[Int32], Array[Bool]) -> Int32
+
+pub fn min_perturb11(Double, Double, Double) -> Double
 
 pub fn mine_natural_gradient_ascent(@rt.RegFile16, @rt.JointDist, Double, Int32) -> Result[(@rt.Mat, Double, Int32), String]
 
@@ -681,7 +859,13 @@ pub fn minor2_max10(Tensor10, Int32) -> Result[Double, String]
 
 pub fn minsky_cycle_witness(Minsky, Int32) -> Result[Int32, String]
 
+pub fn mirror_mode11(Double, Double) -> Double
+
 pub fn mixture_mediation8(Array[Double], Array[Double], Array[Double], Array[Double], Double) -> Result[(Double, Double, Double), String]
+
+pub fn model_a11(Double, Double) -> Double
+
+pub fn model_b11(Double, Double) -> Double
 
 pub fn mpc_nstep_feasible_sets(@rt.RegFile16, Int32, (Int32, Int32) -> (Int32, Int32), Array[Bool], Array[Bool], Int32) -> Result[Array[Array[Bool]], String]
 
@@ -707,7 +891,11 @@ pub fn nagumo_check(@rt.RegFile16, @rt.Polytope, Array[Double], Array[Double], D
 
 pub fn near(Double, Double, Double) -> Bool
 
+pub fn negative_transfer_cert11() -> Cert
+
 pub fn nll_temp10(Array[Double], Array[Bool], Double) -> Double
+
+pub fn noisy_induction_cert11() -> Cert
 
 pub fn non_euclidean_small_gain_weights(@rt.RegFile16, @rt.Mat, Int32) -> Result[(Array[Double], Double, Double), String]
 
@@ -743,11 +931,33 @@ pub fn online_radius_observe8(OnlineRadius8, Double) -> Result[(Double, Bool), S
 
 pub fn online_telescope_error8(OnlineRadius8) -> Double
 
+pub fn op_key11(SessionState11, Op11) -> Int64
+
 pub fn opt_theorem_suite(@rt.RegFile16) -> Array[Cert]
+
+pub fn orbit_backtrack11(OrbitTrace11) -> Array[Int32]
+
+pub fn orbit_backtrack_basin_cert11() -> Cert
+
+pub fn orbit_basin_size11(Int32, Int32, Int32, Int32) -> Int32
+
+pub fn orbit_preimages11(Int32, Int32, Int32, Int32) -> Array[Int32]
+
+pub fn orbit_reentry_cert11() -> Cert
+
+pub fn orbit_reentry_profile11(Int32, Int32, Int32) -> Array[Int32]
+
+pub fn orbit_reentry_transition_cert11() -> Cert
+
+pub fn orbit_step11(Int32, Int32, Int32, Int32) -> Int32
+
+pub fn orbit_trace11(Int32, Int32, Int32, Int32) -> OrbitTrace11
 
 pub fn ou_moment_cert10() -> Cert
 
 pub fn ou_variance10(Double, Double, Double) -> Double
+
+pub fn overconfident_report11(Double, Double) -> Double
 
 pub fn pad(String, Int32) -> String
 
@@ -758,6 +968,8 @@ pub fn paraconsistent_entails_2var(@rt.RegFile16, (B4, B4) -> Array[B4], (B4, B4
 pub fn paraconsistent_kb_closure(@rt.RegFile16, Int32, Array[(Int32, B4)], Array[(Int32, Int32)], Int32) -> (Array[B4], Result[Double, String])
 
 pub fn pareto_front(Array[Array[Double]]) -> Array[Array[Double]]
+
+pub fn path_graph11(Int32) -> (Array[Int32], Array[Int32])
 
 pub fn path_memory_cert10() -> Cert
 
@@ -785,15 +997,27 @@ pub fn pi_box_bridge(@rt.RegFile16, Int32, Box) -> Result[(@rt.PiVec, @rt.PiVec,
 
 pub fn pocs_project(@rt.RegFile16, @rt.Polytope, Array[Double], Int32) -> (Bool, Double, Int32)
 
+pub fn policy_level11(Int32) -> Int32
+
+pub fn policy_monotone11(Array[Int32]) -> Bool
+
+pub fn policy_monotone_cert11() -> Cert
+
 pub fn poly_zono_eval(PolyZonotope, Array[Double], Array[Double]) -> Result[Array[Double], String]
 
 pub fn poly_zono_to_zonotope(@rt.RegFile16, PolyZonotope) -> Result[(@rt.Zonotope, Array[Double], Array[Double]), String]
 
 pub fn popcount(UInt64) -> Int32
 
+pub fn predictive_classes11() -> (Array[Double], Double)
+
 pub fn procrustes_perm10(@rt.Mat, @rt.Mat) -> Result[(@rt.Mat, Double, Double), String]
 
 pub fn proj_onto10(Array[Array[Double]], Array[Double]) -> Array[Double]
+
+pub fn protocol_necessity_cert11() -> Cert
+
+pub fn prove_node11(Int32, Int32, Array[Int32], Array[Int32], Array[Int32], Bool) -> Bool
 
 pub fn prox_cert10() -> Cert
 
@@ -803,7 +1027,17 @@ pub fn psatz_diamond_nagumo() -> Bool
 
 pub fn psatz_verify(PsatzCert) -> Bool
 
+pub fn quad_feat_loss11(Double, Double, Double, Double) -> Double
+
+pub fn quad_feat_pred11(Double, Double, Double, Double, Double, Double) -> Double
+
+pub fn quad_feat_train11(Double, Double, Double, Double, Int32, Double) -> Array[Double]
+
 pub fn quad_form(@rt.Mat, Array[Double]) -> Double
+
+pub fn quad_form_matrix11(Double, Double, Double, Double) -> Array[Double]
+
+pub fn quad_step11(Double, Double, Double) -> Double
 
 pub fn rank1_fit_residual10(Tensor10, UInt64, Int32) -> Double
 
@@ -811,7 +1045,19 @@ pub fn rank_numeric(@rt.Mat, Double) -> Int32
 
 pub fn rank_scaled(@rt.Mat, Double) -> Int32
 
+pub fn reach11(Int32, Array[Array[Int32]]) -> Array[Array[Bool]]
+
 pub fn reach_theorem_suite(@rt.RegFile16) -> Array[Cert]
+
+pub fn reachable_dag11(Int32) -> Int32
+
+pub fn rect_extract11(Double, Double, Double, Double, Double, Double) -> RectRule11
+
+pub fn rect_neural11(RectRule11, Array[Double]) -> Double
+
+pub fn rect_predict11(RectRule11, Array[Double]) -> Double
+
+pub fn rect_translation_cert11() -> Cert
 
 pub fn refine_interval(@rt.RegFile16, Iv, String, (Iv) -> Bool) -> Result[Iv, String]
 
@@ -831,6 +1077,8 @@ pub fn render_report() -> String
 
 pub fn render_report10() -> String
 
+pub fn render_report11() -> String
+
 pub fn render_report4() -> String
 
 pub fn render_report5() -> String
@@ -843,19 +1091,33 @@ pub fn render_report8() -> String
 
 pub fn render_requirements_md() -> String
 
+pub fn reptile_train11(Int32, Int32, Int32, Double, Double, Double, Double, UInt64, Double, Double) -> Array[Double]
+
 pub fn requirements() -> Array[RequirementRow]
+
+pub fn resume_all_cuts_cert11() -> Cert
 
 pub fn rewrite_assoc_cert10() -> Cert
 
 pub fn rice_bridge(@rt.RegFile16) -> Cert
 
+pub fn robust_accuracy11(Double, Double, Double) -> Double
+
 pub fn robust_eventual8(@rt.RegFile16, DisturbedGraph8, UInt64, Int32) -> Result[Array[UInt64], String]
 
 pub fn robust_policy8(@rt.RegFile16, DisturbedGraph8, UInt64, Int32) -> Result[Array[Int32], String]
 
+pub fn robustness_jump_cert11() -> Cert
+
+pub fn robustness_tradeoff_cert11() -> Cert
+
 pub fn rolling_conformal8(@rt.RegFile16, Array[Double], Int32, Double) -> Result[Double, String]
 
+pub fn roots_scan11((Double) -> Double, Double, Double, Int32) -> Array[Double]
+
 pub fn round10_examples(@rt.RegFile16) -> Array[(String, Cert)]
+
+pub fn round11_examples(@rt.RegFile16) -> Array[(String, Cert)]
 
 pub fn round8_examples(@rt.RegFile16) -> Array[(String, Cert)]
 
@@ -865,13 +1127,23 @@ pub fn row_mat10(Array[Double]) -> Result[@rt.Mat, String]
 
 pub fn row_stochastic_mix10(Array[@rt.Mat], Array[Double]) -> Result[@rt.Mat, String]
 
+pub fn runtime_guard11(Contract11, Array[Double]) -> (Int32, Int32)
+
+pub fn runtime_guard_cert11() -> Cert
+
 pub fn safe_log2(Double) -> Double
 
 pub fn safety_filter_qp_solve(@rt.RegFile16, Array[Double], Double, Array[Double], Double, Double, Array[Double], Double, Double) -> Result[SafetyFilterQpResult, String]
 
+pub fn sample_example11(Rng, Int32, Bool) -> Int32
+
 pub fn scalar_one_sided((Double) -> Double, Double, Double, Int32) -> Double
 
 pub fn scalarization_scan(Array[Array[Double]], Int32) -> ScalarizationReport
+
+pub fn scaling_deviation11(Double, Double, Double, Int32) -> Double
+
+pub fn scaling_law_cert11() -> Cert
 
 pub fn schur_complement_2x2(Array[Double], Array[Double], Array[Double]) -> Result[Array[Double], String]
 
@@ -893,15 +1165,31 @@ pub fn scm_simulate(@rt.RegFile16, @rt.ScmModel, Int32, UInt64) -> Result[ScmDat
 
 pub fn score_fraction_entropy10(Array[Double]) -> Result[Double, String]
 
+pub fn search_work11(Int32, Bool) -> (Bool, Int32, Int32)
+
 pub fn selective_eval8(@rt.RegFile16, Array[Double], Array[Double], Double) -> Result[(Double, Double), String]
 
 pub fn selective_optimal_threshold8(Array[Double], Array[Double], Double) -> Result[(Double, Double, Double), String]
 
 pub fn selective_risk_bound(@rt.RegFile16, Array[Double], Array[Double], Double, Double) -> Result[(Double, Double, Double), String]
 
+pub fn self_aware_bound_cert11() -> Cert
+
+pub fn self_disagreement11(Double, Double) -> Double
+
 pub fn semi_halt_decide(@rt.RegFile16, TM, Int32) -> RunVerdict
 
 pub fn sensitivity_ratio10(Array[Double], Array[Double], Double) -> Double
+
+pub fn session_apply11(SessionState11, Op11) -> SessionState11
+
+pub fn session_eq11(SessionState11, SessionState11) -> Bool
+
+pub fn session_ops11(UInt64, Int32) -> Array[Op11]
+
+pub fn session_resume11(Array[Op11], Int32, SessionState11, Int64) -> (SessionState11, Int32)
+
+pub fn session_run11(Array[Op11]) -> SessionState11
 
 pub fn shared_param_cert10() -> Cert
 
@@ -973,9 +1261,15 @@ pub fn ssv_2x2_exact(@rt.RegFile16, @rt.Mat) -> Result[(Double, Double, Double, 
 
 pub fn ssv_d_scale_minimize(@rt.RegFile16, @rt.Mat, Int32) -> Result[(Double, Double), String]
 
+pub fn state_tracking_cert11() -> Cert
+
 pub fn stdp_kernel10(Double, Double, Double, Double) -> Double
 
 pub fn stdp_shift_cert10() -> Cert
+
+pub fn stepnet_forward11(StepNet11, Array[Double]) -> Double
+
+pub fn steps_to_tol11(Array[Double], Double, Double, Double, Double, Double, Double) -> Int32
 
 pub fn stl_robust_bounds(@rt.RegFile16, @rt.StlFormula, Array[Double], Int32, Double) -> Result[(Double, Double), String]
 
@@ -997,6 +1291,8 @@ pub fn subspace_merge_decompose10(Array[Double], Array[Double], Array[Double], A
 
 pub fn subspace_projection_cert10() -> Cert
 
+pub fn succ_from_edges11(Int32, Array[Int32], Array[Int32]) -> Array[Array[Int32]]
+
 pub fn suite_stats(@rt.RegFile16) -> (Int32, Int32)
 
 pub fn support_box(Box, Array[Double]) -> Double
@@ -1012,6 +1308,8 @@ pub fn sylvester_residual10(@rt.Mat, @rt.Mat, @rt.Mat, @rt.Mat) -> Result[Double
 pub fn sylvester_solve10(@rt.Mat, @rt.Mat, @rt.Mat) -> Result[@rt.Mat, String]
 
 pub fn sym_eig10(@rt.Mat) -> Result[(Array[Double], @rt.Mat), String]
+
+pub fn symmetric_emergence_cert11() -> Cert
 
 pub fn symmetric_merge_cert10() -> Cert
 
@@ -1068,6 +1366,8 @@ pub fn table_reach_accuracy(@rt.RegFile16, Int32) -> MdTable
 pub fn table_requirements() -> MdTable
 
 pub fn table_terms10() -> MdTable
+
+pub fn table_terms11() -> MdTable
 
 pub fn table_terms6_overview() -> MdTable
 
@@ -1431,6 +1731,10 @@ pub fn tied_forward10(@rt.Mat, Array[Double], Int32) -> Result[Array[Double], St
 
 pub fn tied_gradient_cert10() -> Cert
 
+pub fn tilt_symmetry_breaking_cert11() -> Cert
+
+pub fn tilted_quartic11(Double, Double) -> Double
+
 pub fn timer_machine(Int32) -> Result[TM, String]
 
 pub fn tltl_eval_trace(@rt.RegFile16, TltlFormula, Array[Double]) -> Result[Array[Double], String]
@@ -1443,9 +1747,27 @@ pub fn toeplitz10(Array[Double], Int32) -> Result[@rt.Mat, String]
 
 pub fn toeplitz_reuse_cert10() -> Cert
 
+pub fn total_order_cert11() -> Cert
+
 pub fn trace10(@rt.Mat) -> Result[Double, String]
 
+pub fn tracking_gain_cert11() -> Cert
+
+pub fn train_classifier11(Bool, Int32, Double, Double, Double) -> Array[Double]
+
+pub fn translation_depth_cert11() -> Cert
+
+pub fn translation_inverse_cert11() -> Cert
+
+pub fn true_error_a11(Double, Double) -> Double
+
+pub fn true_label11(Double) -> Double
+
+pub fn truth_f11(Double, Double) -> Double
+
 pub fn two_stage_least_squares(IvData) -> Result[TwoSlsFit, String]
+
+pub fn underconfident_report11(Double, Double) -> Double
 
 pub fn unfold10(Tensor10, Int32) -> Result[@rt.Mat, String]
 
@@ -1463,6 +1785,10 @@ pub fn verify_lipschitz_pairs(@rt.RegFile16, Array[(Array[Double], Array[Double]
 
 pub fn verify_local_roa_vs_global_escape(@rt.RegFile16, Double) -> Result[(Bool, Bool, Double), String]
 
+pub fn version_space11(Array[Int32], Array[Bool]) -> Array[Int32]
+
+pub fn version_space_cert11() -> Cert
+
 pub fn viability_kernel(@rt.RegFile16, Int32, (Int32, Int32) -> (Int32, Int32), UInt64, Int32) -> Result[(UInt64, Int32), String]
 
 pub fn viability_kernel_sparse(Int32, (Int32, Int32) -> (Int32, Int32), Array[Bool], Int32) -> Result[(Array[Int32], Int32), String]
@@ -1477,13 +1803,23 @@ pub fn wald_iv(Array[Double], Array[Double], Array[Double]) -> Result[Double, St
 
 pub fn weak_pareto_front(Array[Array[Double]]) -> Array[Array[Double]]
 
+pub fn weakest_pre11(Double, Double, Int32) -> Double
+
+pub fn weakest_pre_cert11() -> Cert
+
 pub fn weight_amplitude_entropy10(Array[Double]) -> Result[Double, String]
 
 pub fn weight_spectral_entropy10(Double, Int32) -> Double
 
 pub fn wnorm10(Array[Double]) -> Double
 
+pub fn work_law_cert11() -> Cert
+
 pub fn wrong_axis_counterexample10() -> Cert
+
+pub fn zero_shot_engine11(Int32, Array[Array[Int32]], Array[Double], (Double, Double) -> Double, Int32) -> (Array[Double], Int32)
+
+pub fn zero_shot_graph_cert11() -> Cert
 
 pub fn zocbf_filter(@rt.RegFile16, Double, Double, Double, Double) -> Result[(Double, Double), String]
 
@@ -1610,6 +1946,12 @@ pub(all) struct ChainCert {
   mutual_info : Double
 }
 
+pub struct Contract11 {
+  pre : (Double) -> Bool
+  f : (Double) -> Double
+  post : (Double, Double) -> Bool
+}
+
 pub(all) enum Ctl {
   CAtom(Int32)
   CNot(Ctl)
@@ -1621,6 +1963,12 @@ pub(all) enum Ctl {
   CFinal(Ctl)
   CGlob(Ctl)
   CUntil(Ctl, Ctl)
+}
+
+pub struct DecisionList11 {
+  w : Array[Double]
+  thresholds : Array[Double]
+  classes : Array[Double]
 }
 
 #derive(@debug.Debug)
@@ -1975,6 +2323,11 @@ pub(all) struct OnlineRadius8 {
   q0 : Double
 }
 
+pub struct Op11 {
+  kind : Int32
+  arg : Int32
+}
+
 #derive(@debug.Debug)
 pub(all) struct OrbitReport {
   min_val : Double
@@ -1983,6 +2336,14 @@ pub(all) struct OrbitReport {
   switches : Int32
   settled : Bool
   max_growth : Double
+}
+
+pub struct OrbitTrace11 {
+  states : Array[Int32]
+  entry : Int32
+  period : Int32
+  reentry : Int32
+  reentry_state : Int32
 }
 
 #derive(Eq, @debug.Debug)
@@ -2015,6 +2376,15 @@ pub(all) struct PsatzCert {
   constraint_sos : Array[MPoly]
   equalities : Array[MPoly]
   eq_multipliers : Array[MPoly]
+}
+
+pub struct RectRule11 {
+  x1lo : Double
+  x1hi : Double
+  x2lo : Double
+  x2hi : Double
+  in_val : Double
+  out_val : Double
 }
 
 #derive(@debug.Debug)
@@ -2078,6 +2448,12 @@ pub(all) struct ScmData {
   observed : Array[Array[Double]]
 }
 
+pub struct SessionState11 {
+  turn : Int32
+  balance : Int32
+  progress : Int32
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct SparseGame9 {
   actions : Array[Array[Array[Int32]]]
@@ -2089,6 +2465,13 @@ pub(all) struct SparseKripke {
   labels : Array[UInt64]
 }
 pub fn SparseKripke::new(Array[Array[Int32]], Array[UInt64]) -> Result[Self, String]
+
+pub struct StepNet11 {
+  w : Array[Double]
+  thresholds : Array[Double]
+  jumps : Array[Double]
+  offset : Double
+}
 
 #derive(@debug.Debug)
 pub(all) struct SubspaceMerge112 {
