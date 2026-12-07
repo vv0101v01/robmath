@@ -134,7 +134,7 @@ jobs:
         shell: bash
         run: |
           # Phase 3：動作空間（127 Tier-1 + 15 巨集 + 6 元動作 = 148），
-          # 硬門檻：155/155 名詞可達、決定性、不降級。`executed=112/114`
+          # 硬門檻：155/155 名詞可達、決定性、不降級。`executed=125/127`
           # 的 2 筆缺口就是必須 fail-closed 的證明 gate（proof.check_gate／
           # proof.verify_goal），其餘 125 個必須全過。
           moon run tools -- agent-actions
@@ -157,7 +157,8 @@ jobs:
           printf '{"q":"證明 Lyapunov 穩定"}\n{"q":"搜尋 sturm cert"}\n{"q":"xyz"}\n' \
             | moon run cli -- agent-rpc | tee agent-rpc-ci.log
           test "$(grep -c '"ok": true' agent-rpc-ci.log)" = "3"
-          test "$(grep -c '"accepted": true' agent-rpc-ci.log)" = "1"
+          test "$(grep -c '"accepted": true' agent-rpc-ci.log)" = "0"
+          test "$(grep -c '"accepted": false' agent-rpc-ci.log)" = "3"
           # Phase 4 白箱已包含在前面的完整 wasm 測試；重用日誌，避免重跑。
           grep -qE 'failed: 0' moon-test-wasm-ci.log
           # Phase 3 ③：編譯 WASM 產物（wasm 後端建置執行檔，產物必須存在）
