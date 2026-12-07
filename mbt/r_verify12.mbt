@@ -18,17 +18,6 @@ pub(all) struct Box12 {
 }
 
 ///|
-/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_verify12）：外框建構。
-pub fn box12_new(dims : Array[DIv12]) -> Result[Box12, String] {
-  for d in dims {
-    if !d.finite() {
-      return Err("Box12：維度區間非有限")
-    }
-  }
-  Ok({ dims, })
-}
-
-///|
 /// 盒的體積（以對外舍入區間回傳；維度 > 8 直接回傳 `Err` 以免指數爆炸）。
 pub fn Box12::volume(b : Box12) -> Result[DIv12, String] {
   if b.dims.length() > 8 {
@@ -54,31 +43,6 @@ pub fn Box12::contains(outer : Box12, inner : Box12) -> Bool {
     }
   }
   true
-}
-
-///|
-/// 盒的聯集包絡（hull）。
-/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_verify12）：外框 hull 合併。
-pub fn box12_hull(a : Box12, b : Box12) -> Result[Box12, String] {
-  if a.dims.length() != b.dims.length() {
-    return Err("Box12：維度不一致")
-  }
-  let dims : Array[DIv12] = []
-  for i = 0; i < a.dims.length(); i = i + 1 {
-    dims.push(a.dims[i].hull(b.dims[i]))
-  }
-  Ok({ dims, })
-}
-
-///|
-/// 盒的寬度總和（收斂判據）。
-/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_verify12）：外框寬度。
-pub fn box12_width(b : Box12) -> Double {
-  let mut s = 0.0
-  for d in b.dims {
-    s = s + d.width()
-  }
-  s
 }
 
 ///|

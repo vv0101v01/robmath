@@ -123,17 +123,6 @@ pub fn iv12_add(a : DIv12, b : DIv12) -> DIv12 {
 }
 
 ///|
-pub fn iv12_neg(a : DIv12) -> DIv12 {
-  { lo: -a.hi, hi: -a.lo, }
-}
-
-///|
-/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_iv12）：區間減法。
-pub fn iv12_sub(a : DIv12, b : DIv12) -> DIv12 {
-  iv12_add(a, iv12_neg(b))
-}
-
-///|
 /// 乘法：四個乘積分別向下／向上舍入後取極值。
 pub fn iv12_mul(a : DIv12, b : DIv12) -> DIv12 {
   let c0 = a.lo * b.lo
@@ -190,73 +179,6 @@ pub fn iv12_div(a : DIv12, b : DIv12) -> Result[DIv12, String] {
     return Err("區間除法：結果溢位")
   }
   Ok({ lo, hi, })
-}
-
-///|
-/// 逐格包絡：`[a.lo, a.hi]` 內的單調遞增仿射映射 `k·x + c`。
-/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_iv12）：區間仿射映射。
-pub fn iv12_affine(a : DIv12, k : Double, c : Double) -> DIv12 {
-  iv12_add(iv12_scale(a, k), DIv12::near_point(c))
-}
-
-///|
-/// 以 Horner 形式在區間上求多項式值域（係數由低次到高次）。
-/// 這是「區間算術 + 正性定理」在單變數情形的直接落地；向外舍入使結果是嚴格上界。
-pub fn poly_iv_eval12(coeffs : Array[Double], x : DIv12) -> DIv12 {
-  let mut acc = DIv12::point(0.0)
-  let mut i = coeffs.length() - 1
-  while i >= 0 {
-    acc = iv12_add(iv12_mul(acc, x), DIv12::near_point(coeffs[i]))
-    i = i - 1
-  }
-  acc
-}
-
-///|
-/// 多項式在區間上的**導數**值域（用於單調性判定與 Farkas 型正性證書）。
-pub fn poly_deriv12(coeffs : Array[Double]) -> Array[Double] {
-  let n = coeffs.length()
-  let out : Array[Double] = []
-  for i = 1; i < n; i = i + 1 {
-    out.push(coeffs[i] * i.to_double())
-  }
-  out
-}
-
-///|
-/// 由「導數不變號」與兩端點值推出多項式在區間上的**嚴格**單調值域。
-/// 回傳 `Ok(值域)`；若導數區間含 0（無法判定單調）則回 `Err`，
-/// 讓上層改走 Bernstein／SOS 或細分，而不是用可疑的近似。
-/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_iv12）：多項式單調區間。
-pub fn poly_monotone_range12(
-  coeffs : Array[Double],
-  x : DIv12,
-) -> Result[DIv12, String] {
-  if !x.finite() {
-    return Err("單調值域：定義域非有限")
-  }
-  let d = poly_deriv12(coeffs)
-  let dr = poly_iv_eval12(d, x)
-  let fa = poly_iv_eval12(coeffs, DIv12::point(x.lo))
-  let fb = poly_iv_eval12(coeffs, DIv12::point(x.hi))
-  if dr.lo > 0.0 {
-    Ok({ lo: fa.lo, hi: fb.hi, })
-  } else if dr.hi < 0.0 {
-    Ok({ lo: fb.lo, hi: fa.hi, })
-  } else {
-    Err("導數區間含 0：無法由單調性給出值域")
-  }
-}
-
-///|
-/// 區間除以正整數（Bernstein 係數常用 `1/C(n,k)`），以乘法實作以維持向外舍入。
-/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_iv12）：整數除法的對外舍入。
-pub fn iv12_div_int(a : DIv12, k : Int32) -> DIv12 {
-  if k == 0 {
-    return { lo: @double.not_a_number, hi: @double.not_a_number, }
-  }
-  let inv = 1.0 / k.to_double()
-  iv12_mul(a, DIv12::near_point(inv))
 }
 
 ///|

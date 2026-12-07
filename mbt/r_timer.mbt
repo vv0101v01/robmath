@@ -211,12 +211,6 @@ pub fn timer16_elapsed_ns(t : Timer16) -> UInt64 {
 }
 
 ///|
-/// 目前已累計的時間（毫秒，浮點）。
-pub fn timer16_elapsed_ms(t : Timer16) -> Double {
-  timer16_elapsed_ns(t).to_double() / 1_000_000.0
-}
-
-///|
 /// 記錄一個樣本（奈秒）到指定標籤（標籤首次出現時建立）。
 pub fn timer16_record(t : Timer16, label : String, ns : UInt64) -> Unit {
   let mut idx = -1
@@ -231,37 +225,6 @@ pub fn timer16_record(t : Timer16, label : String, ns : UInt64) -> Unit {
   } else {
     t.samples[idx].push(ns)
   }
-}
-
-///|
-/// 進入具名段落（可任意巢狀；段落結束時 `exit` 會自動記錄耗時）。
-pub fn timer16_enter(t : Timer16, label : String) -> Unit {
-  t.stack.push((label, timer16_now_ns(t)))
-}
-
-///|
-/// 離開最內層段落：計算耗時並以該段落的標籤記錄；
-/// 回傳耗時（奈秒）。堆疊為空時回傳 `None`。
-pub fn timer16_exit(t : Timer16) -> UInt64? {
-  let n = t.stack.length()
-  if n == 0 {
-    return None
-  }
-  let (label, t0) = t.stack[n - 1]
-  t.stack.pop() |> ignore
-  let dt = timer16_now_ns(t) - t0
-  timer16_record(t, label, dt)
-  Some(dt)
-}
-
-///|
-/// 圈時：記錄自上一個圈時基準（或上次 `start`/`reset`）起的耗時。
-pub fn timer16_lap(t : Timer16, label : String) -> UInt64 {
-  let now = timer16_now_ns(t)
-  let dt = now - t.lap_mark_ns
-  t.lap_mark_ns = now
-  timer16_record(t, label, dt)
-  dt
 }
 
 ///|

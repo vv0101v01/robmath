@@ -57,13 +57,6 @@ pub fn accum_variance_mc11(
 }
 
 ///|
-/// 二次損失下的單步收縮：w ← (1 − ηλ) w。
-/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_dynamics11）：二次步進。
-pub fn quad_step11(w : Double, lam : Double, eta : Double) -> Double {
-  w - eta * lam * w
-}
-
-///|
 /// 線性縮放律的**精確**偏差：k 次小步 η 與一次大步 kη 的最終差
 /// Δ = w₀·[(1−ηλ)^k − (1−kηλ)]，其主項為 w₀·C(k,2)(ηλ)² = O(η²k²)。
 pub fn scaling_deviation11(
@@ -572,13 +565,6 @@ pub fn exit_time_staircase_cert11() -> Cert {
 // ============================================================
 // 130 多臨界點相變
 // ============================================================
-
-///|
-/// Landau 位能 F(m) = a m² + b m⁴ + c m⁶。
-/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_dynamics11）：Landau f 符號。
-pub fn landau_f11(m : Double, a : Double, b : Double, c : Double) -> Double {
-  a * m * m + b * m * m * m * m + c * m * m * m * m * m * m
-}
 
 ///|
 /// F′(m) = 2am + 4bm³ + 6cm⁵。

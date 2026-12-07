@@ -1,8 +1,20 @@
 # 專案現況
 
-> 本輪已重新測試的數字列於「第十五輪增量與驗證」；其餘統計及各輪報告數字均是歷史快照，未經重算不得視為現況。
->
-> 最後更新：**第十五輪（2026-12-07）**，工具鏈 `moon 0.1.20261126`、Why3 1.8.0、Z3 4.13.3。
+> 最後更新：**第十七輪（2026-12-07）**，工具鏈 `moon 0.1.20261126`、`moonc v1.0.0-rc1+3c0520448`（MoonBit 1.0-RC）、Why3 1.8.0、Z3 4.13.3。
+> 本輪重新測過的數字列在「第十七輪增量與驗證」；其餘統計為歷史快照，未經重算不得視為現況。
+
+## 第十七輪增量與驗證（2026-12-07）
+
+- `moon test --target wasm`：本輪 **335/335**、`--target native` **335/335**（第十六輪為 304/304）；`moon check --deny-warn`：0 警告 0 錯誤。
+- `moon run cli -- suite`：定理套件 **295/295**（第十六輪 274/274）。
+- `moon run cli -- round17`：**8/8 PASS**（名詞 152–154）；`moon run cli -- adapt17`：**7/7 PASS**（155 變質量／自適應場）；`moon run cli -- sched17`：**6/6 PASS**（155D–155G：質量守恆／全局 CFL 包絡／CFL 自適應步長／跨求解器覆核／符號路徑）。
+- 名詞 **151 → 155**（`docs/requirements.md` 由 `moon run tools -- requirements` 重生成）；公開函式 **1662**（`docs/functions.md`，`moon run tools` 實測）。
+- 死碼清理：以「定義存在但無呼叫點」的掃描逐條確認後，刪除 **29** 個無引用函式（如 `box12_new`/`box12_width`/`box12_hull`、`timer16_enter`/`exit`/`lap`、`round14_method_count`、`concept_impl_file`），`moon check --deny-warn` 仍為 0 警告。
+- 新增：`mbt/r_cont17.mbt`（連續深度／權重佔用／不動點）、`mbt/r_adapt17.mbt`（155 變質量／自適應場）、`mbt/r_report17.mbt`、`mbt/r_round17_wbtest.mbt`、
+  `report17.md`、[`docs/qwen35_0_8b_decomposition.md`](qwen35_0_8b_decomposition.md)、[`docs/round17_handoff.md`](round17_handoff.md)。
+- Qwen3.5-0.8B 參數分解**逐位等於**官方 safetensors 總數 873,438,784（文字塔+MTP 772,845,888 ＋ 視覺塔 100,592,896）。
+- 範圍限制：本輪**不訓練、不載入權重**；連續場是替代模型（splitmix64 權重），憑證為有限維數值見證。
+  agent 動作空間已覆蓋名詞 01–155（`agent/actions.json`：135 動作、concepts 155/155、可達性 100%）。
 
 ## 第十五輪增量與驗證（2026-12-07）
 
@@ -15,11 +27,11 @@
 
 | 指標 | 目前值 | 產生方式 |
 |---|---|---|
-| 數學名詞 | **151**（編號 01–151） | `moon run tools` → `docs/requirements.md`、`mbt/r_requirements.mbt` |
-| 可執行定理套件 | **274 / 274** | `moon run cli -- suite`（`suite_stats`） |
+| 數學名詞 | **155**（編號 01–155；152–155 見 report17） | `moon run tools` → `docs/requirements.md`、`mbt/r_requirements.mbt` |
+| 可執行定理套件 | **295 / 295** | `moon run cli -- suite`（`suite_stats`） |
 | 白箱測試（wasm） | **251 / 251**（Phase 3/4 新增 34 條，含 8 條必攔負向） | `moon test --target wasm`（成本約束：不再跑四後端矩陣） |
-| 公開函式 | **1610**（`mbt`；含 Phase 0–4 新增 `r_cert_weighted`/`r_evidence`/`r_actions`/`r_action_run`/`r_agent_s2`/`r_agent_retrieval` 等） | `moon run tools` → `docs/functions.md` |
-| 知識圖節點 | **170 檔案 / 1,610 函式 / 151 名詞** | `moon run tools -- agent-kb` → `agent/kb.json` |
+| 公開函式 | **1662**（`mbt`；含 Phase 0–4 新增 `r_cert_weighted`/`r_evidence`/`r_actions`/`r_action_run`/`r_agent_s2`/`r_agent_retrieval` 等） | `moon run tools` → `docs/functions.md` |
+| 知識圖節點 | **170 檔案 / 1,610 函式 / 151 名詞**（歷史快照，未含 152–155） | `moon run tools -- agent-kb` → `agent/kb.json` |
 | 知識圖邊（12 類） | **4,013 條**（calls 2,897、uses_rt 697、implements 151、proves 50、tested_by 230、contracts 16、specifies 6、refines 4、dual_checks 4、prereq 5、cites 3、constrains 2） | `agent/graph_stats.json` |
 | 嚴格呼叫邊 | **2,328**（去 `::new` 與單字母雜訊） | `agent-kb --check` 硬門檻 ≥1900 |
 | 模組級 SCC | **0** | `moon run tools -- check-layers` |

@@ -12,7 +12,7 @@
 /// 生成 `agent/actions.json` 在 `tools/gen_actions.mbt`。
 ///
 /// 硬性契約（規劃書 §7 Phase 3）：
-/// 1. 151/151 名詞可達（每個名詞至少被一個 Tier-1 動作的 `concept_ids` 覆蓋）；
+/// 1. 155/155 名詞可達（每個名詞至少被一個 Tier-1 動作的 `concept_ids` 覆蓋）；
 /// 2. 每個動作明示 `tier`（最高可宣稱證據）、`domain`、`cost_ms`；
 /// 3. 動作**決定性**：相同輸入必得相同 `WeightedCert`；
 /// 4. 失敗必附反例／unknown：動作永不「硬猜」。
@@ -55,7 +55,7 @@ pub(all) struct ActionSpec {
   /// 實際呼叫的憑證函式名稱（`Theorems`/`TheoremRf` 用；
   /// 其餘為空）
   fn_name : String
-  /// 覆蓋的名詞 ID（"01".."151"）
+  /// 覆蓋的名詞 ID（"01".."155"）
   concept_ids : Array[String]
   /// 對應的 CLI 子命令（若動作是對既有 CLI 的包裝）
   cli : String
@@ -1642,6 +1642,63 @@ pub fn domain_actions() -> Array[ActionSpec] {
       cost_ms: 3,
       sub_actions: [],
     },
+    // --- 第十七輪（152–155）：連續深度 / 佔用 / 不動點 / 變質量 ---
+    {
+      id: "nn.cont17",
+      domain: "neural_merge",
+      layer: "L6",
+      title: "連續深度：層堆疊 → 時間積分（Euler/RK4 階數與半群）",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "ct17_lift_cert17",
+      concept_ids: ["152"],
+      cli: "round17",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "nn.occupancy17",
+      domain: "neural_merge",
+      layer: "L6",
+      title: "權重空間佔用：0.8B 分解 ＋ 質量守恆 ＋ 全局 CFL 包絡",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "ct17_occupancy_cert17",
+      concept_ids: ["153", "155"],
+      cli: "round17",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "nn.fixedpoint17",
+      domain: "neural_merge",
+      layer: "L6",
+      title: "不動點與 E4 綁定的動力學（吸引域 + 綁定一致性）",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "ct17_basin_cert17",
+      concept_ids: ["154"],
+      cli: "round17",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "nn.adapt17",
+      domain: "neural_merge",
+      layer: "L6",
+      title: "變質量調度：自適應場 ＋ 租借譜半徑收縮",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "ct17_speed_cert17",
+      concept_ids: ["155"],
+      cli: "adapt17",
+      cost_ms: 3,
+      sub_actions: [],
+    },
   ]
 }
 
@@ -1986,7 +2043,7 @@ pub fn concept_coverage(
   specs : Array[ActionSpec],
 ) -> Array[(String, Array[String])] {
   let out : Array[(String, Array[String])] = []
-  for i = 1; i <= 151; i = i + 1 {
+  for i = 1; i <= concept_total(); i = i + 1 {
     let cid = if i < 10 { "0" + i.to_string() } else { i.to_string() }
     let hits : Array[String] = []
     for a in specs {
@@ -2000,7 +2057,7 @@ pub fn concept_coverage(
 }
 
 ///|
-/// 硬門檻：151 個名詞的可達率（百分比，整數）。
+/// 硬門檻：`concept_total()` 個名詞的可達率（百分比，整數）。
 pub fn reachability_percent(specs : Array[ActionSpec]) -> Int32 {
   let cov = concept_coverage(specs)
   let mut n = 0
@@ -2070,10 +2127,10 @@ fn contains_id(a : Array[String], x : String) -> Bool {
 }
 
 ///|
-/// 名詞總數（151，由 `tools/concepts_data.mbt` 釘死）。
+/// 名詞總數（155，由 `tools/concepts_data.mbt` 釘死）。
 /// Phase 3 的閘門要求可達性 = 100%，故此值即 `concept_coverage()` 的分母。
 pub fn concept_total() -> Int32 {
-  151
+  155
 }
 
 ///|

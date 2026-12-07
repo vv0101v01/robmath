@@ -17,12 +17,6 @@ pub fn round15_methods() -> Array[(String, Cert)] {
 }
 
 ///|
-/// 第十五輪方法數。
-pub fn round15_method_count() -> Int32 {
-  round15_methods().length()
-}
-
-///|
 /// U1–U6 在第十五輪之後的狀態矩陣。
 pub fn table_unresolved15() -> MdTable {
   let t = MdTable::new([

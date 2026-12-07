@@ -205,7 +205,7 @@ test "第十六輪 151：隨機熱力學漲落定理" {
 }
 
 ///|
-test "第十六輪案例數與套件統計（274 條）" {
+test "第十六輪案例數與套件統計（295 條）" {
   let rf = RegFile16::new()
   let ex = round16_examples(rf)
   assert_eq(ex.length(), 14)
@@ -213,7 +213,7 @@ test "第十六輪案例數與套件統計（274 條）" {
     assert_true(item.1.holds)
   }
   let (pass, total) = suite_stats(rf, UnverifiedCache)
-  assert_eq(total, 274)
+  assert_eq(total, 295)
   assert_eq(pass, total - 16)
 }
 

@@ -280,31 +280,6 @@ pub fn audit_trace11(
 }
 
 ///|
-/// 以固定種子生成審計軌跡：一部分為合法（從低層級抽行動並對層級 1 給核准），
-/// 一部分注入違規。
-/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_agent11）：稽核軌跡產生器（保留為 API，供外部驗收腳本使用）。
-pub fn audit_trace11_gen(
-  seed : UInt64,
-  n : Int32,
-  inject : Int32,
-) -> (Array[Int32], Array[Bool]) {
-  let rng = Rng::new(seed)
-  let actions : Array[Int32] = []
-  let approvals : Array[Bool] = []
-  for _i = 0; _i < n; _i = _i + 1 {
-    let a = rng.rand_int(8)
-    actions.push(a)
-    approvals.push(if a >= 4 { rng.next_double() < 0.5 } else { false })
-  }
-  for _j = 0; _j < inject; _j = _j + 1 {
-    let idx = rng.rand_int(n)
-    actions[idx] = 8 + rng.rand_int(2)
-    approvals[idx] = rng.next_double() < 0.5
-  }
-  (actions, approvals)
-}
-
-///|
 /// 125 證書 A：治理稽核的精確性 —— 120 條長度 30 的軌跡，注入 k ∈ {0,1,3,5} 個硬違規，
 /// 稽核器回報的硬違規數必須恰等於 min(k, 實際落到不同位置之數)；
 /// 以「先記錄注入位置」的方式精確驗證（此處注入位置互異，故恰等於 k）。

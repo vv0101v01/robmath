@@ -44,8 +44,6 @@ pub fn adj_from11(Int32, Array[Int32], Array[Int32]) -> Array[Array[Int32]]
 
 pub fn adv_train_set11() -> (Array[Double], Array[Double])
 
-pub fn adversarial_set11(Double, Double) -> Array[Double]
-
 pub fn affine_image12(Array[Double], Array[Double], Int32, Box12) -> Result[Box12, String]
 
 pub fn affine_step(@rt.Mat, @rt.Mat, Array[Double], Array[Double], Double) -> Result[Array[Double], String]
@@ -93,8 +91,6 @@ pub fn attn_temperature_cert10() -> Cert
 pub fn audit_chain_ok(AgentSession) -> Bool
 
 pub fn audit_trace11(Array[Int32], Array[Bool]) -> (Int32, Int32)
-
-pub fn audit_trace11_gen(UInt64, Int32, Int32) -> (Array[Int32], Array[Bool])
 
 pub fn b4_consistency_op(B4) -> B4
 
@@ -156,17 +152,9 @@ pub fn boolset_lfp(Array[Bool], (Array[Bool]) -> Array[Bool], Int32) -> (Array[B
 
 pub fn boolset_to_mask(Array[Bool]) -> UInt64
 
-pub fn boundary11(Double, Double) -> Double
-
 pub fn bounded_halting_refutation(Int32) -> Cert
 
 pub fn bounded_spec8(Double, Double) -> Bool
-
-pub fn box12_hull(Box12, Box12) -> Result[Box12, String]
-
-pub fn box12_new(Array[DIv12]) -> Result[Box12, String]
-
-pub fn box12_width(Box12) -> Double
 
 pub fn brier10(Array[Double], Array[Bool]) -> Double
 
@@ -391,6 +379,148 @@ pub fn cross_check_rt_luka(@rt.RegFile16) -> Cert
 pub fn cross_model_merge_cert10() -> Cert
 
 pub fn cross_view_cert10() -> Cert
+
+pub fn ct17_adapt_basin_cert17() -> Cert
+
+pub fn ct17_adaptive_cfl_cert17() -> Cert
+
+pub fn ct17_adaptive_mass17(Array[Tool17], Double, Double) -> Array[Double]
+
+pub fn ct17_basin_cert17() -> Cert
+
+pub fn ct17_beta17() -> Double
+
+pub fn ct17_bind_cert17(ProofBinding) -> Cert
+
+pub fn ct17_blend17(Array[Tool17], Array[Double], Double) -> Double
+
+pub fn ct17_cfl_cert17() -> Cert
+
+pub fn ct17_cfl_env_cert17() -> Cert
+
+pub fn ct17_cfl_negative_cert17() -> Cert
+
+pub fn ct17_contraction_cert17() -> Cert
+
+pub fn ct17_discrete_stack(Ct17Net, Array[Double]) -> Array[Double]
+
+pub fn ct17_dist(Array[Double], Array[Double]) -> Double
+
+pub fn ct17_eps_star17() -> Double
+
+pub fn ct17_field(Ct17Net, Array[Double], Double) -> Array[Double]
+
+pub fn ct17_field_smooth(Ct17Net, Array[Double], Double) -> Array[Double]
+
+pub fn ct17_field_step17(Array[Double], Array[Double], Double) -> Array[Double]
+
+pub fn ct17_fixed_residual(Ct17Net, Array[Double]) -> Double
+
+pub fn ct17_global_lambda17(Array[Double]) -> Double
+
+pub fn ct17_integrate(Ct17Net, Array[Double], Int32) -> Array[Double]
+
+pub fn ct17_integrate_from(Ct17Net, Array[Double], Double, Double, Int32) -> Array[Double]
+
+pub fn ct17_integrate_smooth(Ct17Net, Array[Double], Double, Double, Int32) -> Array[Double]
+
+pub fn ct17_lambda_max17() -> Double
+
+pub fn ct17_layer(Int32, Int32, Int32, Int32) -> CtLayer17
+
+pub fn ct17_layer_drift(Ct17Net, Int32, Array[Double]) -> Array[Double]
+
+pub fn ct17_layer_exact_cert17() -> Cert
+
+pub fn ct17_layer_map(Ct17Net, Int32, Array[Double]) -> Array[Double]
+
+pub fn ct17_layer_params(CtLayer17) -> Int64
+
+pub fn ct17_lease_basin_cert17() -> Cert
+
+pub fn ct17_lease_cert17() -> Cert
+
+pub fn ct17_lease_lambda17(Array[Double]) -> Double
+
+pub fn ct17_lease_mass17(Double) -> Array[Double]
+
+pub fn ct17_lease_step17(Array[Double], Array[Double], Double) -> Array[Double]
+
+pub fn ct17_lift_cert17() -> Cert
+
+pub fn ct17_link_cert17() -> Cert
+
+pub fn ct17_lip_bound(Ct17Net) -> Double
+
+pub fn ct17_loop17(Array[Tool17], Int32, Double, Double, Int32) -> Loop17
+
+pub fn ct17_m_min17() -> Double
+
+pub fn ct17_max_of(Array[Double]) -> Double
+
+pub fn ct17_mix17(Double) -> Array[Double]
+
+pub fn ct17_mtp_params17() -> Int64
+
+pub fn ct17_net(Int32, Int32, Double, Int32) -> Result[Ct17Net, String]
+
+pub fn ct17_occupancy_cert17() -> Cert
+
+pub fn ct17_official_total17() -> Int64
+
+pub fn ct17_project_flow(Array[Stage17], Array[Double], Double, Int32) -> Array[Double]
+
+pub fn ct17_project_simplex17(Array[Double], Double) -> Array[Double]
+
+pub fn ct17_project_step(Array[Stage17], Array[Double], Double) -> Array[Double]
+
+pub fn ct17_qwen_layers() -> Array[CtLayer17]
+
+pub fn ct17_reversed_cert17() -> Cert
+
+pub fn ct17_reversed_mass17(Array[Tool17], Double, Double) -> Array[Double]
+
+pub fn ct17_sched_loop17(Double, Double, Int32, Double, Double) -> SchedTrace17
+
+pub fn ct17_schedule_cert17() -> Cert
+
+pub fn ct17_semigroup_cert17() -> Cert
+
+pub fn ct17_sigmoid17(Double) -> Double
+
+pub fn ct17_simplex_cert17() -> Cert
+
+pub fn ct17_simplex_probe17() -> (Bool, Double, Double, Int32)
+
+pub fn ct17_simplex_residual17(Array[Double]) -> (Double, Double)
+
+pub fn ct17_solver_cross_cert17() -> Cert
+
+pub fn ct17_solver_cross_probe17() -> (Double, Double, Bool, Bool)
+
+pub fn ct17_spectral_radius17(Array[Double], Double) -> Double
+
+pub fn ct17_speed_cert17() -> Cert
+
+pub fn ct17_stage_mass_sum17() -> Double
+
+pub fn ct17_stage_table17() -> Array[Stage17]
+
+pub fn ct17_static_mass17() -> Array[Double]
+
+pub fn ct17_symbolic_cert17() -> Cert
+
+pub fn ct17_text_params17() -> Int64
+
+pub fn ct17_tool_rate17(Tool17, Double) -> Double
+
+pub fn ct17_tools17() -> Array[Tool17]
+
+pub fn ct17_vision_params17() -> Int64
+
+pub fn ct17_weight(Ct17Net, Int32, Int32, Int32) -> Double
+
+pub fn ct17_x0(Int32, UInt64) -> Array[Double]
 
 pub fn ctg16_consensus(Ctg16) -> @rt.Mat
 
@@ -854,8 +984,6 @@ pub fn hyper_eq15(Seq15, Seq15) -> Bool
 
 pub fn hyper_infinitesimal15(Seq15, RQ) -> Bool
 
-pub fn hyper_lt15(Seq15, Seq15) -> Bool
-
 pub fn hyper_unlimited15(Seq15, RQ) -> Bool
 
 pub fn identification_speed_cert11() -> Cert
@@ -922,21 +1050,13 @@ pub fn iterate_map((Double) -> Double, Double, Int32) -> Array[Double]
 
 pub fn iv12_add(DIv12, DIv12) -> DIv12
 
-pub fn iv12_affine(DIv12, Double, Double) -> DIv12
-
 pub fn iv12_div(DIv12, DIv12) -> Result[DIv12, String]
 
-pub fn iv12_div_int(DIv12, Int32) -> DIv12
-
 pub fn iv12_mul(DIv12, DIv12) -> DIv12
-
-pub fn iv12_neg(DIv12) -> DIv12
 
 pub fn iv12_pow(DIv12, Int32) -> DIv12
 
 pub fn iv12_scale(DIv12, Double) -> DIv12
-
-pub fn iv12_sub(DIv12, DIv12) -> DIv12
 
 pub fn iv_box_width(Array[Iv]) -> Double
 
@@ -1012,8 +1132,6 @@ pub fn landau_ddf11(Double, Double, Double, Double) -> Double
 
 pub fn landau_df11(Double, Double, Double, Double) -> Double
 
-pub fn landau_f11(Double, Double, Double, Double) -> Double
-
 pub fn landau_multicritical_cert11() -> Cert
 
 pub fn lap16_components(@rt.Mat) -> Int32
@@ -1060,11 +1178,7 @@ pub fn lie_to_sdp15(QPoly14) -> SdpProblem15?
 
 pub fn limitation_resolutions4(@rt.RegFile16) -> Array[(String, String, String, Cert)]
 
-pub fn lin_eval12(LinIneq12, Array[RQ]) -> RQ
-
 pub fn lin_flow_exact10(@rt.Mat, Array[Double], Array[Double], Double) -> Result[Array[Double], String]
-
-pub fn lin_holds_at(LinIneq12, Array[RQ]) -> Bool
 
 pub fn lin_ineq_q(Array[Int32], Int32, Bool) -> LinIneq12
 
@@ -1360,8 +1474,6 @@ pub fn ou_moment_cert10() -> Cert
 
 pub fn ou_variance10(Double, Double, Double) -> Double
 
-pub fn overconfident_report11(Double, Double) -> Double
-
 pub fn pad(String, Int32) -> String
 
 pub fn pad_left(String, Int32) -> String
@@ -1418,17 +1530,11 @@ pub fn policy_monotone11(Array[Int32]) -> Bool
 
 pub fn policy_monotone_cert11() -> Cert
 
-pub fn poly2_add(Array[(Int32, Int32, RQ)], Array[(Int32, Int32, RQ)]) -> Array[(Int32, Int32, RQ)]
-
 pub fn poly2_coeff(Array[(Int32, Int32, RQ)], Int32, Int32) -> RQ
-
-pub fn poly2_mul(Array[(Int32, Int32, RQ)], Array[(Int32, Int32, RQ)]) -> Array[(Int32, Int32, RQ)]
 
 pub fn poly_add_q(Array[RQ], Array[RQ]) -> Array[RQ]
 
 pub fn poly_deg(Array[RQ]) -> Int32
-
-pub fn poly_deriv12(Array[Double]) -> Array[Double]
 
 pub fn poly_deriv_q(Array[RQ]) -> Array[RQ]
 
@@ -1437,10 +1543,6 @@ pub fn poly_divmod_q(Array[RQ], Array[RQ]) -> Result[(Array[RQ], Array[RQ]), Str
 pub fn poly_eq_q(Array[RQ], Array[RQ]) -> Bool
 
 pub fn poly_eval_q(Array[RQ], RQ) -> RQ
-
-pub fn poly_iv_eval12(Array[Double], DIv12) -> DIv12
-
-pub fn poly_monotone_range12(Array[Double], DIv12) -> Result[DIv12, String]
 
 pub fn poly_mul_q(Array[RQ], Array[RQ]) -> Array[RQ]
 
@@ -1530,8 +1632,6 @@ pub fn quad_form_matrix11(Double, Double, Double, Double) -> Array[Double]
 
 pub fn quad_roots15(Array[RQ]) -> Array[QuadRoot15]
 
-pub fn quad_step11(Double, Double, Double) -> Double
-
 pub fn query_seen(Array[AgentAnswer], String) -> Bool
 
 pub fn rank1_fit_residual10(Tensor10, UInt64, Int32) -> Double
@@ -1591,6 +1691,8 @@ pub fn render_report14() -> String
 pub fn render_report15() -> String
 
 pub fn render_report16(ProofBinding) -> String
+
+pub fn render_report17(ProofBinding) -> String
 
 pub fn render_report4() -> String
 
@@ -1688,17 +1790,19 @@ pub fn round11_examples(@rt.RegFile16) -> Array[(String, Cert)]
 
 pub fn round12_methods() -> Array[(String, Cert)]
 
-pub fn round14_method_count() -> Int32
-
 pub fn round14_methods() -> Array[(String, Cert)]
-
-pub fn round15_method_count() -> Int32
 
 pub fn round15_methods() -> Array[(String, Cert)]
 
-pub fn round16_example_count() -> Int32
-
 pub fn round16_examples(@rt.RegFile16) -> Array[(String, Cert)]
+
+pub fn round17_adapt_examples(@rt.RegFile16, ProofBinding) -> Array[(String, Cert)]
+
+pub fn round17_example_count() -> Int32
+
+pub fn round17_examples(@rt.RegFile16, ProofBinding) -> Array[(String, Cert)]
+
+pub fn round17_sched_examples(@rt.RegFile16, ProofBinding) -> Array[(String, Cert)]
 
 pub fn round8_examples(@rt.RegFile16) -> Array[(String, Cert)]
 
@@ -2174,6 +2278,8 @@ pub fn symmetrize10(@rt.Mat) -> Result[@rt.Mat, String]
 
 pub fn synaptic_normalize10(Array[Double]) -> Result[Array[Double], String]
 
+pub fn table_adapt17(ProofBinding) -> MdTable
+
 pub fn table_api12() -> MdTable
 
 pub fn table_arch5_pillars(@rt.RegFile16) -> MdTable
@@ -2208,15 +2314,21 @@ pub fn table_logic(@rt.RegFile16) -> MdTable
 
 pub fn table_pareto(Int32) -> MdTable
 
+pub fn table_qwen17() -> MdTable
+
 pub fn table_reach_accuracy(@rt.RegFile16, Int32) -> MdTable
 
 pub fn table_requirements() -> MdTable
+
+pub fn table_sched17(ProofBinding) -> MdTable
 
 pub fn table_terms10() -> MdTable
 
 pub fn table_terms11() -> MdTable
 
 pub fn table_terms16() -> MdTable
+
+pub fn table_terms17() -> MdTable
 
 pub fn table_terms6_overview() -> MdTable
 
@@ -2225,6 +2337,8 @@ pub fn table_terms7() -> MdTable
 pub fn table_terms8() -> MdTable
 
 pub fn table_theorems(@rt.RegFile16) -> Array[Array[String]]
+
+pub fn table_tools17() -> MdTable
 
 pub fn table_unresolved12() -> MdTable
 
@@ -2602,19 +2716,11 @@ pub fn timer16_clock_available() -> Bool
 
 pub fn timer16_clock_name(Timer16) -> String
 
-pub fn timer16_elapsed_ms(Timer16) -> Double
-
 pub fn timer16_elapsed_ns(Timer16) -> UInt64
-
-pub fn timer16_enter(Timer16, String) -> Unit
-
-pub fn timer16_exit(Timer16) -> UInt64?
 
 pub fn timer16_fmt_ns(UInt64) -> String
 
 pub fn timer16_json(Timer16) -> String
-
-pub fn timer16_lap(Timer16, String) -> UInt64
 
 pub fn timer16_new() -> Timer16
 
@@ -3093,6 +3199,22 @@ pub struct Contract11 {
 }
 
 #derive(@debug.Debug)
+pub(all) struct Ct17Net {
+  depth : Int32
+  width : Int32
+  gamma : Double
+  kappa : Int32
+}
+
+#derive(@debug.Debug)
+pub(all) struct CtLayer17 {
+  kind : Int32
+  hidden : Int32
+  kv : Int32
+  width : Int32
+}
+
+#derive(@debug.Debug)
 pub(all) struct Ctg16 {
   n : Int32
   lap : @rt.Mat
@@ -3549,6 +3671,17 @@ pub(all) struct LinIneq12 {
 }
 
 #derive(@debug.Debug)
+pub(all) struct Loop17 {
+  steps : Int32
+  e_final : Double
+  work : Double
+  q_max : Double
+  q_tail : Double
+  m_start : Array[Double]
+  m_end : Array[Double]
+}
+
+#derive(@debug.Debug)
 pub(all) struct LoopContract12 {
   a : RQ
   b : RQ
@@ -3903,6 +4036,19 @@ pub(all) struct ScalarizationReport {
   weight_samples : Int32
 }
 
+pub(all) struct SchedTrace17 {
+  steps : Int32
+  e_final : Double
+  h_min_seen : Double
+  h_max_seen : Double
+  h_cfl_worst : Double
+  cfl_clamps : Int32
+  cfl_violations : Int32
+  lam_max_seen : Double
+  mass_drift : Double
+  trail : Array[(Double, Double, Double)]
+}
+
 pub(all) struct ScmData {
   exogenous : Array[Array[Double]]
   observed : Array[Array[Double]]
@@ -3987,6 +4133,13 @@ pub(all) struct Spike16 {
 pub(all) struct StSep16 {
   nt : Int32
   nx : Int32
+}
+
+#derive(@debug.Debug)
+pub(all) struct Stage17 {
+  name : String
+  cost : Double
+  mass : Double
 }
 
 pub(all) struct StepEvidence {
@@ -4129,6 +4282,14 @@ pub(all) enum TltlFormula {
   TEventually(TltlFormula)
   TUntil(TltlFormula, TltlFormula)
   TRelease(TltlFormula, TltlFormula)
+}
+
+#derive(@debug.Debug)
+pub(all) struct Tool17 {
+  name : String
+  r_far : Double
+  r_near : Double
+  cost : Double
 }
 
 pub(all) struct TwoSlsFit {

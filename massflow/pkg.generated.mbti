@@ -1,0 +1,98 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vv0101v01/robmath/massflow"
+
+// Values
+pub const MF_CAP_BOOST : Int32 = 32
+
+pub const MF_CAP_CVC5 : Int32 = 2
+
+pub const MF_CAP_HIGHS : Int32 = 8
+
+pub const MF_CAP_KISSAT : Int32 = 4
+
+pub const MF_CAP_SYMENGINE : Int32 = 16
+
+pub const MF_CAP_Z3 : Int32 = 1
+
+pub const MF_ERROR : Int32 = -2
+
+pub const MF_SAT : Int32 = 10
+
+pub const MF_UNAVAILABLE : Int32 = -1
+
+pub const MF_UNKNOWN : Int32 = 0
+
+pub const MF_UNSAT : Int32 = 20
+
+pub fn mf_adaptive_step(Double, Double, Double, Double, Double, Double) -> (Double, Double)
+
+pub fn mf_boost_ratings(Array[Int32]) -> MfResult
+
+pub fn mf_boost_ratings_fallback(Array[Int32]) -> MfResult
+
+pub fn mf_capabilities() -> MfCaps
+
+pub fn mf_caps(Int32) -> MfCaps
+
+pub fn mf_cfl_envelope(Array[Double], Double) -> (Double, Double)
+
+pub fn mf_clarabel_qp_fallback(Array[Double], Double, Double) -> MfResult
+
+pub fn mf_kissat_guard_fallback(Array[Int32], Int32) -> MfResult
+
+pub fn mf_mass_cap_fallback(Int32, Double, Double) -> MfResult
+
+pub fn mf_mass_lower_fallback(Array[Int32], Int32, Int32) -> MfResult
+
+pub fn mf_mass_lp_fallback(Array[Double], Double, Double) -> MfResult
+
+pub fn mf_mass_max_fallback(Array[Int32], Int32) -> MfResult
+
+pub fn mf_native_available() -> Bool
+
+pub fn mf_probe_clarabel_qp(Array[Double], Double, Double) -> MfResult
+
+pub fn mf_probe_kissat_guard(Array[Int32], Int32) -> MfResult
+
+pub fn mf_probe_mass_cap(Int32, Double, Double) -> MfResult
+
+pub fn mf_probe_mass_lower(Array[Int32], Int32, Int32) -> MfResult
+
+pub fn mf_probe_mass_lp(Array[Double], Double, Double) -> MfResult
+
+pub fn mf_probe_mass_max(Array[Int32], Int32) -> MfResult
+
+pub fn mf_quantize_mass(Array[Double], Int32) -> (Array[Int32], Int32)
+
+pub fn mf_rating_sum_fallback(Array[Int32], Int32) -> (Int32, Int32)
+
+pub fn mf_result(Int32, Double, String) -> MfResult
+
+pub fn mf_sym_diff_fallback(String, String) -> MfResult
+
+pub fn mf_sym_eval_fallback(String, Array[Double]) -> MfResult
+
+pub fn mf_symengine_diff(String, String, Array[Double]) -> MfResult
+
+pub fn mf_symengine_eval(String, Array[Double]) -> MfResult
+
+// Errors
+
+// Types and methods
+pub struct MfCaps {
+  mask : Int32
+}
+pub fn MfCaps::has(Self, Int32) -> Bool
+pub fn MfCaps::summary(Self) -> String
+
+pub struct MfResult {
+  status : Int32
+  witness : Double
+  text : String
+}
+pub fn MfResult::decided(Self) -> Bool
+pub fn MfResult::status_label(Self) -> String
+
+// Type aliases
+
+// Traits

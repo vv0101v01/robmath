@@ -474,15 +474,6 @@ pub(all) struct LinIneq12 {
 }
 
 ///|
-pub fn lin_eval12(c : LinIneq12, x : Array[RQ]) -> RQ {
-  let mut acc = c.k
-  for i = 0; i < c.coeffs.length(); i = i + 1 {
-    acc = rq_add(acc, rq_mul(c.coeffs[i], x[i]))
-  }
-  acc
-}
-
-///|
 /// 消去第 `j` 個變數：下界 × 上界兩兩配對（FM 的核心步驟）。
 /// 對 `a_j > 0` 與 `a_j < 0` 的不等式配對，得到不含 `x_j` 的不等式；
 /// 嚴格性取兩者的「或」。係數為 0 的不等式原樣保留。
@@ -543,15 +534,6 @@ pub fn fm_constants_hold12(cs : Array[LinIneq12]) -> Bool {
     }
   }
   true
-}
-
-///|
-/// 單一不等式的「虛代換」：把 `x = 測試點` 代入後判定真假。
-/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_rat12）：線性關係在某點的取值。
-pub fn lin_holds_at(c : LinIneq12, x : Array[RQ]) -> Bool {
-  let v = lin_eval12(c, x)
-  let s = rq_sign(v)
-  s > 0 || (s == 0 && !c.strict)
 }
 
 ///|
@@ -747,36 +729,6 @@ pub fn rq_psd12(m : Array[Array[RQ]]) -> Bool {
     k = k + 1
   }
   true
-}
-
-///|
-/// 多項式相乘的「單項式對」展開：回傳 (指數向量, 係數) 的稀疏表示（單變數以外由呼叫者給定）。
-/// 這裡提供兩變數專用的展開，足以處理 Motzkin 型的齊次六次式。
-/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_rat12）：二次多項式乘法。
-pub fn poly2_mul(
-  p : Array[(Int32, Int32, RQ)],
-  q : Array[(Int32, Int32, RQ)],
-) -> Array[(Int32, Int32, RQ)] {
-  let out : Array[(Int32, Int32, RQ)] = []
-  for a in p {
-    for b in q {
-      out.push((a.0 + b.0, a.1 + b.1, rq_mul(a.2, b.2)))
-    }
-  }
-  out
-}
-
-///|
-/// 第十三輪死碼審查：本函式目前只作為公開 API 保留（未被內部呼叫）；用途（r_rat12）：二次多項式加法。
-pub fn poly2_add(
-  p : Array[(Int32, Int32, RQ)],
-  q : Array[(Int32, Int32, RQ)],
-) -> Array[(Int32, Int32, RQ)] {
-  let out = p.copy()
-  for b in q {
-    out.push(b)
-  }
-  out
 }
 
 ///|

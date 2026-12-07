@@ -1,0 +1,7 @@
+import {
+  "moonbitlang/core/string",
+}
+
+options(
+  "native-stub": ["moonbit_stub.c"],
+)

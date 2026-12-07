@@ -21,9 +21,3 @@ pub fn round16_examples(rf : RegFile16) -> Array[(String, Cert)] {
     ("FLUCT151", ft_jarzynski_cert16()),
   ]
 }
-
-///|
-/// 第十六輪案例數（每名詞一則）。
-pub fn round16_example_count() -> Int32 {
-  round16_examples(RegFile16::new()).length()
-}

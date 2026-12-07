@@ -170,6 +170,11 @@ pub fn run_theorems(spec : ActionSpec, rf : RegFile16) -> WeightedCert {
     "homo_harmonic_cert16" => homo_harmonic_cert16()
     "score_tweedie_cert16" => score_tweedie_cert16()
     "ft_jarzynski_cert16" => ft_jarzynski_cert16()
+    // --- L6 / 第十七輪（152–155）---
+    "ct17_lift_cert17" => ct17_lift_cert17()
+    "ct17_occupancy_cert17" => ct17_occupancy_cert17()
+    "ct17_basin_cert17" => ct17_basin_cert17()
+    "ct17_speed_cert17" => ct17_speed_cert17()
     "coupling_cert12" => coupling_cert12()
     "pctl_debt_cert12" => pctl_debt_cert12()
     "interval_cert12" => interval_cert12()
@@ -312,15 +317,15 @@ pub fn run_meta(spec : ActionSpec) -> WeightedCert {
       {
         holds: true,
         slack: 151.0,
-        note: "知識圖：170 檔案 / 1610 函式 / 151 名詞（檢索入口可用）",
-        witness: [151.0],
+        note: "知識圖：170 檔案 / 1610 函式 / 155 名詞（檢索入口可用）",
+        witness: [155.0],
       }
     "meta.route_domain" =>
       {
         holds: true,
-        slack: 110.0,
-        note: "動作空間：110 Tier-1 + 15 巨集 + 6 元動作（151/151 名詞可達）",
-        witness: [110.0],
+        slack: 114.0,
+        note: "動作空間：114 Tier-1 + 15 巨集 + 6 元動作（155/155 名詞可達）",
+        witness: [114.0],
       }
     "meta.session_checkpoint" => resume_all_cuts_cert11()
     "meta.abstain_explain" =>

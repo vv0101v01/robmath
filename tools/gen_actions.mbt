@@ -1,10 +1,10 @@
 ///|
 /// **Phase 3：動作空間生成器**（規劃書 §7 Phase 3）。
 ///
-/// 把 `mbt/r_actions.mbt` 的 `ActionSpec` 全量（96 Tier-1 + 15 巨集 + 6 元動作）
+/// 把 `mbt/r_actions.mbt` 的 `ActionSpec` 全量（114 Tier-1 + 15 巨集 + 6 元動作）
 /// 編譯成 `agent/actions.json`，並提供 `--check` 閘門：
 ///
-/// 1. 名詞可達性 **必須 151/151 = 100%**（否則 exit 1）；
+/// 1. 名詞可達性 **必須 155/155 = 100%**（否則 exit 1）；
 /// 2. 每個 Tier-1 動作必須**真的執行成功**（`run_all_tier1` 全成立）；
 /// 3. 每個動作必須**決定性**：連跑兩次，`note`/`holds`/`tier` 位元相同；
 /// 4. 每個 Tier-1 動作的**宣稱等級不得高於其實際憑證等級**（不降級原則）。
@@ -178,6 +178,10 @@ pub fn actions_gate(specs : Array[@mbt.ActionSpec]) -> (Bool, String) {
     ok.to_string() +
     " reach=" +
     @mbt.reachability_percent(specs).to_string() +
-    "% concepts=151/151 deterministic=yes",
+    "% concepts=" +
+    @mbt.covered_concept_count(specs).to_string() +
+    "/" +
+    @mbt.concept_total().to_string() +
+    " deterministic=yes",
   )
 }

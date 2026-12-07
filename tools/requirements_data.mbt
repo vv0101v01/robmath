@@ -847,5 +847,29 @@ pub fn requirement_rows() -> Array[Array[String]] {
       "閉式均值/變異數、精確 Ornstein–Uhlenbeck 轉移的路徑模擬、Crooks 比值與時間反演的鏡像功、耗散倒數律",
       "R151：四個 τ 的 Jarzynski 殘差 0（模擬相對誤差 3.7%/3.3%）；Crooks 殘差 4.44e-16、正/反向耗散差 5.6e-17；最小耗散 0.109380、D·τ=0.875042→1",
     ],
+    [
+      "152", "連續深度（層 → 時間）", "`Ct17Net`、`ct17_net`、`ct17_weight`、`ct17_layer_drift`、`ct17_layer_map`、`ct17_field`、`ct17_field_smooth`、`ct17_discrete_stack`、`ct17_integrate_from`、`ct17_integrate`、`ct17_integrate_smooth`、`ct17_lip_bound`",
+      "殘差堆疊 x_{l+1}=x_l+f(x_l,l) 是 ẋ=f(x,s) 的 Euler 取樣（h=1）；κ=0 時 f(x,k)=f_k(x) 逐位相等；平滑場 w_k(s)=softmax(−((s−k)/τ)²) 使 RK4 可取回高階",
+      "階梯場與平滑場的步長掃描、帶起始時刻的半群拼接、Lipschitz 上界 γ(1+max row) 的收縮檢查",
+      "R152：κ=0 時整數點差 0（逐位）；Euler(h=1) 誤差比 2.042/2.070（理論 2）；平滑場 RK4 比值 10.510/20.905（觀測階數 4.39）；半群差 0；Lipschitz 0.198405 < 1",
+    ],
+    [
+      "153", "權重空間佔用（0.8B＝狀態×時間）", "`Stage17`、`ct17_stage_table17`、`ct17_lambda_max17`、`ct17_project_step`、`ct17_project_flow`、`ct17_cfl_cert17`、`ct17_occupancy_cert17`、`ct17_text_params17`、`ct17_vision_params17`",
+      "Qwen3.5-0.8B 的 873,438,784 參數分解為 27 個佔用分量（1 狀態＋24 時間帶＋終點＋並行視覺），Σmass=1；專案全體（moonc／Why3／Z3／分派器／上下文／視覺塔）共用 u'=L(u)，CFL 門檻 h(λmax+g) ≤ 2",
+      "逐位參數分解（對齊 safetensors 張量形狀）、佔用質量歸一、顯式 Euler 的 CFL 掃描",
+      "R153：文字塔+MTP 772,845,888 ＋ 視覺塔 100,592,896 = 873,438,784（逐位等於官方）；Σmass=1（逐帶回乘偏差 0）；λmax=2.164499，h=1/λmax 收斂（2.358→0）、h=2.5/λmax 發散（→12.666）",
+    ],
+    [
+      "154", "不動點與 E4 綁定的動力學", "`ct17_fixed_residual`、`ct17_basin_cert17`、`ct17_bind_cert17`、`ct17_layer_exact_cert17`",
+      "‖F(x)−x*‖ ≤ q‖x−x*‖（q<1）⇒ E4 半徑球不變；不動點殘差 ‖f(x*)‖=0；綁定狀態與「是否宣稱 E4」一致",
+      "12 個固定種子點的壓縮比掃描、不動點殘差、BoundToSource／StaleHash／UnverifiedCache 三態對帳",
+      "R154：q_max=0.941049 < 1（吸引域不變）、最遠像距 1.281721；不動點殘差 0；三種綁定狀態下憑證與宣稱一致",
+    ],
+    [
+      "155", "變質量／自適應場", "`Tool17`、`ct17_tools17`、`ct17_tool_rate17`、`ct17_blend17`、`ct17_static_mass17`、`ct17_adaptive_mass17`、`ct17_reversed_mass17`、`ct17_loop17`、`ct17_speed_cert17`、`ct17_adapt_basin_cert17`、`ct17_schedule_cert17`、`ct17_lease_mass17`、`ct17_spectral_radius17`、`ct17_lease_cert17`",
+      "修補誤差 e=‖F(x)−x*‖ 趨近 0 時，把質量從探索型工具（Z3）搬去驗證型工具（E4）；m_i ∝ exp(β·(−ln ρ_i(e))/cost_i)，ρ_i 為 sigmoid 混合的收縮率曲線；佔用場 u'=L(u) 的譜半徑 ρ(J) 隨租借單調下降",
+      "五個起點 × 三種分配（靜態／自適應／反置）的迴圈計步、200 點起點掃描的不變球檢查、41 點電網的逐點不劣化、27 帶佔用場的冪迭代譜半徑與 CFL 掃描",
+      "R155：e0=2 時靜態 68 步／算力 58.14 → 自適應 12 步／9.41（≥3.9×）；200 個起點（1e−6…1e3）全收斂、q_max 三者皆 <1（吸引域不變）、動態逐點不劣化；反置分配慢 5.79×；租借 ρ(J) 0.9503→0.0825、λmax 2.1645→1.1481、每十倍誤差 45.2→0.9 步",
+    ],
   ]
 }

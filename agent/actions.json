@@ -1,7 +1,7 @@
 {
   "version": 3,
-  "counts": {"tier1": 110, "macros": 15, "meta": 6, "total": 131},
-  "concepts": {"total": 151, "covered": 151, "reachability_percent": 100},
+  "counts": {"tier1": 114, "macros": 15, "meta": 6, "total": 135},
+  "concepts": {"total": 155, "covered": 155, "reachability_percent": 100},
   "actions": [
     {"id": "proof.check_gate", "domain": "proof", "layer": "L1", "title": "檢查 `moon prove` 證明 gate（16 條契約）", "signature": "()", "tier": "E4", "tier_weight": 1.00, "kind": "theorems", "fn": "proof_gate_cert", "concepts": [], "cli": "proof-status", "cost_ms": 1},
     {"id": "proof.list_contracts", "domain": "proof", "layer": "L1", "title": "列出 16 條機械檢查契約", "signature": "()", "tier": "E4", "tier_weight": 1.00, "kind": "theorems", "fn": "proof_contracts_cert", "concepts": [], "cli": "round13", "cost_ms": 1},
@@ -113,6 +113,10 @@
     {"id": "nn.homo16", "domain": "neural_merge", "layer": "L6", "title": "多尺度均質化與慢快分離", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "homo_harmonic_cert16", "concepts": ["149"], "cli": "round16", "cost_ms": 3},
     {"id": "nn.score16", "domain": "neural_merge", "layer": "L6", "title": "得分式擴散與機率流", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "score_tweedie_cert16", "concepts": ["150"], "cli": "round16", "cost_ms": 3},
     {"id": "ic.fluct16", "domain": "info_causal", "layer": "L6", "title": "隨機熱力學漲落定理", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "ft_jarzynski_cert16", "concepts": ["151"], "cli": "round16", "cost_ms": 3},
+    {"id": "nn.cont17", "domain": "neural_merge", "layer": "L6", "title": "連續深度：層堆疊 → 時間積分（Euler/RK4 階數與半群）", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "ct17_lift_cert17", "concepts": ["152"], "cli": "round17", "cost_ms": 3},
+    {"id": "nn.occupancy17", "domain": "neural_merge", "layer": "L6", "title": "權重空間佔用：0.8B 分解 ＋ 質量守恆 ＋ 全局 CFL 包絡", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "ct17_occupancy_cert17", "concepts": ["153", "155"], "cli": "round17", "cost_ms": 3},
+    {"id": "nn.fixedpoint17", "domain": "neural_merge", "layer": "L6", "title": "不動點與 E4 綁定的動力學（吸引域 + 綁定一致性）", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "ct17_basin_cert17", "concepts": ["154"], "cli": "round17", "cost_ms": 3},
+    {"id": "nn.adapt17", "domain": "neural_merge", "layer": "L6", "title": "變質量調度：自適應場 ＋ 租借譜半徑收縮", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "ct17_speed_cert17", "concepts": ["155"], "cli": "adapt17", "cost_ms": 3},
     {"id": "pipe.stability_dual", "domain": "control", "layer": "L4", "title": "穩定性雙證（Lyap 家族 ‖ SOS + 不變量迴圈）", "signature": "(rf)", "tier": "E3", "tier_weight": 0.85, "kind": "macro", "fn": "", "concepts": ["19", "20", "21", "37"], "cli": "", "cost_ms": 8, "sub_actions": ["ctrl.lyap_family", "alg.sos_search", "verif.inv_loop"]},
     {"id": "pipe.poly_roots_dual", "domain": "algebra", "layer": "L2", "title": "多項式根雙證（Sturm ‖ 結式）", "signature": "()", "tier": "E3", "tier_weight": 0.85, "kind": "macro", "fn": "", "concepts": ["46", "47"], "cli": "", "cost_ms": 6, "sub_actions": ["alg.sturm_roots", "alg.resultant", "alg.discriminant"]},
     {"id": "pipe.safe_control_filter", "domain": "control", "layer": "L4", "title": "安全控制護欄（CBF-QP → Zonotope → STL）", "signature": "(rf)", "tier": "E1", "tier_weight": 0.50, "kind": "macro", "fn": "", "concepts": ["73", "31", "30"], "cli": "", "cost_ms": 8, "sub_actions": ["ctrl.cbf_qp_filter", "reach.zonotope", "logic.stl_robust"]},

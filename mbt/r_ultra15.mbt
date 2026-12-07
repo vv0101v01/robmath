@@ -58,18 +58,6 @@ pub fn hyper_eq15(a : Seq15, b : Seq15) -> Bool {
 }
 
 ///|
-/// 在窗口後半段 `a(n) < b(n)`；不代表超實數序關係。
-pub fn hyper_lt15(a : Seq15, b : Seq15) -> Bool {
-  let bound = seq_bound15()
-  for n = bound / 2; n < bound; n = n + 1 {
-    if !rq_lt(seq_eval15(a, n), seq_eval15(b, n)) {
-      return false
-    }
-  }
-  true
-}
-
-///|
 /// 窗口後半段 `|a(n)| < eps`；不證明無窮小。
 pub fn hyper_infinitesimal15(a : Seq15, eps : RQ) -> Bool {
   let bound = seq_bound15()

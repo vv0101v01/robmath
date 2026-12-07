@@ -20,12 +20,6 @@ pub fn round14_methods() -> Array[(String, Cert)] {
 }
 
 ///|
-/// 第十四輪方法數。
-pub fn round14_method_count() -> Int32 {
-  round14_methods().length()
-}
-
-///|
 /// U1–U6 在第十四輪之後的狀態矩陣。
 ///
 /// 第四欄是**本輪誠實的結論**（不是「已全部打通」）：

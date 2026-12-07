@@ -43,6 +43,9 @@
 ///   round14  第十四輪五條路線（靜態分析器／結式／不變量迴圈／ℚ[ε] 代數／內點法）
 ///   report14 第十四輪報告（U1–U6 逐條對照與 trusted surface）
 ///   round16  名詞 138–151：第十六輪 14 個案例
+///   round17  名詞 152–154：第十七輪 8 個案例（連續時間 Transformer／權重佔用）
+///   adapt17  名詞 155：變質量／自適應場（動態調度下吸引域不變、收斂更快）
+///   report17 第十七輪報告
 ///   report16 第十六輪報告（權重空間的偏微分、幾何與隨機分析）
 ///   timing   多功效計時器自檢（真實時鐘／虛擬時鐘、統計、自適應量測）並量測代表核心
 ///   round15 第十五輪六條案例
@@ -338,6 +341,19 @@ async fn main {
       for item in @mbt.round16_examples(rf) {
         println(item.0 + " " + item.1.line())
       }
+    "round17" =>
+      for item in @mbt.round17_examples(rf, binding) {
+        println(item.0 + " " + item.1.line())
+      }
+    "adapt17" =>
+      for item in @mbt.round17_adapt_examples(rf, binding) {
+        println(item.0 + " " + item.1.line())
+      }
+    "sched17" =>
+      for item in @mbt.round17_sched_examples(rf, binding) {
+        println(item.0 + " " + item.1.line())
+      }
+    "report17" => println(@mbt.render_report17(binding))
     "report16" => println(@mbt.render_report16(binding))
     "sdp-export" => {
       // 用法：sdp-export <序號>  -> 印出問題 JSON（交 tools/clarabel_solve.py）
@@ -604,7 +620,7 @@ async fn main {
       println(
         "未知子命令：" +
         other +
-        "（可用：report report4 report5 report6 report7 report8 report10 report11 report12 report13 report14 arch5 round6 round7 round8 round9 round10 round11 round12 round13 round14 round16 report16 req theorems logic entropy info16 lyap19 cbf22 hinf25 temp28 zono31 reach34 inv37 lip40 risk43 causal49 limits4 bb bb5 kernel reach pareto feasible suite timing）",
+        "（可用：report report4 report5 report6 report7 report8 report10 report11 report12 report13 report14 arch5 round6 round7 round8 round9 round10 round11 round12 round13 round14 round16 round17 adapt17 report16 report17 req theorems logic entropy info16 lyap19 cbf22 hinf25 temp28 zono31 reach34 inv37 lip40 risk43 causal49 limits4 bb bb5 kernel reach pareto feasible suite timing）",
       )
   }
 }

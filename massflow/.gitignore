@@ -1,0 +1,4 @@
+# C FFI 建置產物（由 massflow/cffi/build.sh 重建）
+build/
+*.o
+*.so

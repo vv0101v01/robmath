@@ -1220,6 +1220,38 @@ pub fn concept_meta() -> Array[ConceptMeta] {
       impl_file: "r_wsde16.mbt",
       default_tier: "E1",
     },
+    {
+      id: "152",
+      term: "連續深度（層 → 時間）",
+      layer: "L6",
+      category: "continuity",
+      impl_file: "r_cont17.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "153",
+      term: "權重空間佔用（0.8B＝狀態×時間）",
+      layer: "L6",
+      category: "occupancy",
+      impl_file: "r_cont17.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "154",
+      term: "不動點與 E4 綁定的動力學",
+      layer: "L6",
+      category: "dynamical_systems",
+      impl_file: "r_cont17.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "155",
+      term: "變質量／自適應場",
+      layer: "L6",
+      category: "adaptive_scheduling",
+      impl_file: "r_adapt17.mbt",
+      default_tier: "E1",
+    },
   ]
   rows
 }

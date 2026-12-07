@@ -189,14 +189,3 @@ fn classify_rest(name : String) -> (String, String) {
     ("L8", "misc")
   }
 }
-
-///|
-/// 名詞 ID → 主實作檔案（供節點掛載 `implements` 邊）。
-pub fn concept_impl_file(meta : Array[ConceptMeta], id : String) -> String {
-  for m in meta {
-    if m.id == id {
-      return m.impl_file
-    }
-  }
-  ""
-}

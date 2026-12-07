@@ -8,6 +8,16 @@
 
 > **第十三輪更新（2026-12-06）：** 新增 [report13.md](report13.md)：把 MoonBit 的 `moon prove`（Why3 + Z3/CVC5）**接成 CI 閘門**。新套件 `proof/`（`proof_enabled = true`）以 `.mbtp` 邏輯語彙 + `.mbt` 契約，機械證明 **16 條契約命題**（等差／三次封閉式、幾何級數非負、伯努利不等式、AM–GM、柯西–施瓦茨、三角不等式、歐幾里得除法重組、二分查找、線性查找、陣列最大值、區間中點與誤差界、二分收縮）。定理套件 239 → **255/255**，白箱測試 177 → **186/186**（四後端）。仍未打通者為 U1、U2、U3（部分）、U4、U5、U6，見 report13 §5。
 
+> **第十七輪（續）攻法 A：變質量／自適應場（2026-12-07）：** 名詞 **155**（`mbt/r_adapt17.mbt`）把 153 的「佔用」與 154 的「殘差」接起來——當 `e=‖F(x)−x*‖` 變細時，把質量由探索型時間帶（Z3）搬去驗證型（E4）：`m_i ∝ exp(β·(−ln ρ_i(e))/cost_i)`。**兩個要求都用數值見證回答**：① 三種分配（靜態／自適應／反置）的全程 `q_max` 0.7725／0.6857／0.8425 全 < 1 ⇒ 不變球存在、**吸引域同為 (0,∞)**，200 個起點（1e−6…1e3）全收斂；② **收斂更快**：`e0=2` 時 68 步／算力 58.14 → **12 步／9.41**（3.9×／4.5×），尾段 1e−3→1e−9 由 **54 步降到 8 步**，`prove` 份額 0.067→0.900；③ 負向對照（反置分配）慢 **5.79×** ⇒ 加速來自調度方向。在 27 帶佔用場上「租借」：`ρ(J)` 0.9503→**0.0825**、`λmax` 2.1645→**1.1481**（CFL 上限 0.884→1.602）、每十倍誤差 45.2→**0.9 步**。定理套件 282→**289/289**、名詞 154→**155**、wasm 測試 315→**320/320**。
+>
+> **第十七輪（續 2）硬契約與求解器覆核（2026-12-07）：** `massflow/` 把 cvc5 1.4.2、Clarabel 0.11.1、HiGHS 1.16.1、Kissat 4.0.4、SymEngine 0.15.0、Boost.Multiprecision 1.89.0（Z3 5.5.0）以**極簡 C FFI**（`dlopen` + 15 個 C ABI 符號，缺席即誠實回報 `UNAVAILABLE`）接進 MoonBit。在此之上完成三條硬契約並全部數值見證（`moon run cli -- sched17`，**6/6 PASS**）：
+> ① **質量守恆** `P(m)_i = m_min + (1−n·m_min)·softmax_i(β·m_i)`，`m_min=0.02`；61 個殘差尺度量得 `|Σm−1|` 最大 **0**、`min m` 最小 **0.183663**，整數量化 `Σw=1000` 誤差 **0**，Z3 覆核 `max=250` 模型、Kissat 覆核 40 單位質量 → SAT。
+> ② **全局 CFL 包絡** `λmax = 1+4·max m`：`θ=0→1` 時 **2.0000→5.0000** 嚴格上升、`h_cfl = 2/(λmax+g)` **0.9524→0.3922** 單調收窄；`h_cfl` 走 200 步範數比 **0.000115**、`2·h_cfl` → **4.44e+92**。
+> ③ **變質量調度＋單步殘差觀測＋CFL 自適應步長**：同一個 `h=0.9048` 在均攤下收斂、在質量集中後**溢位**；切到自適應後 **35 步**收斂到 `8.7e−10`，質量漂移 **2.2e−16**，夾鉗後越界 **0** 次。
+> 跨求解器覆核：HiGHS 與 Clarabel 的 `m_0` 皆 **0.9**（`|差| ≤ 1e−6`），cvc5 在 `0.939999/0.941000` 判 SAT/UNSAT，解析上限 `1−(n−1)m_min = 0.94` 卡在中間。定理套件 289 → **295/295**、wasm/native 白箱 **335/335**、名詞 **155**。
+
+> **第十七輪更新（2026-12-07）：** 新增 [report17.md](report17.md)：名詞 **152–154**（編號續 151，不覆蓋既有名詞），主題是「把 Transformer 的層拆成連續時間，並把整個專案放進 0.8B 的權重空間」——**152 連續深度**（`r_cont17`：殘差堆疊 `x_{l+1}=x_l+f(x_l,l)` 就是 `ẋ=f(x,s)` 的 Euler 取樣（h=1），κ=0 時整數點與該層**逐位相等**；階梯場只剩 1 階、平滑場 `w_k(s)=softmax(−((s−k)/τ)²)` 用 RK4 取回 4 階）；**153 權重空間佔用**（Qwen3.5-0.8B 的 **873,438,784** 參數分解為 27 個佔用分量：嵌入 254,279,680 ＋ 18×GDN 21,555,360 ＋ 6×全注意力 18,352,640 ＋ MTP 20,452,864 ＋ 視覺塔 100,592,896，**逐位等於官方 safetensors**；專案全體以 `u'=L(u)` 共用同一條軌跡，CFL 門檻 `h·λmax ≤ 2` 可判定）；**154 不動點**（壓縮比 0.941049 < 1 ⇒ E4 半徑球不變，綁定三態與宣稱一致）。定理套件 274 → **282/282**，名詞 151 → **154/154**，wasm 白箱測試 304 → **315/315**，公開函式 1610 → **1648**。
+
 > **第十六輪更新（2026-12-07）：** 新增 [report16.md](report16.md)：名詞 **138–151**，主題是「權重空間的偏微分、幾何與隨機分析」——權重測度下的擴散—平流—反應方程（`r_wadr16`，正性／守恆／循環對角化／分裂階數）、熵正則最優傳輸與 Sinkhorn（`r_wadr16`，分位數 w₂ 與 ε-偏差 `≤ ε·ln n`）、因果核與記憶濾波（`r_wmem16`，ℓ¹ 收縮與 IIR≡FIR）、動態層黏合（`r_wmem16`，`δ²=0 ⇒ H¹=0` 重建）、鞅與因果 OT 計劃（`r_wcausal16`，公平計劃唯一性）、動態圖拉普拉斯（`r_wcausal16`，`xᵀLx=Σw(Δx)²` 與 Hellmann–Feynman）、解析度不變算子（`r_wres16`，`(A/n)ⁿ` 不變性）、連續時間圖與權重流（`r_wres16`，`e^{−Lt}W₀e^{−Lt}` 與均勻化）、時空分離算子（`r_wspacetime16`，交換性與不確定關係）、尖峰驅動計算（`r_wspacetime16`，重正化避免 `0·∞`）、流匹配與整流流（`r_wflowmatch16`，弦 ≤ 弧與閉式成本比）、多尺度均質化（`r_wflowmatch16`，調和平均與 `h_f < 2/γ`）、得分式擴散與機率流（`r_wsde16`，Tweedie 與 FPE 邊際一致）、隨機熱力學漲落定理（`r_wsde16`，Jarzynski／Crooks／耗散倒數律）。定理套件 260 → **274/274**，名詞 137 → **151/151**，動作空間 117 → **131（Tier-1 110）**。
 >
 > **第十四輪更新（2026-12-06）：** 新增 [report14.md](report14.md)：以五條路線處理 U1–U6——**靜態分析器**（`r_static14`：精確有理區間抽象解譯、效應→依賴自動推導、三色 DFS 找環、狀態空間上界，**打通 U4**）、**原對偶內點法／SOS 搜尋端**（`r_ipm14`，**打通 U6 小規模**）、**Sylvester 結式與判別式**（`r_resultant14`，Bareiss 精確行列式 + Bézout 交叉核對，**局部打通 U1**）、**自動化不變量推導迴圈**（`r_loop14`，串起 DL79 + RQ 精確算術 + M5 `sos_verify`，**局部打通 U2**）、**截斷多項式代數 `ℚ[ε]/(εᵏ)`**（`r_rho14`，**取代 U5**）。定理套件 255 → **260/260**，白箱測試 186 → **198/198**。
@@ -23,7 +33,7 @@
 > 驗收：`moon run cli -- agent-actions --check` → `reach=100% concepts=151/151 executed=110/110 nondeterministic=0`；
 > `moon run cli -- agent-selftest` → **19/19 PASS**（含 8 條必攔負向：E0 冒充 E3、未綁定 E4、雙路徑衝突隱瞞、
 > 死鎖未偵測、斷點重放副作用、超時硬猜、未知意圖硬答）；白箱測試 **251/251**（新增 34 條，含 ≥8 條負向），
-> `agent-kb`/`check-layers`/`agent-weights`/`suite 274/274` 全數不回歸。詳見 [`docs/status.md`](docs/status.md)、[`agent/README.md`](agent/README.md)。
+> `agent-kb`/`check-layers`/`agent-weights`/`suite 295/295` 全數不回歸。詳見 [`docs/status.md`](docs/status.md)、[`agent/README.md`](agent/README.md)。
 
 > **Phase 0–2 落地（2026-12-07）：** 依《Rob-Math 加權智能體規劃書 v2.0》完成三個地基階段：
 > ① **Phase 0**：詞法掃描器重寫（剝離註解/字串、區分 `.`/`::`）、`r_report.mbt` 拆為
@@ -41,9 +51,9 @@
 > `agent-kb`/`check-layers`/`agent-weights` 三閘門全 PASS。詳見
 > [`agent/README.md`](agent/README.md)。
 
-> **一句話**：本專案目前整理 **151 個**「關於計算」的數學名詞（01–68 的基礎專題見 [`report2.md`](report2.md)–[`report6.md`](report6.md)，69–102 見 [`report7.md`](report7.md)/[`report8.md`](report8.md)，103–119 見 [`report10.md`](report10.md)，120–137 見 [`report11.md`](report11.md)，138–151 見 [`report16.md`](report16.md)），逐項給出**計算機表示 → 數學定義 → 演算法 → 可執行案例**，
+> **一句話**：本專案目前整理 **155 個**「關於計算」的數學名詞（152–154 見 [report17.md](report17.md)；01–68 的基礎專題見 [`report2.md`](report2.md)–[`report6.md`](report6.md)，69–102 見 [`report7.md`](report7.md)/[`report8.md`](report8.md)，103–119 見 [`report10.md`](report10.md)，120–137 見 [`report11.md`](report11.md)，138–151 見 [`report16.md`](report16.md)），逐項給出**計算機表示 → 數學定義 → 演算法 → 可執行案例**，
 > 以 MoonBit 實作並使用 RoB 執行期 `vv0101v01/rob/src/rt`；數值證書有明確前提，測試通過不等於一般形式化證明。
-> 定理案例套件 **274/274**（其中 **16 條**由 `moon prove` 機械證明、**5 條**為第十四輪方法憑證）；`moon check --deny-warn` 零警告零錯誤；wasm 後端測試 **251/251**（依成本約束不再跑四後端矩陣）；文件抽取 **1610 個公開函式**（[`docs/functions.md`](docs/functions.md)）；智能體動作空間 **131 動作 / 151 名詞 100% 可達**（[`agent/actions.json`](agent/actions.json)）。
+> 定理案例套件 **295/295**（其中 **16 條**由 `moon prove` 機械證明、**5 條**為第十四輪方法憑證）；`moon check --deny-warn` 零警告零錯誤；wasm 後端測試 **335/335**；文件抽取 **1662 個公開函式**（[`docs/functions.md`](docs/functions.md)）；智能體動作空間 **135 動作 / 155 名詞 100% 可達**（[`agent/actions.json`](agent/actions.json)）。
 >
 > 環境：`moon 0.1.20261126` / `moonc v1.0.0-rc1+3c0520448`（MoonBit 1.0-RC）。`cli bb5` 仍可重跑 S(5)=47,176,870 步；完整總報告由 `moon run cli -- report` 產生。
 
@@ -53,7 +63,7 @@
 
 | 問題 | 答案 |
 |---|---|
-| 怎麼保證「數學」不是空話？ | 每個名詞都有**可執行定理**：`Cert{holds, slack, note, witness}`，套件 **274/274** 案例通過；精確算術層（`RQ`/BigInt）與對外舍入區間層（`DIv12`）見 [report12.md](report12.md)。 |
+| 怎麼保證「數學」不是空話？ | 每個名詞都有**可執行定理**：`Cert{holds, slack, note, witness}`，套件 **295/295** 案例通過；精確算術層（`RQ`/BigInt）與對外舍入區間層（`DIv12`）見 [report12.md](report12.md)。 |
 | 怎麼保證「有真的用到 RoB」？ | 三值／四值／Łukasiewicz 的閘、狀態轉變／零越守衛、熵與條件熵／互資訊、Lyapunov／CBF、圖可達、polytope（PGD/KKT/Farkas）、`fuel_*`／`semi_decide`、SCM、精煉／Π／Σ 型別全部走 `@rt`；並用**雙實作差異測試**（robmath vs `@rt`）逐值比對。 |
 | 怎麼保證「用了最新語法」？ | 目標 MoonBit 1.0-RC（2026-11-26）：`Int32`/`UInt`、`#derive`、`pub(all)`、labelled block、list comprehension、`guard`、`extenum` 等皆依最新穩定規範實作。 |
 
@@ -135,7 +145,7 @@ moon run tools && moon check --deny-warn && moon test --target all && moon run c
 | `report15.md` | 第十五輪：Clarabel SOS、U1–U6 局限、效能量度及除債 |
 | `report16.md` | 第十六輪：名詞 138–151，權重空間的偏微分、幾何與隨機分析 |
 | `docs/auto_report.md` / `report.md` | **自動生成**的完整計算報告（含 151 個名詞與 274 個數值案例）；第十二輪方法論見 `report12.md` |
-| `docs/functions.md` | **純 MoonBit 自動抽取**的 **1610 個公開函式**總表（功用／依賴／簡介） |
+| `docs/functions.md` | **純 MoonBit 自動抽取**的 **1662 個公開函式**總表（功用／依賴／簡介） |
 | `docs/requirements.md` | **151 名詞**：計算機表示／數學定義／演算法／定理 |
 | `report2.md` / `report3.md` / `report4.md` / `report5.md` / `report6.md` | 第 2–6 輪專題報告（含已知限制解除對照表） |
 | `report7.md` / `report8.md` / `report9.md` / `report10.md` / `report11.md` | 第 7–11 輪專題報告；`report11.md` 覆蓋名詞 120–137；`report16.md` 覆蓋 138–151 |

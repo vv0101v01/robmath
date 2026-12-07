@@ -23,8 +23,6 @@ pub fn check_weights(@hashmap.HashMap[String, String]) -> (Bool, String)
 
 pub fn classify_file(String) -> (String, String)
 
-pub fn concept_impl_file(Array[ConceptMeta], String) -> String
-
 pub fn concept_meta() -> Array[ConceptMeta]
 
 pub fn extract_req_tags(String) -> Array[String]

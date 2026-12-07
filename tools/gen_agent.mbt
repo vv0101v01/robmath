@@ -662,7 +662,7 @@ pub fn repo_files() -> Array[String] {
 /// 步驟：
 /// 1. 讀 `mbt/*.mbt`（跳過 `_wbtest`），逐檔 `scan_mbt_file`；
 /// 2. 建全域符號表，解析每條呼叫（自由名唯一 + `Type::method`）；
-/// 3. 掛載 151 名詞的 `implements` 邊；
+/// 3. 掛載 155 名詞的 `implements` 邊；
 /// 4. 輸出 JSON（node 數、邊分類計數、每層規模）。
 pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
   let dir = @fs.read_dir("mbt")
