@@ -12,7 +12,7 @@
 /// 生成 `agent/actions.json` 在 `tools/gen_actions.mbt`。
 ///
 /// 硬性契約（規劃書 §7 Phase 3）：
-/// 1. 137/137 名詞可達（每個名詞至少被一個 Tier-1 動作的 `concept_ids` 覆蓋）；
+/// 1. 150/150 名詞可達（每個名詞至少被一個 Tier-1 動作的 `concept_ids` 覆蓋）；
 /// 2. 每個動作明示 `tier`（最高可宣稱證據）、`domain`、`cost_ms`；
 /// 3. 動作**決定性**：相同輸入必得相同 `WeightedCert`；
 /// 4. 失敗必附反例／unknown：動作永不「硬猜」。
@@ -55,7 +55,7 @@ pub(all) struct ActionSpec {
   /// 實際呼叫的憑證函式名稱（`Theorems`/`TheoremRf` 用；
   /// 其餘為空）
   fn_name : String
-  /// 覆蓋的名詞 ID（"01".."137"）
+  /// 覆蓋的名詞 ID（"01".."150"）
   concept_ids : Array[String]
   /// 對應的 CLI 子命令（若動作是對既有 CLI 的包裝）
   cli : String
@@ -1445,6 +1445,189 @@ pub fn domain_actions() -> Array[ActionSpec] {
       cost_ms: 3,
       sub_actions: [],
     },
+    // ===== 名詞 138–150（第十六輪：權重空間動力學與多時間尺度）=====
+    {
+      id: "ctrl.dar_weight_field",
+      domain: "control",
+      layer: "L6",
+      title: "權重空間擴散—平流—反應方程",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "dar_shift_cert16",
+      concept_ids: ["138"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "nn.wasserstein_weight_flow",
+      domain: "neural_merge",
+      layer: "L6",
+      title: "瓦瑟斯坦權重測度流",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "mccann_metric_cert16",
+      concept_ids: ["139"],
+      cli: "round16",
+      cost_ms: 2,
+      sub_actions: [],
+    },
+    {
+      id: "nn.memory_kernel_filter",
+      domain: "neural_merge",
+      layer: "L6",
+      title: "時間卷積權重核與記憶濾波",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "conv_iir_equiv_cert16",
+      concept_ids: ["140"],
+      cli: "round16",
+      cost_ms: 2,
+      sub_actions: [],
+    },
+    {
+      id: "ctrl.evolve_glue",
+      domain: "control",
+      layer: "L6",
+      title: "動力層與演化膠合",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "glue_seam_cert16",
+      concept_ids: ["141"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "causal.martingale_ot_plan",
+      domain: "info_causal",
+      layer: "L5",
+      title: "鞅與因果最佳傳輸計畫",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "martingale_jensen_cert16",
+      concept_ids: ["142"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "ctrl.graph_heat_flow",
+      domain: "control",
+      layer: "L4",
+      title: "動態與時變圖拉普拉斯",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "lap_quadratic_cert16",
+      concept_ids: ["143"],
+      cli: "round16",
+      cost_ms: 2,
+      sub_actions: [],
+    },
+    {
+      id: "verif.resolution_invariant",
+      domain: "verif",
+      layer: "L4",
+      title: "時間解析度不變權重算子",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "resolution_invariant_cert16",
+      concept_ids: ["144"],
+      cli: "round16",
+      cost_ms: 2,
+      sub_actions: [],
+    },
+    {
+      id: "ctrl.brain_weight_flow",
+      domain: "control",
+      layer: "L4",
+      title: "連續時間圖與腦網權重流",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "kuramoto_sync_cert16",
+      concept_ids: ["145"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "nn.spectral_wavelet_op",
+      domain: "neural_merge",
+      layer: "L4",
+      title: "時空解耦傅立葉與小波權重算子",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "haar_energy_cert16",
+      concept_ids: ["146"],
+      cli: "round16",
+      cost_ms: 2,
+      sub_actions: [],
+    },
+    {
+      id: "info.impulse_code",
+      domain: "info_causal",
+      layer: "L5",
+      title: "時間加權脈衝編碼權重",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "decay_recon_cert16",
+      concept_ids: ["147"],
+      cli: "round16",
+      cost_ms: 2,
+      sub_actions: [],
+    },
+    {
+      id: "nn.reflow_sampler",
+      domain: "neural_merge",
+      layer: "L6",
+      title: "流匹配與整流流迭代採樣",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "reflow_straightness_cert16",
+      concept_ids: ["148"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "ctrl.slow_fast_homogenize",
+      domain: "control",
+      layer: "L4",
+      title: "多尺度均質化與慢快迭代分離",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "averaging_asymptotic_cert16",
+      concept_ids: ["149"],
+      cli: "round16",
+      cost_ms: 4,
+      sub_actions: [],
+    },
+    {
+      id: "alg.two_timescale_sa",
+      domain: "algebra",
+      layer: "L4",
+      title: "隨機近似與多時間尺度雙迴圈迭代",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "rm_convergence_cert16",
+      concept_ids: ["150"],
+      cli: "round16",
+      cost_ms: 2,
+      sub_actions: [],
+    },
   ]
 }
 
@@ -1789,7 +1972,7 @@ pub fn concept_coverage(
   specs : Array[ActionSpec],
 ) -> Array[(String, Array[String])] {
   let out : Array[(String, Array[String])] = []
-  for i = 1; i <= 137; i = i + 1 {
+  for i = 1; i <= 150; i = i + 1 {
     let cid = if i < 10 { "0" + i.to_string() } else { i.to_string() }
     let hits : Array[String] = []
     for a in specs {
@@ -1803,7 +1986,7 @@ pub fn concept_coverage(
 }
 
 ///|
-/// 硬門檻：137 個名詞的可達率（百分比，整數）。
+/// 硬門檻：150 個名詞的可達率（百分比，整數）。
 pub fn reachability_percent(specs : Array[ActionSpec]) -> Int32 {
   let cov = concept_coverage(specs)
   let mut n = 0
@@ -1873,10 +2056,10 @@ fn contains_id(a : Array[String], x : String) -> Bool {
 }
 
 ///|
-/// 名詞總數（137，由 `tools/concepts_data.mbt` 釘死）。
+/// 名詞總數（150，由 `tools/concepts_data.mbt` 與 `tools/requirements_data.mbt` 同源釘死）。
 /// Phase 3 的閘門要求可達性 = 100%，故此值即 `concept_coverage()` 的分母。
 pub fn concept_total() -> Int32 {
-  137
+  150
 }
 
 ///|

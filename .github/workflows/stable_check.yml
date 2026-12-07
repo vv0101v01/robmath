@@ -113,13 +113,13 @@ jobs:
       - name: agent action space + System-2 agent gates (Phase 3–4)
         shell: bash
         run: |
-          # Phase 3：動作空間（96 Tier-1 + 15 巨集 + 6 元動作），
-          # 硬門檻 137/137 名詞可達、96/96 動作成立、決定性、不降級。
+          # Phase 3：動作空間（109 Tier-1 + 15 巨集 + 6 元動作），
+          # 硬門檻 150/150 名詞可達、109/109 動作成立、決定性、不降級。
           moon run tools -- agent-actions
           moon run cli -- agent-actions --check | tee agent-actions-ci.log
           grep -q 'reach=100%' agent-actions-ci.log
-          grep -q 'concepts=137/137' agent-actions-ci.log
-          grep -q 'executed=96/96' agent-actions-ci.log
+          grep -q 'concepts=150/150' agent-actions-ci.log
+          grep -q 'executed=109/109' agent-actions-ci.log
           # Phase 4：System-2 智能體端到端契約（含 8 條必攔負向）
           moon run cli -- agent-selftest | tee agent-selftest-ci.log
           grep -q 'agent-selftest: 22 / 22 PASS' agent-selftest-ci.log
@@ -158,6 +158,20 @@ jobs:
           if ! grep -q '局部打通' report14-ci.md; then exit 1; fi
           if ! grep -q '取代' report14-ci.md; then exit 1; fi
           if ! grep -q 'trusted surface' report14-ci.md; then exit 1; fi
+
+      - name: round16 pillar suite（名詞 138–150＋深度定理）
+        shell: bash
+        run: |
+          # 第十六輪：M25–M37 十三條方法憑證 + 15 條深度定理（含三條打通鏈）
+          moon run cli -- round16 | tee round16-ci.log
+          if grep -q 'FAIL' round16-ci.log; then exit 1; fi
+          test "$(grep -c 'PASS' round16-ci.log)" = "13"
+          moon run cli -- report16 > report16-ci.md
+          # 報告必須含深度定理補強與 trusted surface，且 65 條憑證全 PASS 零 FAIL
+          grep -q '深度定理補強與打通鏈' report16-ci.md
+          grep -q 'trusted surface' report16-ci.md
+          if grep -q 'FAIL' report16-ci.md; then exit 1; fi
+          test "$(grep -c 'PASS' report16-ci.md)" = "65"
 
   # 形式驗證是獨立 job：只有 Linux 需要（why3 / z3 / cvc5 走 apt）。
   # 失敗判準 = moon prove 的 JSON 報告中 invalid/timeout/unknown/oom/failure 任一非零。

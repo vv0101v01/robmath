@@ -1,7 +1,7 @@
 ///|
 /// **Phase 1：全量分層知識圖生成器**（規劃書 §7 Phase 1）。
 ///
-/// 把 147 個主專案檔案、137 個數學名詞、全部公開函式與 **嚴格零誤報
+/// 把主專案檔案、150 個數學名詞、全部公開函式與 **嚴格零誤報
 /// 呼叫圖** 編譯成 `agent/kb.json`（供 Phase 2 權重、Phase 3 動作空間、
 /// Phase 4 RAG 共用）。
 ///
@@ -662,7 +662,7 @@ pub fn repo_files() -> Array[String] {
 /// 步驟：
 /// 1. 讀 `mbt/*.mbt`（跳過 `_wbtest`），逐檔 `scan_mbt_file`；
 /// 2. 建全域符號表，解析每條呼叫（自由名唯一 + `Type::method`）；
-/// 3. 掛載 137 名詞的 `implements` 邊；
+/// 3. 掛載 150 名詞的 `implements` 邊；
 /// 4. 輸出 JSON（node 數、邊分類計數、每層規模）。
 pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
   let dir = @fs.read_dir("mbt")
@@ -1296,7 +1296,7 @@ fn is_trivial_target(name : String) -> Bool {
 ///
 /// 硬門檻（規劃書 §7 Phase 1）：
 /// - `files` 覆蓋 `repo_files()` 全部條目；
-/// - `concepts == 137`；
+/// - `concepts == concept_meta().length()`（現為 150）；
 /// - `functions` 與 `mbt/` 實際 `pub fn` 計數一致；
 /// - 嚴格呼叫邊 ≥ 1900（去雜訊後），且 `next_double` 的外部入度 ≤ 2。
 pub fn agent_kb_check() -> (Bool, String) raise @fs.IOError {

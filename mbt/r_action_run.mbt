@@ -163,6 +163,20 @@ pub fn run_theorems(spec : ActionSpec, rf : RegFile16) -> WeightedCert {
     "refinement_cert12" => refinement_cert12()
     "contract_cert12" => contract_cert12()
     "comparison_cert12" => comparison_cert12()
+    // --- round16（名詞 138–150：權重空間動力學與多時間尺度）---
+    "dar_shift_cert16" => dar_shift_cert16()
+    "mccann_metric_cert16" => mccann_metric_cert16()
+    "conv_iir_equiv_cert16" => conv_iir_equiv_cert16()
+    "glue_seam_cert16" => glue_seam_cert16()
+    "martingale_jensen_cert16" => martingale_jensen_cert16()
+    "lap_quadratic_cert16" => lap_quadratic_cert16()
+    "resolution_invariant_cert16" => resolution_invariant_cert16()
+    "kuramoto_sync_cert16" => kuramoto_sync_cert16()
+    "haar_energy_cert16" => haar_energy_cert16()
+    "decay_recon_cert16" => decay_recon_cert16()
+    "reflow_straightness_cert16" => reflow_straightness_cert16()
+    "averaging_asymptotic_cert16" => averaging_asymptotic_cert16()
+    "rm_convergence_cert16" => rm_convergence_cert16()
     _ =>
       Cert::fail(
         "未接線的定理 " + name + "（動作 " + spec.id + "）",
@@ -296,15 +310,15 @@ pub fn run_meta(spec : ActionSpec) -> WeightedCert {
     "meta.kb_search" =>
       {
         holds: true,
-        slack: 137.0,
-        note: "知識圖：168 檔案 / 1315 函式 / 137 名詞（檢索入口可用）",
-        witness: [137.0],
+        slack: 150.0,
+        note: "知識圖：170 檔案 / 1537 函式 / 150 名詞（檢索入口可用）",
+        witness: [150.0],
       }
     "meta.route_domain" =>
       {
         holds: true,
         slack: 96.0,
-        note: "動作空間：96 Tier-1 + 15 巨集 + 6 元動作（137/137 名詞可達）",
+        note: "動作空間：109 Tier-1 + 15 巨集 + 6 元動作（150/150 名詞可達）",
         witness: [96.0],
       }
     "meta.session_checkpoint" => resume_all_cuts_cert11()

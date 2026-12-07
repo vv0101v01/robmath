@@ -141,14 +141,14 @@ test "第六輪：名詞 67–68（f-互資訊與泛化互資訊、定向互資�
   assert_true(near(f_generator_eval(FChiSquare, 1.0), 0.0, 1.0e-15))
   assert_true(near(f_generator_eval(FHellinger2, 1.0), 0.0, 1.0e-15))
   assert_true(near(f_generator_eval(FJensenShannon, 1.0), 0.0, 1.0e-15))
-  // 驗證第 6 輪全 17 條定理與全專案 260/260 套件（第十二輪 13 條 + 第十三輪 16 條）、137 個需求表、report6 渲染
+  // 驗證第 6 輪全 17 條定理與全專案 260/260 套件（第十二輪 13 條 + 第十三輪 16 條）、150 個需求表、report6 渲染
   let ext6 = extension_theorems6(rf)
   assert_eq(ext6.length(), 17)
   let (pass, total) = suite_stats(rf, UnverifiedCache)
   // Phase 0：總數 260；未綁定 proof ⇒ 244 通過（16 條 E4 契約待綁定）
   assert_eq(total, 260)
   assert_eq(pass, 244)
-  assert_eq(requirements().length(), 137)
+  assert_eq(requirements().length(), 150)
   let rep6 = render_report6()
   assert_true(rep6.contains("HEY52"))
   assert_true(rep6.contains("DMI68"))

@@ -210,7 +210,9 @@ async fn main {
           @mbt.reachability_percent(specs).to_string() +
           "% concepts=" +
           @mbt.covered_concept_count(specs).to_string() +
-          "/137 executed=" +
+          "/" +
+          @mbt.concept_total().to_string() +
+          " executed=" +
           ok.to_string() +
           "/" +
           n.to_string() +
@@ -329,6 +331,11 @@ async fn main {
         println(item.0 + " " + item.1.line())
       }
     "report15" => println(@mbt.render_report15())
+    "round16" =>
+      for item in @mbt.round16_methods() {
+        println(item.0 + " " + item.1.line())
+      }
+    "report16" => println(@mbt.render_report16())
     "sdp-export" => {
       // 用法：sdp-export <序號>  -> 印出問題 JSON（交 tools/clarabel_solve.py）
       let idx = parse_int_arg(args, 2)
@@ -536,7 +543,7 @@ async fn main {
       println(
         "未知子命令：" +
         other +
-        "（可用：report report4 report5 report6 report7 report8 report10 report11 report12 report13 report14 arch5 round6 round7 round8 round9 round10 round11 round12 round13 round14 req theorems logic entropy info16 lyap19 cbf22 hinf25 temp28 zono31 reach34 inv37 lip40 risk43 causal49 limits4 bb bb5 kernel reach pareto feasible suite）",
+        "（可用：report report4 report5 report6 report7 report8 report10 report11 report12 report13 report14 report15 report16 arch5 round6 round7 round8 round9 round10 round11 round12 round13 round14 round15 round16 req theorems logic entropy info16 lyap19 cbf22 hinf25 temp28 zono31 reach34 inv37 lip40 risk43 causal49 limits4 bb bb5 kernel reach pareto feasible suite）",
       )
   }
 }

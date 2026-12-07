@@ -1,5 +1,5 @@
 ///|
-/// 137 個數學名詞總表（01–137 全覆蓋，由 `moon run tools` 自 `tools/requirements_data.mbt` 自動生成）。
+/// 150 個數學名詞總表（01–150 全覆蓋，由 `moon run tools` 自 `tools/requirements_data.mbt` 自動生成）。
 /// 欄位順序：編號、數學名詞、計算機表示、數學定義、演算法實現、衍生定理及驗證結果。
 #derive(Debug)
 pub(all) struct RequirementRow {
@@ -12,7 +12,7 @@ pub(all) struct RequirementRow {
 }
 
 ///|
-/// 全部 137 條需求（01–137），每條皆對應實際執行的 MoonBit 函式與定理。
+/// 全部 150 條需求（01–150），每條皆對應實際執行的 MoonBit 函式與定理。
 pub fn requirements() -> Array[RequirementRow] {
   [
     {
@@ -1111,13 +1111,117 @@ pub fn requirements() -> Array[RequirementRow] {
       algorithm: "跨臨界半徑查驗攻擊翻轉；以乾淨/對抗樣本訓練並掃描 ε 的魯棒準確率曲線",
       theorem: "R137：單點 ε*=0.55；ε=0.6 準確率由 0.55 升至 0.975、乾淨準確率 1.0；ε 曲線單調不增",
     },
+    {
+      index: "138",
+      term: "權重空間擴散—平流—反應方程",
+      representation: "`dar_step16`、`dar_solve16`、`dar_mass16`（`mbt/r_wflow16.mbt`）",
+      definition: "ẇ=D∂²w/∂x²−v∂w/∂x+ρw（週期網格；擴散二階中心差分、平流迎風差分、線性反應）",
+      algorithm: "顯式 Euler 時間積分；CFL=1 純平流整格平移；總質量矩形和",
+      theorem: "R138：CFL=1 平移誤差 0 且四步回原；離散極大原理 max 不增、min 不減、保號；純擴散 σ²(1)=σ₀²+2Dt（誤差 ≤5%）",
+    },
+    {
+      index: "139",
+      term: "瓦瑟斯坦權重測度流",
+      representation: "`w2_sq_1d16`、`mccann16`（`mbt/r_wflow16.mbt`；分位排序復用 `sorted_copy`）",
+      definition: "一維等權 W₂²=(1/n)Σ(xᵢ−yᵢ)²（分位耦合即最優）；McCann 位移插值 μ_t=(1−t)x⊕ty",
+      algorithm: "雙方排序後逐點配對求 W₂²；插值取分位線性軌跡",
+      theorem: "R139：W₂(x,x)=0 且異點為正；三角不等式 W₂(a,c)≤W₂(a,b)+W₂(b,c)；定速測地線 W₂(μ_.25,μ_.75)=0.5·W₂(μ₀,μ₁)（誤差 ≤1e-12）；深度：Brenier 唯一最優映射（120 排列窮舉 argmin 唯一）＋P₂ 度量公理＋Otto 全對定速測地線",
+    },
+    {
+      index: "140",
+      term: "時間卷積權重核與記憶濾波",
+      representation: "`conv_causal16`、`exp_memory16`、`memory_half_life16`（`mbt/r_wflow16.mbt`；循環捲積復用 `circular_conv10`）",
+      definition: "因果捲積 (k∗w)_t=Σ_{j≤t}k_jw_{t−j}；指數記憶 IIR m_t=αm_{t−1}+(1−α)w_t；半衰期 t½=ln(1/2)/ln α",
+      algorithm: "指數核 k_j=(1−α)α^j 截尾；IIR 迨歸；線性捲積以零填充循環捲積比對",
+      theorem: "R140：IIR≡指數核捲積（α=0.5、40 截尾，誤差 ≤1e-12）；核質量守恆 Σk=1−α⁴⁰；線性捲積=零填充循環捲積逐點誤差 0；深度：ℓ¹ Banach 代數公理＋截尾界 α^m 銳利達界＋傳遞函數 H(e^{iω}) 等價",
+    },
+    {
+      index: "141",
+      term: "動力層與演化膠合",
+      representation: "`glue_affine16`、`affine_flow16`、`glue_apply16`（`mbt/r_wflow16.mbt`；RK4 復用 `flow_trajectory10`）",
+      definition: "仿射演化層膠合=合成 (a₁a₂, a₁b₂+b₁)；連續流 ẋ=λx+c 精確演化 φ_t（λ=0 退化分支）",
+      algorithm: "映射合成迭代替換逐步作用；φ_t 以解析解與 RK4 軌跡端點比對",
+      theorem: "R141：膠合結合律（cocycle）誤差 0；時間分割么半群 φ_t∘φ_s=φ_{t+s}（≤1e-12）；兩段膠合=RK4 端點（≤1e-8）；深度：Picard–Lindelöf 三方一致（Picard 12 階=解析解=RK4）＋非自治上循環 φ(t,s)∘φ(s,r)=φ(t,r)",
+    },
+    {
+      index: "142",
+      term: "鞅與因果最佳傳輸計畫",
+      representation: "`martingale_defect16`、`convex_order16`、`causal_compose16`（`mbt/r_wflow16.mbt`）",
+      definition: "耦合 π 之鞅缺陷 max_i|E[Y|xᵢ]−xᵢ|；凸序 E[(X−t)₊]≤E[(Y−t)₊]（Strassen）；序貫合成 π¹∘π²",
+      algorithm: "經典拆分耦合驗證缺陷與 Jensen 間隙；(z−t)₊ 網格凸序判定；條件機率行矩陣合成",
+      theorem: "R142：缺陷=0 ⟺ E[Y|X]=X；仿射間隙 0、凸（z²）間隙>0；X≤cx Y 成立且反向失敗（負控制）；合成計畫=直接計畫且缺陷 0；深度：Strassen 雙向等價（構造性⟸＋Jensen⟹＋反向負見證）＋因果三段合成閉合",
+    },
+    {
+      index: "143",
+      term: "動態與時變圖拉普拉斯",
+      representation: "`graph_laplacian16`、`lap_quad16`、`heat_step16`（`mbt/r_tscale16.mbt`）",
+      definition: "圖拉普拉斯 L=D−A（對稱非負權）；熱流 x'=x−dt·Lx；二次型 xᵀLx",
+      algorithm: "P₃ 路徑圖二次型恆等式兩邊比對；熱流 50 步能量監測",
+      theorem: "R143：xᵀLx=½Σwᵢⱼ(xᵢ−xⱼ)²（err=0）；L𝟙=0 且二次型=0 ⟺ 常數（連通圖）；熱能單調衰減且 ≤1e-3·E₀",
+    },
+    {
+      index: "144",
+      term: "時間解析度不變權重算子",
+      representation: "`refine_lin16`、`restrict_sample16`、`shift_avg16`、`shift_avg_fine16`、`pyramid16`（`mbt/r_tscale16.mbt`）",
+      definition: "週期線性插值細化（y[2i]=x[i]、y[2i+1]=(x[i]+x[i+1])/2）與抽樣限制 z[i]=y[2i]；匹配物理尺度平滑 T_c、T_f",
+      algorithm: "細化-限制往返；T_f∘M 與 M∘T_c 逐點比對；金字塔逐級下採樣",
+      theorem: "R144：完美重構 R∘M=id（err=0）；解析度不變 T_f∘M=M∘T_c（err=0）；金字塔 8→4→2→1 尺度鏈正確",
+    },
+    {
+      index: "145",
+      term: "連續時間圖與腦網權重流",
+      representation: "`consensus_step16`、`kuramoto_step16`、`sync_order16`、`conn_flow16`（`mbt/r_tscale16.mbt`）",
+      definition: "共識梯度流 θ'=θ−dtLθ；Kuramoto 加權耦合 θ'=θ+dt(ω+KΣw·sin(θⱼ−θᵢ))；邊權重 OU w'=w−λdt(w−w̄)",
+      algorithm: "200 步方差監測；兩節點相位鎖定迭代；OU 閉式 (1−λdt)^n 對照",
+      theorem: "R145：共識方差單調→0；兩節點 |Δθ|≤1e-8 且同步序 r→1；OU 數值=(1−λdt)^n（≤1e-12）並趨 e^{−λt}",
+    },
+    {
+      index: "146",
+      term: "時空解耦傅立葉與小波權重算子",
+      representation: "`haar16`、`ihaar16`、`sep_dft16`（`mbt/r_tscale16.mbt`；一維譜復用 `dft10`）",
+      definition: "Haar 分析/綜合 aᵢ,dᵢ=(x₂ᵢ±x₂ᵢ₊₁)/√2；可分離 2D DFT（複數線性分解為實/虛部行列變換）",
+      algorithm: "重構往返；Parseval 能量比對；先列後行與先行後列轉置對照",
+      theorem: "R146：Haar 完美重構＋Parseval（err=0）；2D Σ|m|²=Σ|M|²/(n₁n₂)；時空解耦交換性（≤1e-10）；深度：DFT 酉算子 UU*=I（Plancherel）＋多層 Haar MRA 完美重構＋隨機 12/12 零例外",
+    },
+    {
+      index: "147",
+      term: "時間加權脈衝編碼權重",
+      representation: "`impulse_encode16`、`impulse_energy16`、`spike_decode16`（`mbt/r_tscale16.mbt`）",
+      definition: "衰減脈衝編碼 trace[b]=Σaᵢe^{−(t−tᵢ)/τ}（因果指數核）；能量 E=Σaᵢ²；閾值+峰值解碼",
+      algorithm: "15τ 分離脈衝在事件時刻重構幅度；全體平移 k·dt 之協變比對",
+      theorem: "R147：分離脈衝幅度重構 |trace[tᵢ]−aᵢ|≤1e-5；解碼 3/3 全數找回；編碼平移協變誤差 ≤1e-12",
+    },
+    {
+      index: "148",
+      term: "流匹配與整流流迭代採樣",
+      representation: "`chord16`、`path_curvature16`、`arch_path16`（`mbt/r_tscale16.mbt`；RK4 復用 `flow_trajectory10`、損失復用 `cfm_loss10`）",
+      definition: "弓形路徑 z_t=(1−t)x₀+tx₁+h·sin(πt)；弦直化（保端點線性插值）；彎曲度=對弦最大偏離",
+      algorithm: "常速度場 RK4 採樣端點比對；CFM 損失於精確直線場求值；弦直化迭代",
+      theorem: "R148：直線流 RK4 端點精確（步數 2/3/7/16，≤1e-12）；CFM 損失=0；整流直化彎曲 0.3→0 且端點不動",
+    },
+    {
+      index: "149",
+      term: "多尺度均質化與慢快迭代分離",
+      representation: "`slow_fast_step16`、`avg_coeff16`（`mbt/r_tscale16.mbt`；RK4 復用 `flow_trajectory10`）",
+      definition: "慢快系統 ẋ=(2+sin(t/ε))x、ẏ=1/ε；均質化係數 ā=週期平均；全系統解析解 x(T)=exp(2T+ε(1−cos(T/ε)))",
+      algorithm: "指數中點慢快分離迭代（k 子步）；解析解與 O(ε) 界比對",
+      theorem: "R149：⟨2+sin⟩=2（均質化係數）；x/X=e^{ε(1−cos)}（比對 ≤1e-4）且 |x−X|≤X(e^{2ε}−1)；分離迭代=解析解（≤1e-4）",
+    },
+    {
+      index: "150",
+      term: "隨機近似與多時間尺度雙迴圈迭代",
+      representation: "`rm_step_size16`、`rm_quadratic16`、`sa_partial_sums16`、`two_timescale16`（`mbt/r_tscale16.mbt`）",
+      definition: "Robbins–Monro 步長 aₙ=a₀/(n+2)^expo；二次型 RM θ'=θ−a(θ−θ*)；雙迴圈內圈 b 快跟蹤 w→θ、外圈 a 慢更新",
+      algorithm: "telescoping 誤差軌跡精確比對；步長部分和驗證；快慢分離與無分離對照",
+      theorem: "R150：|θₙ−θ*|=|θ₀−θ*|/(n+1)（精確，≤1e-12）；Σaₙ≥8.5（=∞）且 Σaₙ²≤0.65（<∞）；快跟蹤 ≤1e-3、無分離對照 ≥1（負控制）",
+    },
   ]
 }
 
 ///|
 /// 輸出為 Markdown 表格（供 CLI 與報告共用）
 pub fn render_requirements_md() -> String {
-  let mut out = "# 137 個數學名詞：計算機化總表\n\n"
+  let mut out = "# 150 個數學名詞：計算機化總表\n\n"
   out = out +
     "| 編號 | 數學名詞 | 計算機表示 | 數學定義 | 演算法實現 | 衍生定理及驗證結果 |\n"
   out = out + "|---|---|---|---|---|---|\n"

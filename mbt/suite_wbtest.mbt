@@ -235,7 +235,7 @@ test "報告產生器：所有表格皆可產生且格式正確" {
   let req = table_requirements().render()
   assert_true(req.has_prefix("| # |"))
   assert_true(req.contains("Kleene"))
-  assert_eq(requirements().length(), 137)
+  assert_eq(requirements().length(), 150)
   assert_true(req.contains("Zonotope"))
   assert_true(req.contains("選擇性風險"))
   assert_true(req.contains("精煉型別"))

@@ -2,41 +2,47 @@
 
 > ⛔ **路線變更（2026-12-07）**：規劃書 **Phase 5–7（LLM 融合 F1–F4）已永久取消**（見 `docs/plan/robmath_weighted_agent_llm_plan.md` v2.1 文首公告）：不再實施、不再排期、不得恢復。Phase 0–4 之既有成果不受影響。替代方向為「**137 與 Qwen3.5-0.8B 權重級融合（合為一體）**」研究（見 [docs/plan/weight_fusion_137_qwen35_08b.md](plan/weight_fusion_137_qwen35_08b.md)）。
 
-> 本輪已重新測試的數字列於「第十五輪增量與驗證」；其餘統計及各輪報告數字均是歷史快照，未經重算不得視為現況。
+> 本輪已重新測試的數字列於「第十六輪增量與驗證」；其餘統計及各輪報告數字均是歷史快照，未經重算不得視為現況。
 >
-> 最後更新：**第十五輪（2026-12-07）**，工具鏈 `moon 0.1.20261126`、Why3 1.8.0、Z3 4.13.3。
+> 最後更新：**第十六輪（2026-12-07）**，工具鏈 `moon 0.1.20261126`、Why3 1.8.0、Z3 4.13.3。
 
-## 第十五輪增量與驗證（2026-12-07）
+## 第十六輪增量與驗證（2026-12-07）
 
-- `moon test --target wasm`：本輪 288/288（見重現命令）；`moon check --deny-warn`：0 警告。
-- `bash scripts/verify_clarabel.sh`：五個內建 SOS 個案及一個自訂問題通過；Motzkin 浮點候選被精確驗證器拒絕（不構成不可行證明）。
-- U1–U6 均有範圍限制：本輪不等於完成完整 CAD、dL、IEEE 形式化或超實數理論；詳見 [report15.md](../report15.md)。
-- 以下 Phase 3–4 的函式數、知識圖及套件等為**歷史快照**，本輪未重新產生，不應視為最新統計。
+- 名詞 **138–150**（權重空間動力學與多時間尺度）以數學結構實現：`mbt/r_wflow16.mbt`（138–142）、`mbt/r_tscale16.mbt`（143–150），共 81 個公開函式、37 條執行憑證（M25–M37 主憑證 13 條）。
+- `moon test --target wasm`：**305 / 305**（基線 288 + 本輪 17）；`moon check`：0 錯誤。
+- 生成鏈全面重生成：需求表 **150 條**、公開函式 **1,511**、知識圖 **170 檔案 / 1,511 函式 / 150 名詞**（`agent-kb check` PASS、`check-layers` PASS、`agent-actions check` PASS：動作 130、可達 150/150、決定性、不降級）。
+- 除錯去重：復用 `sorted_copy`／`circular_conv10`／`flow_trajectory10`／`cfm_loss10`／`dft10`（五處）；修正 142.4 合成耦合、150.3 斷言（對齊 RM 精確率 3/(n+1)）；清死碼與 `scripts/*.sh` 權限回復。
+- **深度定理補強（139/140/141/142/146）**：`mbt/r_deep16.mbt` 15 條深度憑證——Brenier 唯一最優映射（120 排列窮舉）＋P₂ 度量公理＋Otto 測地線；ℓ¹ Banach 捲積代數＋截尾界 α^m＋傳遞函數等價；Picard–Lindelöf 三方一致＋非自治上循環；Strassen 雙向等價＋因果閉合；DFT 酉算子＋MRA/Plancherel（隨機 12/12 零例外）。三條打通鏈：捲積定理（140↔146）、測地線=度量流（139↔141）、IIR=連續流離散化（140↔141）。
+- CI（`stable_check.yml`）已同步：計數閘更新至 150/150、109/109，新增「round16 pillar suite」（M25–M37＋深度定理 65 PASS 零 FAIL）。
+- 詳見 [report16.md](../report16.md)（由 `moon run cli -- report16` 產生：含名詞—定理—演算法表、52 憑證、106 函式表、打通鏈、trusted surface）。
 
 ## 1. 指標（Phase 3–4 歷史快照）
 
 | 指標 | 目前值 | 產生方式 |
 |---|---|---|
-| 數學名詞 | **137**（編號 01–137） | `moon run tools` → `docs/requirements.md`、`mbt/r_requirements.mbt` |
+| 數學名詞 | **150**（編號 01–150；138–150 為第十六輪） | `moon run tools` → `docs/requirements.md`、`mbt/r_requirements.mbt` |
 | 可執行定理套件 | **260 / 260** | `moon run cli -- suite`（`suite_stats`） |
-| 白箱測試（wasm） | **251 / 251**（Phase 3/4 新增 34 條，含 8 條必攔負向） | `moon test --target wasm`（成本約束：不再跑四後端矩陣） |
-| 公開函式 | **1374**（`mbt`；含 Phase 0–4 新增 `r_cert_weighted`/`r_evidence`/`r_actions`/`r_action_run`/`r_agent_s2`/`r_agent_retrieval` 等） | `moon run tools` → `docs/functions.md` |
-| 知識圖節點 | **170 檔案 / 1,374 函式 / 137 名詞** | `moon run tools -- agent-kb` → `agent/kb.json` |
-| 知識圖邊（12 類） | **3,457 條**（calls 2,379、uses_rt 690、implements 137、proves 32、tested_by 179、contracts 16、specifies 6、refines 4、dual_checks 4、prereq 5、cites 3、constrains 2） | `agent/graph_stats.json` |
-| 嚴格呼叫邊 | **2,328**（去 `::new` 與單字母雜訊） | `agent-kb --check` 硬門檻 ≥1900 |
+| 白箱測試（wasm） | **305 / 305**（含第十六輪 17 條） | `moon test --target wasm`（成本約束：不再跑四後端矩陣） |
+| 公開函式 | **1537**（`mbt`；第十六輪新增 `r_wflow16`/`r_tscale16`/`r_deep16`/`r_report16` 等 111 個） | `moon run tools` → `docs/functions.md` |
+| 知識圖節點 | **170 檔案 / 1,537 函式 / 150 名詞** | `moon run tools -- agent-kb` → `agent/kb.json` |
+| 知識圖邊（12 類） | **3,967 條**（calls 2,825、uses_rt 690、implements 150、proves 32、tested_by 230、contracts 16、specifies 6、refines 4、dual_checks 4、prereq 5、cites 3、constrains 2） | `agent/graph_stats.json` |
+| 嚴格呼叫邊 | **2,774**（去 `::new` 與單字母雜訊） | `agent-kb --check` 硬門檻 ≥1900 |
 | 模組級 SCC | **0** | `moon run tools -- check-layers` |
 | 雙軌權重硬斷言 | **PASS**（Σλ=1.00、λ_e=0.32、λ_l=0.10） | `moon run cli -- agent-weights --check` |
 | `r_iv12::next_double` 外部入度 | **2** | `agent-kb`（規劃書 Phase 0 門檻） |
 | `moon check --deny-warn` | 0 警告 0 錯誤 | CI |
-| CLI 子命令 | 50（44 舊 + `agent-actions`/`agent-selftest`/`agent-ask`/`agent-rpc`/`agent-weights`/`proof-status`） | `cli/main.mbt` |
-| 動作空間 | **117**（96 Tier-1 + 15 巨集 + 6 元動作） | `moon run cli -- agent-actions --check` |
-| 名詞可達率 | **137 / 137 = 100%** | `agent-actions --check` 硬門檻 |
-| 動作執行成功 | **96 / 96**（決定性、不降級） | `agent-actions --check` |
+| CLI 子命令 | 52（上表 50 + `round16`/`report16`） | `cli/main.mbt` |
+| 動作空間 | **130**（109 Tier-1 + 15 巨集 + 6 元動作） | `moon run cli -- agent-actions --check` |
+| 名詞可達率 | **150 / 150 = 100%** | `agent-actions --check` 硬門檻 |
+| 動作執行成功 | **109 / 109**（決定性、不降級） | `agent-actions --check` |
 | System-2 端到端自檢 | **22 / 22 PASS**（含 8 條必攔負向） | `moon run cli -- agent-selftest` |
 | BM25 檢索索引 | **1,374 文檔**（零外部依賴） | `agent-selftest` R1/R2 |
 | 第十二輪方法憑證 | **13 / 13** | `moon run cli -- round12` |
 | 第十三輪機械證明目標 | **16 / 16 proved** | `moon prove` + `moon run tools -- check-proof` |
 | 第十四輪方法憑證 | **5 / 5** | `moon run cli -- round14` |
+| 第十五輪方法憑證 | **6 / 6** | `moon run cli -- round15` |
+| 第十六輪方法憑證（M25–M37） | **13 / 13**（全部憑證 37 / 37） | `moon run cli -- round16` |
+| 第十六輪深度定理（含打通鏈） | **15 / 15** | `moon run cli -- report16`（§6） |
 
 ## 1.5 Phase 0–4 逐階段複審（2026-12-07 第二輪）
 
@@ -152,4 +158,6 @@ moon run cli -- round13                      # 16 條契約清單
 moon run cli -- report13 > report13.md
 moon run cli -- round14             # 第十四輪 5 條方法憑證
 moon run cli -- report14 > report14.md
+moon run cli -- round16             # 第十六輪 M25–M37 十三條方法憑證
+moon run cli -- report16 > report16.md
 ```
