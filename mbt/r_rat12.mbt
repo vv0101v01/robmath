@@ -695,6 +695,18 @@ pub fn bernstein_positive_cert12(
 /// 若主元 ≤ 0 但存在非零的列元素則不 PSD；否則以有理數消去。
 pub fn rq_psd12(m : Array[Array[RQ]]) -> Bool {
   let n = m.length()
+  for row in m {
+    if row.length() != n {
+      return false
+    }
+  }
+  for i = 0; i < n; i = i + 1 {
+    for j = 0; j < i; j = j + 1 {
+      if !rq_eq(m[i][j], m[j][i]) {
+        return false
+      }
+    }
+  }
   let a : Array[Array[RQ]] = []
   for i = 0; i < n; i = i + 1 {
     let row : Array[RQ] = []

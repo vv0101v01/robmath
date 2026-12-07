@@ -77,18 +77,64 @@ pub fn hj2d_linf(a : Array[Double], b : Array[Double]) -> Double {
 }
 
 ///|
-/// 穩定排序複本（原屬 `r_risk3`；保角分位數、DKW 半徑與 knn 熵共用，
-/// L2 基礎工具）。
+/// 穩定排序複本（保角分位數、DKW 半徑與 kNN 熵共用）。
+/// 非 NaN 片段以穩定合併排序；NaN 是舊插入排序的不可跨越界線，
+/// 保留其位置及 bit pattern。時間 O(n log n)，額外空間 O(n)。
 pub fn sorted_copy(a : Array[Double]) -> Array[Double] {
   let b = a.copy()
-  for i = 1; i < b.length(); i = i + 1 {
-    let key = b[i]
-    let mut j = i - 1
-    while j >= 0 && b[j] > key {
-      b[j + 1] = b[j]
-      j = j - 1
+  let tmp = a.copy()
+  let n = b.length()
+  let mut start = 0
+  while start < n {
+    if is_nan(b[start]) {
+      start = start + 1
+      continue
     }
-    b[j + 1] = key
+    let mut end = start
+    while end < n && !is_nan(b[end]) {
+      end = end + 1
+    }
+    let len = end - start
+    let mut width = 1
+    while width < len {
+      let mut lo = start
+      while lo < end {
+        let mid = lo + (if width < end - lo { width } else { end - lo })
+        let hi = mid + (if width < end - mid { width } else { end - mid })
+        let mut i = lo
+        let mut j = mid
+        let mut k = lo
+        while i < mid && j < hi {
+          if b[i] > b[j] {
+            tmp[k] = b[j]
+            j = j + 1
+          } else {
+            tmp[k] = b[i]
+            i = i + 1
+          }
+          k = k + 1
+        }
+        while i < mid {
+          tmp[k] = b[i]
+          i = i + 1
+          k = k + 1
+        }
+        while j < hi {
+          tmp[k] = b[j]
+          j = j + 1
+          k = k + 1
+        }
+        for p = lo; p < hi; p = p + 1 {
+          b[p] = tmp[p]
+        }
+        lo = hi
+      }
+      if width > len / 2 {
+        break
+      }
+      width = width * 2
+    }
+    start = end
   }
   b
 }

@@ -2,6 +2,7 @@ import {
   "vv0101v01/robmath/sha256",
   "vv0101v01/robmath/toml",
   "moonbitlang/core/hashmap",
+  "moonbitlang/core/json",
   "vv0101v01/rob/src/rt",
   "moonbitlang/core/math",
   "moonbitlang/core/double",

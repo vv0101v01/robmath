@@ -42,10 +42,34 @@
 ///   proof-status 第十三輪證明的雜湊綁定狀態（BoundToSource / StaleHash / UnverifiedCache）
 ///   round14  第十四輪五條路線（靜態分析器／結式／不變量迴圈／ℚ[ε] 代數／內點法）
 ///   report14 第十四輪報告（U1–U6 逐條對照與 trusted surface）
+///   round15 第十五輪六條案例
+///   report15 第十五輪報告（U1–U6 與效能）
+///   sdp-export <0..5> 匯出內建 SOS 問題
+///   sdp-verify <0..5> <solution.json> 驗證內建問題候選
+///   sdp-verify-file <problem.json> <solution.json> 驗證自訂問題候選
 ///   report11 第十一輪報告
 ///   round7   名詞 69–84 的數值案例
 ///   report7  第七輪報告
 ///   suite    定理案例套件統計
+
+///|
+/// 解析內建 SDP 案例序號；缺失或格式錯誤回 -1。
+fn parse_int_arg(args : Array[String], i : Int32) -> Int32 {
+  if i >= args.length() {
+    return -1
+  }
+  match args[i] {
+    "0" => 0
+    "1" => 1
+    "2" => 2
+    "3" => 3
+    "4" => 4
+    "5" => 5
+    _ => -1
+  }
+}
+
+///|
 async fn main {
   let args = @env.args()
   let cmd = if args.length() > 1 { args[1] } else { "report" }
@@ -300,6 +324,112 @@ async fn main {
         println(item.0 + " " + item.1.line())
       }
     "report14" => println(@mbt.render_report14())
+    "round15" =>
+      for item in @mbt.round15_methods() {
+        println(item.0 + " " + item.1.line())
+      }
+    "report15" => println(@mbt.render_report15())
+    "sdp-export" => {
+      // 用法：sdp-export <序號>  -> 印出問題 JSON（交 tools/clarabel_solve.py）
+      let idx = parse_int_arg(args, 2)
+      match @mbt.sdp_problem_at15(idx) {
+        Some(problem) => println(@mbt.sdp_export15(problem))
+        None => {
+          println(
+            "sdp-export：序號無效（0..5；5 為 Motzkin 負向案例）",
+          )
+          @env.exit(1)
+        }
+      }
+    }
+    "sdp-verify-file" => {
+      if args.length() != 4 {
+        println("用法：sdp-verify-file <problem.json> <solution.json>")
+        @env.exit(1)
+      }
+      let problem_text = @fs.read_file_to_string(args[2]) catch {
+        _ => {
+          println("讀不到問題檔")
+          @env.exit(1)
+        }
+      }
+      let sol_text = @fs.read_file_to_string(args[3]) catch {
+        _ => {
+          println("讀不到候選檔")
+          @env.exit(1)
+        }
+      }
+      let problem = match @mbt.sdp_problem_import15(problem_text) {
+        Ok(p) => p
+        Err(e) => {
+          println("問題無效：" + e)
+          @env.exit(1)
+        }
+      }
+      let sol = match @mbt.sdp_import15(sol_text) {
+        Ok(v) => v
+        Err(e) => {
+          println("候選無效：" + e)
+          @env.exit(1)
+        }
+      }
+      let (q, verified) = @mbt.sdp_round_and_verify15(problem, sol)
+      if verified {
+        println("sdp-verify-file PASS: 精確 SOS 驗證通過")
+        for row in q {
+          let values : Array[String] = []
+          for v in row {
+            values.push(v.num.to_string() + "/" + v.den.to_string())
+          }
+          println("[" + values.join(", ") + "]")
+        }
+      } else {
+        println("sdp-verify-file FAIL: 未找到精確 SOS 證書")
+        @env.exit(1)
+      }
+    }
+    "sdp-verify" => {
+      // 用法：sdp-verify <序號> <solution.json>  ->  精確驗證 Clarabel 候選
+      let idx = parse_int_arg(args, 2)
+      let path = if args.length() > 3 { args[3] } else { "" }
+      let problem = match @mbt.sdp_problem_at15(idx) {
+        Some(p) => p
+        None => {
+          println(
+            "sdp-verify：序號無效（0..5；5 為 Motzkin 負向案例）",
+          )
+          @env.exit(1)
+        }
+      }
+      let text = @fs.read_file_to_string(path) catch {
+        _ => {
+          println("sdp-verify：讀不到檔案 " + path)
+          @env.exit(1)
+        }
+      }
+      match @mbt.sdp_import15(text) {
+        Ok(sol) => {
+          let (q, verified) = @mbt.sdp_round_and_verify15(problem, sol)
+          if verified {
+            println(
+              "sdp-verify PASS: Clarabel 候選經重構+修復後通過 sos_verify12 精確驗證",
+            )
+          } else {
+            println(
+              "sdp-verify FAIL: Clarabel 狀態=" +
+              sol.status +
+              "，未找到可精確驗證的 Gram 矩陣（fail-closed）",
+            )
+            @env.exit(1)
+          }
+          ignore(q)
+        }
+        Err(e) => {
+          println("sdp-verify FAIL: " + e)
+          @env.exit(1)
+        }
+      }
+    }
     "round11" =>
       for item in @mbt.round11_examples(rf) {
         println(item.0 + " " + item.1.line())

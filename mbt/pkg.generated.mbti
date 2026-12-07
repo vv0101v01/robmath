@@ -68,6 +68,12 @@ pub fn atan2_approx(Double, Double) -> Double
 
 pub fn atom_holds12(Atom12, Array[RQ]) -> Bool
 
+pub fn atom_holds_at_rat15(Atom15, RQ) -> Bool
+
+pub fn atom_holds_at_root15(Atom15, QuadRoot15) -> Bool
+
+pub fn atom_poly15(Atom15) -> Array[RQ]
+
 pub fn attack_success11(Double, Double, Double) -> Bool
 
 pub fn attn_concentration10(Array[Double]) -> Double
@@ -610,6 +616,12 @@ pub fn fold10(@rt.Mat, Array[Int32], Int32) -> Result[Tensor10, String]
 
 pub fn format_mask11(Int32) -> String
 
+pub fn formula_atoms15(Formula15) -> Array[Atom15]
+
+pub fn formula_holds_at_rat15(Formula15, RQ) -> Bool
+
+pub fn formula_holds_at_root15(Formula15, QuadRoot15) -> Bool
+
 pub fn forward_reach_linear(@rt.RegFile16, @rt.Mat, @rt.Zonotope, @rt.Zonotope, Int32) -> Result[Array[@rt.Zonotope], String]
 
 pub fn forward_reach_nonlinear(DynSys, Box, Double, Int32, Double) -> Result[Array[Box], String]
@@ -645,6 +657,8 @@ pub fn governance_audit_cert11() -> Cert
 pub fn governance_evidence_cert11() -> Cert
 
 pub fn gram_schmidt10(Array[Array[Double]]) -> Array[Array[Double]]
+
+pub fn gram_schmidt15(Array[Array[RQ]]) -> Result[(Array[Array[RQ]], Array[Array[RQ]]), String]
 
 pub fn graph_co_reach(@rt.RegFile16, @rt.BitGraph, UInt64, Int32) -> (UInt64, Int32)
 
@@ -736,11 +750,27 @@ pub fn honesty_tradeoff_cert11() -> Cert
 
 pub fn hybrid_theorem_suite(@rt.RegFile16) -> Array[Cert]
 
+pub fn hyper_eq15(Seq15, Seq15) -> Bool
+
+pub fn hyper_infinitesimal15(Seq15, RQ) -> Bool
+
+pub fn hyper_lt15(Seq15, Seq15) -> Bool
+
+pub fn hyper_unlimited15(Seq15, RQ) -> Bool
+
 pub fn identification_speed_cert11() -> Cert
 
 pub fn identity_rewrite_cert10() -> Cert
 
 pub fn idft10(Array[Double], Array[Double]) -> (Array[Double], Array[Double])
+
+pub fn ieee_adjacent15() -> Bool
+
+pub fn ieee_cert15() -> Cert
+
+pub fn ieee_error_bound15() -> Bool
+
+pub fn ieee_outward15() -> Bool
 
 pub fn implicit_machine_cert11() -> Cert
 
@@ -902,6 +932,12 @@ pub fn lemma_insight_cert11() -> Cert
 
 pub fn lerp_w10(Array[Double], Array[Double], Double) -> Array[Double]
 
+pub fn lie_cert15() -> Cert
+
+pub fn lie_neg_sdp15(QPoly14, Array[QPoly14]) -> SdpProblem15?
+
+pub fn lie_to_sdp15(QPoly14) -> SdpProblem15?
+
 pub fn limitation_resolutions4(@rt.RegFile16) -> Array[(String, String, String, Cert)]
 
 pub fn lin_eval12(LinIneq12, Array[RQ]) -> RQ
@@ -922,7 +958,13 @@ pub fn lipschitz_compose8(Double, Double) -> Result[Double, String]
 
 pub fn lll_avoidance_bound12(Array[RQ]) -> RQ
 
+pub fn lll_cert15() -> Cert
+
 pub fn lll_exact12(Array[RQ], Array[RQ], Array[Array[Bool]]) -> Result[Bool, String]
+
+pub fn lll_reduce15(Array[Array[RQ]]) -> Result[(Array[Array[RQ]], Array[Array[RQ]]), String]
+
+pub fn lll_verify15(Array[Array[RQ]], Array[Array[RQ]], Array[Array[RQ]]) -> Bool
 
 pub fn ln_positive(Double) -> Double
 
@@ -1324,6 +1366,12 @@ pub fn psatz_diamond_nagumo() -> Bool
 
 pub fn psatz_verify(PsatzCert) -> Bool
 
+pub fn qe_cert15() -> Cert
+
+pub fn qe_exists15(Formula15) -> Result[Bool, String]
+
+pub fn qe_fragment_ok15(Formula15) -> Bool
+
 pub fn qpoly_lie14(QPoly14, Array[QPoly14]) -> Result[QPoly14, String]
 
 pub fn qpoly_to_mpoly14(QPoly14) -> MPoly
@@ -1337,6 +1385,8 @@ pub fn quad_feat_train11(Double, Double, Double, Double, Int32, Double) -> Array
 pub fn quad_form(@rt.Mat, Array[Double]) -> Double
 
 pub fn quad_form_matrix11(Double, Double, Double, Double) -> Array[Double]
+
+pub fn quad_roots15(Array[RQ]) -> Array[QuadRoot15]
 
 pub fn quad_step11(Double, Double, Double) -> Double
 
@@ -1396,6 +1446,8 @@ pub fn render_report13(ProofBinding) -> String
 
 pub fn render_report14() -> String
 
+pub fn render_report15() -> String
+
 pub fn render_report4() -> String
 
 pub fn render_report5() -> String
@@ -1448,6 +1500,10 @@ pub fn robustness_tradeoff_cert11() -> Cert
 
 pub fn rolling_conformal8(@rt.RegFile16, Array[Double], Int32, Double) -> Result[Double, String]
 
+pub fn root_cmp15(QuadRoot15, QuadRoot15) -> Int32
+
+pub fn root_eval_sign15(Array[RQ], QuadRoot15) -> Int32
+
 pub fn roots_scan11((Double) -> Double, Double, Double, Int32) -> Array[Double]
 
 pub fn round10_examples(@rt.RegFile16) -> Array[(String, Cert)]
@@ -1459,6 +1515,10 @@ pub fn round12_methods() -> Array[(String, Cert)]
 pub fn round14_method_count() -> Int32
 
 pub fn round14_methods() -> Array[(String, Cert)]
+
+pub fn round15_method_count() -> Int32
+
+pub fn round15_methods() -> Array[(String, Cert)]
 
 pub fn round8_examples(@rt.RegFile16) -> Array[(String, Cert)]
 
@@ -1484,9 +1544,13 @@ pub fn rq_abs(RQ) -> RQ
 
 pub fn rq_add(RQ, RQ) -> RQ
 
+pub fn rq_approx_double(Double, @bigint.BigInt) -> RQ
+
 pub fn rq_div(RQ, RQ) -> Result[RQ, String]
 
 pub fn rq_eq(RQ, RQ) -> Bool
+
+pub fn rq_eye15(Int32) -> Array[Array[RQ]]
 
 pub fn rq_half() -> RQ
 
@@ -1499,6 +1563,8 @@ pub fn rq_int(Int32) -> RQ
 pub fn rq_le(RQ, RQ) -> Bool
 
 pub fn rq_lt(RQ, RQ) -> Bool
+
+pub fn rq_mat_mul15(Array[Array[RQ]], Array[Array[RQ]]) -> Array[Array[RQ]]
 
 pub fn rq_mul(RQ, RQ) -> RQ
 
@@ -1515,6 +1581,8 @@ pub fn rq_psd12(Array[Array[RQ]]) -> Bool
 pub fn rq_ratio(@bigint.BigInt, @bigint.BigInt) -> RQ
 
 pub fn rq_sign(RQ) -> Int32
+
+pub fn rq_solve_linear15(Array[Array[RQ]], Array[RQ]) -> Result[Array[RQ], String]
 
 pub fn rq_sub(RQ, RQ) -> RQ
 
@@ -1580,6 +1648,26 @@ pub fn scm_simulate(@rt.RegFile16, @rt.ScmModel, Int32, UInt64) -> Result[ScmDat
 
 pub fn score_fraction_entropy10(Array[Double]) -> Result[Double, String]
 
+pub fn sdp_cert15() -> Cert
+
+pub fn sdp_equalities15(SdpProblem15) -> (Array[Array[RQ]], Array[RQ])
+
+pub fn sdp_export15(SdpProblem15) -> String
+
+pub fn sdp_import15(String) -> Result[SdpSolution15, String]
+
+pub fn sdp_problem_at15(Int32) -> SdpProblem15?
+
+pub fn sdp_problem_import15(String) -> Result[SdpProblem15, String]
+
+pub fn sdp_problems15() -> Array[(String, SdpProblem15, Array[Array[Double]])]
+
+pub fn sdp_repair15(SdpProblem15, Array[Array[Double]], @bigint.BigInt) -> Result[Array[Array[RQ]], String]
+
+pub fn sdp_round_and_verify15(SdpProblem15, SdpSolution15) -> (Array[Array[RQ]], Bool)
+
+pub fn sdp_verify15(SdpProblem15, Array[Array[RQ]]) -> Bool
+
 pub fn search_work11(Int32, Bool) -> (Bool, Int32, Int32)
 
 pub fn second_moment12(Array[RQ]) -> Result[(RQ, RQ, RQ), String]
@@ -1599,6 +1687,10 @@ pub fn selftest_all(Array[ActionSpec], @rt.RegFile16) -> Array[SelfTestResult]
 pub fn semi_halt_decide(@rt.RegFile16, TM, Int32) -> RunVerdict
 
 pub fn sensitivity_ratio10(Array[Double], Array[Double], Double) -> Double
+
+pub fn seq_bound15() -> Int32
+
+pub fn seq_eval15(Seq15, Int32) -> RQ
 
 pub fn session_apply11(SessionState11, Op11) -> SessionState11
 
@@ -1625,6 +1717,10 @@ pub fn shrink12(Array[Int32], (Array[Int32]) -> Bool) -> Array[Int32]
 pub fn sigma_to_cert(@rt.SigmaPair, Array[Double]) -> Cert
 
 pub fn sigma_to_cert_checked(@rt.SigmaPair, Array[Double], (Double, Array[Double]) -> Bool) -> Cert
+
+pub fn sign_surd15(RQ, RQ, RQ) -> Int32
+
+pub fn sign_two_surd15(RQ, RQ, RQ, RQ, RQ) -> Int32
 
 pub fn signed_perm_matrix10(Array[Int32], Array[Double]) -> @rt.Mat
 
@@ -1851,6 +1947,8 @@ pub fn table_theorems(@rt.RegFile16) -> Array[Array[String]]
 pub fn table_unresolved12() -> MdTable
 
 pub fn table_unresolved14() -> MdTable
+
+pub fn table_unresolved15() -> MdTable
 
 pub fn tank_invariance(@rt.RegFile16, WaterTank) -> Cert
 
@@ -2242,6 +2340,8 @@ pub fn translation_depth_cert11() -> Cert
 
 pub fn translation_inverse_cert11() -> Cert
 
+pub fn tri_index15(Int32, Int32) -> Int32
+
 pub fn true_error_a11(Double, Double) -> Double
 
 pub fn true_label11(Double) -> Double
@@ -2250,9 +2350,13 @@ pub fn trusted_surface13() -> Array[(String, String)]
 
 pub fn trusted_surface14() -> Array[(String, String)]
 
+pub fn trusted_surface15() -> Array[(String, String)]
+
 pub fn truth_f11(Double, Double) -> Double
 
 pub fn two_stage_least_squares(IvData) -> Result[TwoSlsFit, String]
+
+pub fn ultra_cert15() -> Cert
 
 pub fn uncovered_concepts(Array[ActionSpec]) -> Array[String]
 
@@ -2429,6 +2533,15 @@ pub fn AgentSession::step(Self, Array[ActionSpec], String, @rt.RegFile16) -> Sel
 pub(all) struct Atom12 {
   expr : SymExpr12
   cmp : Cmp12
+}
+
+#derive(@debug.Debug)
+pub(all) enum Atom15 {
+  Lt(Array[RQ])
+  Le(Array[RQ])
+  Eq(Array[RQ])
+  Ge(Array[RQ])
+  Gt(Array[RQ])
 }
 
 #derive(Eq, @debug.Debug)
@@ -2799,6 +2912,15 @@ pub fn FnRecord::to_candidate(Self) -> ActionCandidate
 pub(all) enum FnoActivation10 {
   IdentityActivation10
   ReluActivation10
+}
+
+#derive(@debug.Debug)
+pub(all) enum Formula15 {
+  Atom(Atom15)
+  And(Array[Formula15])
+  Or(Array[Formula15])
+  Not(Formula15)
+  Const(Bool)
 }
 
 #derive(@debug.Debug)
@@ -3256,6 +3378,14 @@ pub(all) struct QTerm14 {
 }
 
 #derive(@debug.Debug)
+pub(all) struct QuadRoot15 {
+  u : RQ
+  s : Int32
+  d : RQ
+  v : RQ
+}
+
+#derive(@debug.Debug)
 pub(all) struct QuadTemplate14 {
   weights : Array[RQ]
 }
@@ -3366,10 +3496,39 @@ pub(all) struct ScmData {
   observed : Array[Array[Double]]
 }
 
+#derive(@debug.Debug)
+pub(all) struct SdpProblem15 {
+  basis : Array[(Int32, Int32)]
+  p : Array[(Int32, Int32, RQ)]
+}
+
+#derive(@debug.Debug)
+pub(all) struct SdpSolution15 {
+  status : String
+  q : Array[Array[Double]]
+  t : Double
+  r_prim : Double
+  r_dual : Double
+  iterations : Int32
+}
+
 pub(all) struct SelfTestResult {
   id : String
   ok : Bool
   detail : String
+}
+
+#derive(@debug.Debug)
+pub(all) enum Seq15 {
+  Const(RQ)
+  Id
+  Inv
+  Sq
+  Alt
+  Add(Seq15, Seq15)
+  Mul(Seq15, Seq15)
+  Neg(Seq15)
+  Scale(RQ, Seq15)
 }
 
 pub struct SessionState11 {

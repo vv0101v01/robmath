@@ -129,6 +129,7 @@ moon run tools && moon check --deny-warn && moon test --target all && moon run c
 | `mbt/r_rho14.mbt` | 第十四輪：`ℚ[ε]/(εᵏ)` 截斷多項式代數（ε-求導、轉移原理有限形式）→ **U5 取代** |
 | `mbt/r_ipm14.mbt` | 第十四輪：原對偶內點法 + Gram 搜尋（SOS 搜尋端）→ **U6** |
 | `report14.md` | 第十四輪：U1–U6 逐條對照（打通／局部／取代）與 trusted surface |
+| `report15.md` | 第十五輪：Clarabel SOS、U1–U6 局限、效能量度及除債 |
 | `docs/auto_report.md` / `report.md` | **自動生成**的完整計算報告（含 137 個名詞與 260 個數值案例）；第十二輪方法論見 `report12.md` |
 | `docs/functions.md` | **純 MoonBit 自動抽取**的 **1374 個公開函式**總表（功用／依賴／簡介） |
 | `docs/requirements.md` | **137 名詞**：計算機表示／數學定義／演算法／定理 |
@@ -162,6 +163,7 @@ moon prove                             # 16 goals proved, 1 of 1 packages
 moon run tools -- check-proof          # proof gate PASS（解析 proof.proof.json）
 moon run cli -- report13 > report13.md
 moon run cli -- report14 > report14.md
+moon run cli -- report15 > report15.md
 ```
 
 子命令還包括各輪案例與報告：`round9 | round10 | report10 | round11 | report11 | round12 | report12 | round13 | report13 | round14 | report14`；完整可用清單見 `cli/main.mbt`。
@@ -332,3 +334,31 @@ moon run cli -- report14 > report14.md
 ## 第十一輪（120–137）
 
 18 個新增名詞包含微梯度閾值、對稱表徵、隱式狀態機、會話恢復、零樣本圖推理、回溯軌道重入、契約驗證與對抗魯棒性。`moon run cli -- round11` 可重現每個名詞的代表證書；完整定義與有限證據界線見 [report11.md](report11.md)。
+
+## 第十五輪：Clarabel SOS 橋接與 U1–U6 進度
+
+最新增量、局限與驗證結果見 [`report15.md`](report15.md) 及 [`docs/status.md`](docs/status.md)。這一輪提供雙變數 SOS Gram 矩陣的 Clarabel 搜尋和 MoonBit 精確驗證，**不是完整 CAD、dL、IEEE-754 或超實數的形式化**。
+
+安裝 MoonBit 使用 [官方下載頁](https://www.moonbitlang.com/download/)；本輪使用 `moon 0.1.20261126`。初始化子模組後執行：
+
+```bash
+git submodule update --init --recursive
+moon update
+python3 -m pip install -r tools/requirements-clarabel.txt
+moon check --deny-warn
+moon test --target wasm
+bash scripts/verify_clarabel.sh
+```
+
+自訂 SOS 問題使用以下 JSON 格式：`basis` 是二變數單項式指數 `[i,j]`；`p` 是各項 `[i,j,分子,分母]`。例子：
+
+```json
+{"basis":[[1,0],[0,1]],"p":[[2,0,1,1],[0,2,1,1]],"objective":"max_t"}
+```
+
+```bash
+python3 tools/clarabel_solve.py problem.json solution.json
+moon run cli -- sdp-verify-file problem.json solution.json
+```
+
+求解器的浮點結果僅供搜尋；成功時 MoonBit 輸出通過精確有理數驗證的 Gram 矩陣。失敗或求解器判不可行只代表沒有得到證書，不是非 SOS 的證明；重構亦不保證對所有 SOS 問題成功。`moon run cli -- round15` 使用已儲存的候選例子，不會啟動 Clarabel；端到端測試請用上面的腳本。

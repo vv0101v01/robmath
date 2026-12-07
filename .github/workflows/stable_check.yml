@@ -66,12 +66,37 @@ jobs:
 
       # 成本約束（業主指示）：只跑 wasm 一個後端，不再跑 wasm-gc/js/native 四後端矩陣。
       - name: moon test (wasm)
+        shell: bash
         run: |
-          moon test --target wasm
+          set -o pipefail
+          moon test --target wasm 2>&1 | tee moon-test-wasm-ci.log
+          grep -qE 'failed: 0' moon-test-wasm-ci.log
 
       - name: moon test --release (wasm)
         run: |
           moon test --target wasm --release
+
+      # Clarabel bridge needs Python dependencies; run the end-to-end gate once,
+      # on Linux only, rather than multiplying numerical solver cost across OSes.
+      - name: Set up Python for Clarabel
+        if: runner.os == 'Linux'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Round 15 Clarabel end-to-end
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install -r tools/requirements-clarabel.txt
+          bash scripts/verify_clarabel.sh
+          moon run cli -- round15 | tee round15-ci.log
+          if grep -q 'FAIL' round15-ci.log; then exit 1; fi
+          test "$(grep -c 'PASS' round15-ci.log)" = 6
+          moon run cli -- report15 > report15-ci.md
+          grep -q 'trusted surface' report15-ci.md
+          grep -q 'profile' report15-ci.md
 
       - name: agent knowledge graph gates (Phase 0–2)
         shell: bash
@@ -103,10 +128,7 @@ jobs:
             | moon run cli -- agent-rpc | tee agent-rpc-ci.log
           test "$(grep -c '"ok": true' agent-rpc-ci.log)" = "3"
           test "$(grep -c '"accepted": true' agent-rpc-ci.log)" = "1"
-          # Phase 4：白箱測試（34 條，含 8 條必攔負向）。
-          # 注意：moon test --file 只接受相對於套件根的檔名，這裡用 wasm 過濾跑整個 mbt 包。
-          moon test --target wasm 2>&1 | tee moon-test-wasm-ci.log
-          tail -1 moon-test-wasm-ci.log
+          # Phase 4 白箱已包含在前面的完整 wasm 測試；重用日誌，避免重跑。
           grep -qE 'failed: 0' moon-test-wasm-ci.log
           # Phase 3 ③：編譯 WASM 產物（wasm 後端建置執行檔，產物必須存在）
           moon build --target wasm | tee moon-build-wasm-ci.log
