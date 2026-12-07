@@ -76,6 +76,23 @@ jobs:
         run: |
           moon test --target wasm --release
 
+      # 第十六輪：真實多功效計時器（取代舊 now_ms 假時鐘）。
+      # 自檢必須 PASS，且量測表必須真的量到時間（不是 0 ns、也不是常數）。
+      - name: timing (real multi-function timer)
+        shell: bash
+        run: |
+          set -euo pipefail
+          moon run cli -- timing | tee timing-ci.log
+          grep -q '計時器自檢 PASS' timing-ci.log
+          grep -q '"clock":"real(@env.now, 1 ms)"' timing-ci.log
+          grep -q '"regressions":0' timing-ci.log
+          # 每個代表核心都要有 3 批樣本，且中位數 > 0
+          test "$(grep -c '| 3 |' timing-ci.log)" -ge 5
+          # 定理套件輸出附實測耗時（真時鐘），且仍為 274 / 274
+          moon run cli -- suite | tee suite-ci.log
+          grep -q '274 / 274' suite-ci.log
+          grep -q '實測' suite-ci.log
+
       # Clarabel bridge needs Python dependencies; run the end-to-end gate once,
       # on Linux only, rather than multiplying numerical solver cost across OSes.
       - name: Set up Python for Clarabel
@@ -113,13 +130,13 @@ jobs:
       - name: agent action space + System-2 agent gates (Phase 3–4)
         shell: bash
         run: |
-          # Phase 3：動作空間（96 Tier-1 + 15 巨集 + 6 元動作），
-          # 硬門檻 137/137 名詞可達、96/96 動作成立、決定性、不降級。
+          # Phase 3：動作空間（110 Tier-1 + 15 巨集 + 6 元動作），
+          # 硬門檻 151/151 名詞可達、110/110 動作成立、決定性、不降級。
           moon run tools -- agent-actions
           moon run cli -- agent-actions --check | tee agent-actions-ci.log
           grep -q 'reach=100%' agent-actions-ci.log
-          grep -q 'concepts=137/137' agent-actions-ci.log
-          grep -q 'executed=96/96' agent-actions-ci.log
+          grep -q 'concepts=151/151' agent-actions-ci.log
+          grep -q 'executed=110/110' agent-actions-ci.log
           # Phase 4：System-2 智能體端到端契約（含 8 條必攔負向）
           moon run cli -- agent-selftest | tee agent-selftest-ci.log
           grep -q 'agent-selftest: 22 / 22 PASS' agent-selftest-ci.log

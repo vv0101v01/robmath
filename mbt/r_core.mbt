@@ -531,11 +531,33 @@ pub fn SumEv::lin_form(self : SumEv, alpha : Array[Double]) -> Double {
 }
 
 ///|
-/// 舊版相容函式：固定回傳 499500，並非時鐘，不可用於計時。CLI 不再使用。
-pub fn now_ms() -> Int64 {
-  let mut acc : Int64 = 0
-  for i = 0; i < 1000; i = i + 1 {
-    acc = acc + i.to_int64()
+/// BigInt 整數平方根（牛頓迭代，向下取整）。
+///
+/// 第十六輪去重：`r_loop14.mbt` 的 `bi_int_sqrt14` 與 `r_qe15.mbt` 的
+/// `bi_isqrt15` 曾是逐字相同的兩份實作，現在都改呼叫本函式。
+pub fn bigint_isqrt(a : BigInt) -> BigInt {
+  if a.compare_int(0) <= 0 {
+    return BigInt::from_int(0)
   }
-  acc
+  let mut x = a
+  let mut y = (x + BigInt::from_int(1)) / BigInt::from_int(2)
+  while y.compare(x) < 0 {
+    x = y
+    y = (x + a / x) / BigInt::from_int(2)
+  }
+  x
+}
+
+///|
+/// 回傳「附加 `x` 之後的新陣列」，不改動輸入。
+///
+/// 第十六輪去重：`r_agent_s2.mbt` 曾對 `B4`／`String`／`Int64` 各寫一份
+/// 逐字相同的複製，現在統一為這個泛型版本。
+pub fn[T] array_push_new(a : Array[T], x : T) -> Array[T] {
+  let out : Array[T] = []
+  for y in a {
+    out.push(y)
+  }
+  out.push(x)
+  out
 }

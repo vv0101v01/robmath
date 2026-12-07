@@ -58,6 +58,8 @@ pub fn ancestor_count11(Int32) -> Int32
 
 pub fn arch5_theorem_suite(@rt.RegFile16) -> Array[Cert]
 
+pub fn[T] array_push_new(Array[T], T) -> Array[T]
+
 pub fn ask(Array[ActionSpec], String, @rt.RegFile16) -> AgentAnswer
 
 pub fn assert_no_relax(AgentSession, Bool) -> Bool
@@ -118,6 +120,8 @@ pub fn bb4() -> TM
 
 pub fn bb5() -> TM
 
+pub fn bench_batch(Timer16, UInt64, () -> Unit) -> UInt64
+
 pub fn bernstein_coeffs12(Array[RQ], RQ, RQ) -> Result[Array[RQ], String]
 
 pub fn bernstein_positive_cert12(Array[RQ], RQ, RQ) -> Result[Bool, String]
@@ -125,6 +129,8 @@ pub fn bernstein_positive_cert12(Array[RQ], RQ, RQ) -> Result[Bool, String]
 pub fn bfs_dist_ref11(Int32, Array[Array[Int32]], Int32) -> Array[Double]
 
 pub fn bfs_path11(Int32, Int32, Int32, Int32) -> Array[(Int32, Int32)]
+
+pub fn bigint_isqrt(@bigint.BigInt) -> @bigint.BigInt
 
 pub fn binary_entropy(Double) -> Double
 
@@ -236,7 +242,29 @@ pub fn check_contract11(Contract11, Double, Double, Int32) -> Int32
 
 pub fn circular_conv10(Array[Double], Array[Double]) -> Result[Array[Double], String]
 
+pub fn ck16_apply(CausalKernel16, Array[Double]) -> Result[Array[Double], String]
+
+pub fn ck16_compose(Double, Double, Double, Double) -> (Double, Double)
+
+pub fn ck16_geometric(Double, Int32) -> Result[CausalKernel16, String]
+
+pub fn ck16_half_life(Double) -> Result[Double, String]
+
+pub fn ck16_l1(Array[Double]) -> Double
+
+pub fn ck16_leaky(Double, Array[Double]) -> Array[Double]
+
+pub fn ck16_make(Array[Double]) -> Result[CausalKernel16, String]
+
+pub fn ck16_trunc_error(Double, Int32, Double) -> Double
+
+pub fn ck_iir_equiv_cert16() -> Cert
+
+pub fn ck_scan_assoc_cert16() -> Cert
+
 pub fn ck_semigroup_cert10() -> Cert
+
+pub fn ck_young_cert16() -> Cert
 
 pub fn claim_guard(EvidenceTier, EvidenceTier, Bool) -> String?
 
@@ -364,6 +392,28 @@ pub fn cross_model_merge_cert10() -> Cert
 
 pub fn cross_view_cert10() -> Cert
 
+pub fn ctg16_consensus(Ctg16) -> @rt.Mat
+
+pub fn ctg16_flow(Ctg16, Double) -> Result[@rt.Mat, String]
+
+pub fn ctg16_generator(Ctg16) -> Result[@rt.Mat, String]
+
+pub fn ctg16_hitting_exact(@rt.Mat, Int32, Int32) -> Result[Double, String]
+
+pub fn ctg16_hitting_mc(@rt.Mat, Int32, Int32, Int32, UInt64) -> Result[Double, String]
+
+pub fn ctg16_make(@rt.Mat, @rt.Mat) -> Result[Ctg16, String]
+
+pub fn ctg16_total(@rt.Mat) -> Double
+
+pub fn ctg16_uniformize(@rt.Mat, Double, Int32) -> Result[@rt.Mat, String]
+
+pub fn ctg_conservation_cert16() -> Cert
+
+pub fn ctg_modal_cert16() -> Cert
+
+pub fn ctg_uniformization_cert16() -> Cert
+
 pub fn ctl_sat(@rt.RegFile16, Kripke, Ctl) -> UInt64
 
 pub fn ctl_sat_forall(@rt.RegFile16, Kripke, Ctl) -> UInt64
@@ -446,6 +496,8 @@ pub fn domain_pairs(String, @rt.RegFile16) -> Array[(String, Cert)]
 
 pub fn dominates(Array[Double], Array[Double]) -> Bool
 
+pub fn doob_decompose_cert16() -> Cert
+
 pub fn dot10(Array[Double], Array[Double]) -> Double
 
 pub fn double_integrator_cbf(Double) -> CbfSystem
@@ -525,6 +577,12 @@ pub fn evidence_tier_max(EvidenceTier, EvidenceTier) -> EvidenceTier
 pub fn evidence_tier_min(EvidenceTier, EvidenceTier) -> EvidenceTier
 
 pub fn evidence_tier_of_rank(Int32) -> EvidenceTier
+
+pub fn evo16_cocycle_res(@rt.Mat, Double, Double) -> Result[Double, String]
+
+pub fn evo16_transition(@rt.Mat, Double) -> Result[@rt.Mat, String]
+
+pub fn evo_glue_cert16() -> Cert
 
 pub fn exit_time11(Double, Double, Double) -> Int32
 
@@ -632,6 +690,32 @@ pub fn fourier_multiplier10(Array[Double], Array[Double], Array[Double]) -> Resu
 
 pub fn fsm12_new(Int32, Array[Array[Int32]], Array[Int32], Array[Int32]) -> Result[Fsm12, String]
 
+pub fn ft16_dissipation(Ft16) -> Double
+
+pub fn ft16_free_energy(Ft16) -> Double
+
+pub fn ft16_logpdf(Double, Double, Double) -> Double
+
+pub fn ft16_make(Double, Double, Double, Double) -> Result[Ft16, String]
+
+pub fn ft16_mean_path(Ft16, Double) -> Double
+
+pub fn ft16_reverse_mean(Ft16) -> Double
+
+pub fn ft16_simulate_forward(Ft16, Int32, Int32, UInt64) -> (Double, Double)
+
+pub fn ft16_simulate_reverse(Ft16, Int32, Int32, UInt64) -> (Double, Double)
+
+pub fn ft16_work_mean(Ft16) -> Double
+
+pub fn ft16_work_var(Ft16) -> Double
+
+pub fn ft_crooks_cert16() -> Cert
+
+pub fn ft_dissipation_cert16() -> Cert
+
+pub fn ft_jarzynski_cert16() -> Cert
+
 pub fn gauge_orbit_cert11() -> Cert
 
 pub fn gauss_hermite10(Int32) -> Result[(Array[Double], Array[Double]), String]
@@ -673,6 +757,8 @@ pub fn graph_pre_universal_mask(Kripke, UInt64) -> UInt64
 pub fn graph_reach_lfp(@rt.RegFile16, @rt.BitGraph, UInt64, Int32) -> (UInt64, Int32)
 
 pub fn graph_simulation9(Array[Array[Int32]], Array[Array[Int32]], Array[Int32]) -> Result[Bool, String]
+
+pub fn graphlap16(@rt.Mat) -> Result[@rt.Mat, String]
 
 pub fn greedy_counterexample_cert10() -> Cert
 
@@ -743,6 +829,20 @@ pub fn hocbf_u_max(Double, Double, Double, Double, Double, Double) -> (Double, D
 pub fn hoeffding_radius(Int32, Double) -> Double
 
 pub fn holder_samples8(Array[Double], Array[Double], Double, Double, Double) -> Result[Bool, String]
+
+pub fn homo16_averaged_flow(Double, Double) -> Double
+
+pub fn homo16_effective(Array[Double]) -> Result[Double, String]
+
+pub fn homo16_flux(Array[Double]) -> Result[Double, String]
+
+pub fn homo16_slowfast(Double, Double, Double, Double, Double) -> Result[Double, String]
+
+pub fn homo_averaging_cert16() -> Cert
+
+pub fn homo_harmonic_cert16() -> Cert
+
+pub fn homo_microstep_cert16() -> Cert
 
 pub fn honest_bound11(Double, Double) -> Double
 
@@ -864,6 +964,10 @@ pub fn iv_split_box(Array[Iv]) -> (Array[Iv], Array[Iv])
 
 pub fn jacobian_fd10((Array[Double]) -> Array[Double], Array[Double], Double) -> Result[@rt.Mat, String]
 
+pub fn jko16_step(Double, Double, Double) -> Double
+
+pub fn jko_contraction_cert16() -> Cert
+
 pub fn joint_transpose(@rt.JointDist) -> @rt.JointDist
 
 pub fn json_field_str(String, String) -> String
@@ -911,6 +1015,22 @@ pub fn landau_df11(Double, Double, Double, Double) -> Double
 pub fn landau_f11(Double, Double, Double, Double) -> Double
 
 pub fn landau_multicritical_cert11() -> Cert
+
+pub fn lap16_components(@rt.Mat) -> Int32
+
+pub fn lap16_dirichlet(@rt.Mat, Array[Double]) -> Result[Double, String]
+
+pub fn lap16_heat(@rt.Mat, Array[Double], Double) -> Result[Array[Double], String]
+
+pub fn lap16_interp(@rt.Mat, @rt.Mat, Double) -> Result[@rt.Mat, String]
+
+pub fn lap16_quadform(@rt.Mat, Array[Double]) -> Double
+
+pub fn lap_energy_cert16() -> Cert
+
+pub fn lap_spectral_flow_cert16() -> Cert
+
+pub fn lap_switching_cert16() -> Cert
 
 pub fn large_n_cert10() -> Cert
 
@@ -1034,6 +1154,18 @@ pub fn markov_kernel_valid9(@rt.Mat) -> Bool
 
 pub fn markov_stationary_dist(@rt.RegFile16, @rt.Mat, Int32) -> Result[@rt.Dist, String]
 
+pub fn mart16_cond_expect(Mtree16, Int32) -> Double
+
+pub fn mart16_mean(Mtree16) -> Double
+
+pub fn mart16_second(Mtree16) -> Double
+
+pub fn mart16_violation(Mtree16) -> Double
+
+pub fn mart_cost_cert16() -> Cert
+
+pub fn mart_quadratic_variation_cert16() -> Cert
+
 pub fn mask_to_boolset(UInt64, Int32) -> Array[Bool]
 
 pub fn mat_det_1(@rt.Mat) -> Result[Double, String]
@@ -1128,6 +1260,16 @@ pub fn mpoly_grad(MPoly) -> Array[MPoly]
 
 pub fn mpoly_lie_derivative(MPoly, Array[MPoly]) -> Result[MPoly, String]
 
+pub fn mtree16_drift(Mtree16, Int32) -> Double
+
+pub fn mtree16_fair(Int32) -> Result[Mtree16, String]
+
+pub fn mtree16_make(Int32, Array[Double]) -> Result[Mtree16, String]
+
+pub fn mtree16_nodes(Int32) -> Int32
+
+pub fn mtree16_terminal(Int32) -> Double
+
 pub fn multistep_compose_cert10() -> Cert
 
 pub fn mundici_gamma(Double, Double) -> Result[Double, String]
@@ -1167,8 +1309,6 @@ pub fn norm10(Array[Double]) -> Double
 pub fn normal_expect10((Double) -> Double, Int32) -> Result[Double, String]
 
 pub fn normalized_hebb_cert10() -> Cert
-
-pub fn now_ms() -> Int64
 
 pub fn nsde_generator_cert10() -> Cert
 
@@ -1326,6 +1466,8 @@ pub fn prev_double(Double) -> Double
 
 pub fn procrustes_perm10(@rt.Mat, @rt.Mat) -> Result[(@rt.Mat, Double, Double), String]
 
+pub fn proj_check_cert16() -> Cert
+
 pub fn proj_onto10(Array[Array[Double]], Array[Double]) -> Array[Double]
 
 pub fn proof13_bound(ProofBinding) -> Bool
@@ -1448,6 +1590,8 @@ pub fn render_report14() -> String
 
 pub fn render_report15() -> String
 
+pub fn render_report16(ProofBinding) -> String
+
 pub fn render_report4() -> String
 
 pub fn render_report5() -> String
@@ -1466,6 +1610,20 @@ pub fn reptile_train11(Int32, Int32, Int32, Double, Double, Double, Double, UInt
 
 pub fn requirements() -> Array[RequirementRow]
 
+pub fn res16_euler_steps(@rt.Mat, Double, Int32) -> Result[@rt.Mat, String]
+
+pub fn res16_exp_steps(@rt.Mat, Double, Int32) -> Result[@rt.Mat, String]
+
+pub fn res16_upsample(Array[Double]) -> Array[Double]
+
+pub fn res_norm_invariant_cert16() -> Cert
+
+pub fn res_resample_order_cert16() -> Cert
+
+pub fn res_semigroup_cert16() -> Cert
+
+pub fn resop16_make(Int32, Double) -> Result[ResOp16, String]
+
 pub fn resultant14(Array[RQ], Array[RQ]) -> Result[RQ, String]
 
 pub fn resultant_bezout14(Array[RQ], Array[RQ]) -> Result[Bool, String]
@@ -1475,6 +1633,24 @@ pub fn resultant_cert14() -> Cert
 pub fn resume_all_cuts_cert11() -> Cert
 
 pub fn rewrite_assoc_cert10() -> Cert
+
+pub fn rf16_euler_const(Array[Double], Array[Double], Int32) -> Result[Array[Double], String]
+
+pub fn rf16_interp(Array[Double], Array[Double], Double) -> Array[Double]
+
+pub fn rf16_make(Array[Array[Double]], Array[Array[Double]]) -> Result[PairSet16, String]
+
+pub fn rf16_mean_velocity(PairSet16) -> Array[Double]
+
+pub fn rf16_rot_euler(Array[Double], Double, Int32) -> Result[Array[Double], String]
+
+pub fn rf16_rot_exact(Array[Double], Double) -> Result[Array[Double], String]
+
+pub fn rf_pathlen_cert16() -> Cert
+
+pub fn rf_reflow_cert16() -> Cert
+
+pub fn rf_straight_cert16() -> Cert
 
 pub fn rho14_const(RQ, Int32) -> Rho14
 
@@ -1519,6 +1695,10 @@ pub fn round14_methods() -> Array[(String, Cert)]
 pub fn round15_method_count() -> Int32
 
 pub fn round15_methods() -> Array[(String, Cert)]
+
+pub fn round16_example_count() -> Int32
+
+pub fn round16_examples(@rt.RegFile16) -> Array[(String, Cert)]
 
 pub fn round8_examples(@rt.RegFile16) -> Array[(String, Cert)]
 
@@ -1646,7 +1826,37 @@ pub fn scm_observational_slope(ScmData) -> Result[Double, String]
 
 pub fn scm_simulate(@rt.RegFile16, @rt.ScmModel, Int32, UInt64) -> Result[ScmData, String]
 
+pub fn score16_ab(Score16, Double, Bool) -> (Double, Double)
+
+pub fn score16_affine(Score16, Double, Double, Int32, Bool) -> (Double, Double)
+
+pub fn score16_affine_euler(Score16, Double, Double, Int32, Bool) -> (Double, Double)
+
+pub fn score16_alpha(Score16, Double) -> Double
+
+pub fn score16_ancestral(Score16, Double, Int32, Rng) -> Double
+
+pub fn score16_cond_mean(Score16, Double, Double) -> Double
+
+pub fn score16_drift(Score16, Double, Double) -> Double
+
+pub fn score16_make(Double, Double, Double) -> Result[Score16, String]
+
+pub fn score16_mean(Score16, Double) -> Double
+
+pub fn score16_score(Score16, Double, Double) -> Double
+
+pub fn score16_tweedie(Score16, Double, Double) -> Double
+
+pub fn score16_var(Score16, Double) -> Double
+
+pub fn score_fpe_cert16() -> Cert
+
 pub fn score_fraction_entropy10(Array[Double]) -> Result[Double, String]
+
+pub fn score_sampler_cert16() -> Cert
+
+pub fn score_tweedie_cert16() -> Cert
 
 pub fn sdp_cert15() -> Cert
 
@@ -1710,7 +1920,31 @@ pub fn shared_param_cert10() -> Cert
 
 pub fn shared_param_count10(Array[Int32], Int32) -> Int32
 
+pub fn sheaf16_glue(Sheaf16, Double) -> Result[Array[Double], String]
+
+pub fn sheaf16_make(Int32, Int32, Int32, Array[Array[Double]]) -> Result[Sheaf16, String]
+
+pub fn sheaf16_obstruction(Sheaf16) -> Double
+
+pub fn sheaf16_pair_delta(Sheaf16, Int32, Int32) -> Double
+
+pub fn sheaf16_reconstruct(Sheaf16) -> Array[Double]
+
+pub fn sheaf16_restrict(Array[Double], Int32, Int32) -> Sheaf16?
+
+pub fn sheaf16_start(Sheaf16, Int32) -> Int32
+
+pub fn sheaf16_window_count(Int32, Int32, Int32) -> Int32
+
+pub fn sheaf16_windows_at(Sheaf16, Int32) -> Array[Int32]
+
+pub fn sheaf_cocycle_cert16() -> Cert
+
+pub fn sheaf_glue_cert16() -> Cert
+
 pub fn shift10(Array[Double], Int32) -> Array[Double]
+
+pub fn shift16(Array[Double], Int32) -> Array[Double]
 
 pub fn shrink12(Array[Int32], (Array[Int32]) -> Bool) -> Array[Int32]
 
@@ -1727,6 +1961,10 @@ pub fn signed_perm_matrix10(Array[Int32], Array[Double]) -> @rt.Mat
 pub fn simulation_safety9(Array[Array[Int32]], Array[Array[Int32]], Array[Int32], Array[Bool], Array[Bool], Array[Bool], Array[Bool]) -> Result[Bool, String]
 
 pub fn simultaneous_tau_risk(Array[Double], Array[Double], Array[Double], Double) -> Result[Array[(Double, Int32, Double, Double)], String]
+
+pub fn sinkhorn16(Array[Array[Double]], Double, Double, Int32) -> Result[(Double, Int32), String]
+
+pub fn sinkhorn_entropic_cert16() -> Cert
 
 pub fn sliding_mode_simulate(@rt.RegFile16, @rt.Mat, Array[Double], Array[Double], Array[Double], Double, Double, Double, Int32) -> Result[(Double, Double, Int32, Double), String]
 
@@ -1788,6 +2026,26 @@ pub fn spectral_entropy_mat10(@rt.Mat) -> Result[Double, String]
 
 pub fn spectral_entropy_max_cert10() -> Cert
 
+pub fn spike16_make(Array[Double], Array[Double], Double) -> Result[Spike16, String]
+
+pub fn spike16_naive(Spike16, Double) -> Double
+
+pub fn spike16_potential(Spike16, Double) -> Double
+
+pub fn spike16_recur(Spike16, Double, Int32) -> Result[Array[Double], String]
+
+pub fn spike16_renorm(Spike16, Double, Double) -> Double
+
+pub fn spike16_scale(Spike16, Double) -> Result[Spike16, String]
+
+pub fn spike_iir_cert16() -> Cert
+
+pub fn spike_order_cert16() -> Cert
+
+pub fn spike_scale_cert16() -> Cert
+
+pub fn spike_underflow_cert16() -> Cert
+
 pub fn spike_uniform_leakage_channel(@rt.RegFile16, Int32, Double) -> Result[@rt.JointDist, String]
 
 pub fn split_lines(String) -> Array[String]
@@ -1827,6 +2085,28 @@ pub fn stratum_coverage(Array[Int32], Int32, Array[Double], Array[Double], Doubl
 pub fn strictly_dominates(Array[Double], Array[Double]) -> Bool
 
 pub fn strong_bisimulation9(Array[Array[Int32]], Array[UInt64]) -> Result[Array[Array[Bool]], String]
+
+pub fn stsep16_haar(Array[Double]) -> Result[Array[Double], String]
+
+pub fn stsep16_identity_mul(Int32) -> (Array[Double], Array[Double])
+
+pub fn stsep16_ihaar(Array[Double]) -> Result[Array[Double], String]
+
+pub fn stsep16_make(Int32, Int32) -> Result[StSep16, String]
+
+pub fn stsep16_space_haar(Array[Array[Double]]) -> Result[Array[Array[Double]], String]
+
+pub fn stsep16_time_mul(Array[Array[Double]], Array[Double], Array[Double]) -> Result[Array[Array[Double]], String]
+
+pub fn stsep16_uncertainty(Array[Double]) -> Result[(Double, Double, Double), String]
+
+pub fn stsep_commute_cert16() -> Cert
+
+pub fn stsep_cost_cert16() -> Cert
+
+pub fn stsep_energy_cert16() -> Cert
+
+pub fn stsep_uncertainty_cert16() -> Cert
 
 pub fn sturm_cert12() -> Cert
 
@@ -1935,6 +2215,8 @@ pub fn table_requirements() -> MdTable
 pub fn table_terms10() -> MdTable
 
 pub fn table_terms11() -> MdTable
+
+pub fn table_terms16() -> MdTable
 
 pub fn table_terms6_overview() -> MdTable
 
@@ -2310,6 +2592,54 @@ pub fn tilt_symmetry_breaking_cert11() -> Cert
 
 pub fn tilted_quartic11(Double, Double) -> Double
 
+pub fn timer16_advance(Timer16, UInt64) -> Unit
+
+pub fn timer16_bench(Timer16, String, UInt64, Int32, () -> Unit) -> TimerStat16
+
+pub fn timer16_budget(Timer16, String, UInt64) -> Bool
+
+pub fn timer16_clock_available() -> Bool
+
+pub fn timer16_clock_name(Timer16) -> String
+
+pub fn timer16_elapsed_ms(Timer16) -> Double
+
+pub fn timer16_elapsed_ns(Timer16) -> UInt64
+
+pub fn timer16_enter(Timer16, String) -> Unit
+
+pub fn timer16_exit(Timer16) -> UInt64?
+
+pub fn timer16_fmt_ns(UInt64) -> String
+
+pub fn timer16_json(Timer16) -> String
+
+pub fn timer16_lap(Timer16, String) -> UInt64
+
+pub fn timer16_new() -> Timer16
+
+pub fn timer16_now_ns(Timer16) -> UInt64
+
+pub fn timer16_record(Timer16, String, UInt64) -> Unit
+
+pub fn timer16_report_md(Timer16) -> String
+
+pub fn timer16_reset(Timer16) -> Unit
+
+pub fn timer16_rewind(Timer16, UInt64) -> Bool
+
+pub fn timer16_samples(Timer16, String) -> Array[UInt64]
+
+pub fn timer16_start(Timer16) -> Unit
+
+pub fn timer16_stat(Timer16, String) -> TimerStat16
+
+pub fn timer16_stop(Timer16) -> Unit
+
+pub fn timer16_virtual() -> Timer16
+
+pub fn timer_cert16() -> Cert
+
 pub fn timer_machine(Int32) -> Result[TM, String]
 
 pub fn tltl_eval_trace(@rt.RegFile16, TltlFormula, Array[Double]) -> Result[Array[Double], String]
@@ -2394,6 +2724,36 @@ pub fn vlf_comparison_bound(@rt.Mat, Array[Double], Double) -> Result[(Array[Dou
 
 pub fn vline10(Array[Double], Array[Double]) -> (Array[Double], Double) -> Array[Double]
 
+pub fn w2_16(Wmeas16, Wmeas16) -> Result[Double, String]
+
+pub fn w2_brute16(Array[Double], Array[Double]) -> Result[Double, String]
+
+pub fn w2_geodesic_cert16() -> Cert
+
+pub fn w2_quantile_cert16() -> Cert
+
+pub fn w2sq16(Wmeas16, Wmeas16) -> Result[Double, String]
+
+pub fn wadr16_cfl(Wadr16, Double) -> Double
+
+pub fn wadr16_make(Double, Double, Double, Double) -> Result[Wadr16, String]
+
+pub fn wadr16_matrix(Wadr16, Double, Int32) -> Result[@rt.Mat, String]
+
+pub fn wadr16_step(Wadr16, Array[Double], Double) -> Result[Array[Double], String]
+
+pub fn wadr16_strang_step(Wadr16, Array[Double], Double) -> Result[Array[Double], String]
+
+pub fn wadr16_symbol(Wadr16, Double, Double) -> (Double, Double)
+
+pub fn wadr_balance_cert16() -> Cert
+
+pub fn wadr_circulant_cert16() -> Cert
+
+pub fn wadr_positivity_cert16() -> Cert
+
+pub fn wadr_split_order_cert16() -> Cert
+
 pub fn wald_iv(Array[Double], Array[Double], Array[Double]) -> Result[Double, String]
 
 pub fn weak_pareto_front(Array[Array[Double]]) -> Array[Array[Double]]
@@ -2409,6 +2769,14 @@ pub fn weight_amplitude_entropy10(Array[Double]) -> Result[Double, String]
 pub fn weight_grid14() -> Array[RQ]
 
 pub fn weight_spectral_entropy10(Double, Int32) -> Double
+
+pub fn wmeas16_geodesic(Wmeas16, Wmeas16, Double) -> Result[Wmeas16, String]
+
+pub fn wmeas16_make(Array[Double], Array[Double]) -> Result[Wmeas16, String]
+
+pub fn wmeas16_quantile(Wmeas16, Double) -> Double
+
+pub fn wmeas16_total(Wmeas16) -> Double
 
 pub fn wnorm10(Array[Double]) -> Double
 
@@ -2620,6 +2988,11 @@ pub(all) struct BrlCert {
   p : @rt.Mat
 }
 
+#derive(@debug.Debug)
+pub(all) struct CausalKernel16 {
+  taps : Array[Double]
+}
+
 pub struct CbfSystem {
   h : (Array[Double]) -> Double
   lf_h : (Array[Double]) -> Double
@@ -2683,6 +3056,12 @@ pub(all) struct ChainCert {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) enum Clock16 {
+  RealClock
+  VirtualClock
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) enum Cmp12 {
   Lt12
   Le12
@@ -2711,6 +3090,13 @@ pub struct Contract11 {
   pre : (Double) -> Bool
   f : (Double) -> Double
   post : (Double, Double) -> Bool
+}
+
+#derive(@debug.Debug)
+pub(all) struct Ctg16 {
+  n : Int32
+  lap : @rt.Mat
+  w0 : @rt.Mat
 }
 
 pub(all) enum Ctl {
@@ -2937,6 +3323,14 @@ pub fn Fsm12::k_induction(Self, Int32) -> KIndResult12
 pub fn Fsm12::k_induction_budget(Self, Int32, Int32) -> KIndResult12
 pub fn Fsm12::post(Self, Array[Bool]) -> Array[Bool]
 pub fn Fsm12::reach(Self, Int32) -> (Array[Bool], Int32, Bool)
+
+#derive(@debug.Debug)
+pub(all) struct Ft16 {
+  k : Double
+  beta : Double
+  f1 : Double
+  tau : Double
+}
 
 #derive(@debug.Debug)
 pub(all) struct GridGame {
@@ -3261,6 +3655,12 @@ pub(all) enum MinskyIns {
   Halt
 }
 
+#derive(@debug.Debug)
+pub(all) struct Mtree16 {
+  depth : Int32
+  weights : Array[Double]
+}
+
 pub(all) struct MultiObjective {
   obj : Array[(Array[Double]) -> Double]
   names : Array[String]
@@ -3297,6 +3697,12 @@ pub struct OrbitTrace11 {
   period : Int32
   reentry : Int32
   reentry_state : Int32
+}
+
+#derive(@debug.Debug)
+pub(all) struct PairSet16 {
+  src : Array[Array[Double]]
+  dst : Array[Array[Double]]
 }
 
 #derive(Eq, @debug.Debug)
@@ -3426,6 +3832,12 @@ pub(all) struct RequirementRow {
   theorem : String
 }
 
+#derive(@debug.Debug)
+pub(all) struct ResOp16 {
+  n : Int32
+  horizon : Double
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Rho14 {
   coeffs : Array[RQ]
@@ -3497,6 +3909,13 @@ pub(all) struct ScmData {
 }
 
 #derive(@debug.Debug)
+pub(all) struct Score16 {
+  mu0 : Double
+  sigma0 : Double
+  beta : Double
+}
+
+#derive(@debug.Debug)
 pub(all) struct SdpProblem15 {
   basis : Array[(Int32, Int32)]
   p : Array[(Int32, Int32, RQ)]
@@ -3537,6 +3956,14 @@ pub struct SessionState11 {
   progress : Int32
 }
 
+#derive(@debug.Debug)
+pub(all) struct Sheaf16 {
+  n : Int32
+  w : Int32
+  stride : Int32
+  sections : Array[Array[Double]]
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct SparseGame9 {
   actions : Array[Array[Array[Int32]]]
@@ -3548,6 +3975,19 @@ pub(all) struct SparseKripke {
   labels : Array[UInt64]
 }
 pub fn SparseKripke::new(Array[Array[Int32]], Array[UInt64]) -> Result[Self, String]
+
+#derive(@debug.Debug)
+pub(all) struct Spike16 {
+  times : Array[Double]
+  amps : Array[Double]
+  tau : Double
+}
+
+#derive(@debug.Debug)
+pub(all) struct StSep16 {
+  nt : Int32
+  nx : Int32
+}
 
 pub(all) struct StepEvidence {
   premise_tier : EvidenceTier
@@ -3649,6 +4089,34 @@ pub(all) struct Tensor10 {
   data : Array[Double]
 }
 
+#derive(@debug.Debug)
+pub(all) struct Timer16 {
+  clock : Clock16
+  mut last_ns : UInt64
+  mut virt_ms : UInt64
+  mut regressions : Int32
+  mut reads : Int32
+  mut labels : Array[String]
+  mut samples : Array[Array[UInt64]]
+  mut start_ns : UInt64
+  mut acc_ns : UInt64
+  mut running : Bool
+  mut lap_mark_ns : UInt64
+  mut stack : Array[(String, UInt64)]
+}
+
+#derive(@debug.Debug)
+pub(all) struct TimerStat16 {
+  count : Int32
+  total_ns : UInt64
+  min_ns : UInt64
+  max_ns : UInt64
+  mean_ns : UInt64
+  p50_ns : UInt64
+  p90_ns : UInt64
+  p99_ns : UInt64
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) enum TltlFormula {
   TGe(Double)
@@ -3673,6 +4141,14 @@ pub(all) struct TwoSlsFit {
   sargan : Double
   sargan_df : Int32
   hc0_se : Array[Double]
+}
+
+#derive(@debug.Debug)
+pub(all) struct Wadr16 {
+  vel : Double
+  diff : Double
+  react : Double
+  dx : Double
 }
 
 #derive(@debug.Debug)
@@ -3704,6 +4180,12 @@ pub fn WeightedCert::formal(Cert, ProofBinding, String, String) -> Self
 pub fn WeightedCert::line(Self) -> String
 pub fn WeightedCert::meet(Self, Self) -> Self
 pub fn WeightedCert::wrap(Cert, EvidenceTier, String, Array[String]) -> Self
+
+#derive(@debug.Debug)
+pub(all) struct Wmeas16 {
+  pos : Array[Double]
+  mass : Array[Double]
+}
 
 // Type aliases
 pub type RQMat14 = Array[Array[RQ]]

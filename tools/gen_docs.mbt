@@ -293,6 +293,8 @@ fn file_to_req_label(fname : String) -> String {
     "r_types8.mbt" => "99-101 值參數化契約"
     "r_examples8.mbt" => "第八輪案例"
     "r_report8.mbt" => "第八輪報告"
+    "r_timer.mbt" =>
+      "多功效計時器（真實／虛擬時鐘、統計、自適應量測）"
     "r_requirements.mbt" => "需求表"
     "r_report.mbt" => "報表"
     "r_report4.mbt" => "第 4 回合報表"

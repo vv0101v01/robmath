@@ -273,16 +273,7 @@ pub fn root_eval_sign15(p : Array[RQ], r : QuadRoot15) -> Int32 {
 ///|
 /// BigInt 整數平方根（牛頓法，精確 floor）。
 fn bi_isqrt15(a : BigInt) -> BigInt {
-  if a.compare_int(0) <= 0 {
-    return BigInt::from_int(0)
-  }
-  let mut x = a
-  let mut y = (x + BigInt::from_int(1)) / BigInt::from_int(2)
-  while y.compare(x) < 0 {
-    x = y
-    y = (x + a / x) / BigInt::from_int(2)
-  }
-  x
+  bigint_isqrt(a)
 }
 
 ///|

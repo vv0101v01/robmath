@@ -26,17 +26,17 @@ echo
 
 # ── Phase 3：動作空間 ──
 step "moon check --deny-warn"            moon check --deny-warn
-step "kb 重建（170 檔案 / 137 名詞）"     moon run tools -- agent-kb
+step "kb 重建（170 檔案 / 151 名詞）"     moon run tools -- agent-kb
 step "kb 對帳（嚴格邊 ≥ 2000）"          moon run tools -- agent-kb --check
 step "權重快照重建"                       moon run tools -- agent-weights
 step "agent-actions 生成 + 閘門"          moon run tools -- agent-actions
-step "CLI agent-actions --check（96/96）" moon run cli -- agent-actions --check
+step "CLI agent-actions --check（110/110）" moon run cli -- agent-actions --check
 
-# 137/137 名詞可達、100% 可達率的硬性斷言（輸出字串層）
-echo "── agent-actions 137/137 硬斷言"
+# 151/151 名詞可達、100% 可達率的硬性斷言（輸出字串層）
+echo "── agent-actions 151/151 硬斷言"
 out=$(moon run cli -- agent-actions --check 2>&1 | tail -1)
 echo "$out"
-if [[ "$out" == *"reach=100%"* && "$out" == *"concepts=137/137"* && "$out" == *"PASS"* ]]; then
+if [[ "$out" == *"reach=100%"* && "$out" == *"concepts=151/151"* && "$out" == *"PASS"* ]]; then
   echo "   PASS"
 else
   echo "   FAIL"
@@ -45,8 +45,8 @@ fi
 
 # agent/actions.json 必須存在且含 117 動作
 echo "── agent/actions.json 產物檢查"
-if [ -f agent/actions.json ] && grep -q '"total": 117' agent/actions.json; then
-  echo "   PASS（117 動作已落盤）"
+if [ -f agent/actions.json ] && grep -q '"total": 131' agent/actions.json; then
+  echo "   PASS（131 動作已落盤）"
 else
   echo "   FAIL"
   fail=1
@@ -82,10 +82,10 @@ else
 fi
 
 # 全量 wasm 測試（成本約束：只有 wasm）
-step "moon test --target wasm（全量 251）" moon test --target wasm
+step "moon test --target wasm（全量 304）" moon test --target wasm
 
 # ── 既有閘門不得回歸 ──
-step "定理套件 suite 260/260"   bash -c 'moon run cli -- suite | grep -q "260 / 260"'
+step "定理套件 suite 274/274"   bash -c 'moon run cli -- suite | grep -q "274 / 274"'
 step "check-layers（SCC=0）"    moon run tools -- check-layers
 step "agent-weights --check"    moon run cli -- agent-weights --check
 

@@ -78,6 +78,9 @@ pub fn extension_items(
   for x in round14_methods() {
     out.push(x)
   }
+  for x in round16_examples(rf) {
+    out.push(x)
+  }
   // 第十三輪：proof_items13 轉成 (name, Cert) 統一記帳；
   // 未綁定時 proved=false ⇒ Cert::fail ⇒ 不計通過（誠實計數）。
   for item in proof_items13(binding) {

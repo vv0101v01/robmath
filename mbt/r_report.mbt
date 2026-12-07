@@ -432,7 +432,7 @@ pub fn render_report() -> String {
     "> 名詞定義（計算機／數學／演算法）見 `docs/requirements.md`，函式總表見 `docs/functions.md`。\n\n",
   )
   sb.write_string(
-    "## 1. 一百一十九個數學名詞（計算機定義／數學定義／演算法／定理）\n\n",
+    "## 1. 一百五十一個數學名詞（計算機定義／數學定義／演算法／定理）\n\n",
   )
   sb.write_string(table_requirements().render())
   sb.write_string("\n## 2. 三值／四值邏輯真值表\n\n")

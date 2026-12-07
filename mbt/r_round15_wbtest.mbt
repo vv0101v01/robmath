@@ -30,9 +30,9 @@ test "第十五輪 U1–U6 矩陣誠實標記" {
 }
 
 ///|
-test "套件統計不受 round15 影響（260/260）" {
+test "套件統計不受 round15 影響（274/274）" {
   let rf = RegFile16::new()
   let (pass, total) = suite_stats(rf, UnverifiedCache)
-  assert_eq(total, 260)
+  assert_eq(total, 274)
   assert_eq(pass, total - 16)
 }

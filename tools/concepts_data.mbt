@@ -1,15 +1,15 @@
 ///|
-/// 137 個數學名詞的分層屬性（單一資料源）。
+/// 151 個數學名詞的分層屬性（單一資料源）。
 ///
 /// 欄位語義：
-/// - `id`：名詞編號（"01".."137"），與 `tools/requirements_data.mbt` 同源；
+/// - `id`：名詞編號（"01".."151"），與 `tools/requirements_data.mbt` 同源；
 /// - `term`：數學名詞（與需求表一致）；
 /// - `layer`：所屬分層（L3–L7；名詞全數位於領域層與治理層）；
 /// - `category`：18 個細分類之一（`logic`/`control`/`reachability`/…）；
 /// - `impl`：主實作模組（`mbt/*.mbt`），由生成器與檔案清單對帳；
 /// - `default_tier`：預設證據等級（E1–E3；可被第 12/14 輪模組升級）。
 ///
-/// 來源：規劃書 v2.0 附錄 A（137 名詞速查總表），逐條與倉庫現況核對。
+/// 來源：規劃書 v2.0 附錄 A（137 名詞速查總表）＋第十六輪新增名詞 138–151，逐條與倉庫現況核對。
 pub fn concept_meta() -> Array[ConceptMeta] {
   let rows : Array[ConceptMeta] = [
     {
@@ -1106,6 +1106,118 @@ pub fn concept_meta() -> Array[ConceptMeta] {
       layer: "L3",
       category: "type",
       impl_file: "r_types8.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "138",
+      term: "權重空間擴散—平流—反應方程",
+      layer: "L6",
+      category: "continuity",
+      impl_file: "r_wadr16.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "139",
+      term: "熵正則最優傳輸與 Sinkhorn",
+      layer: "L6",
+      category: "optimization",
+      impl_file: "r_wadr16.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "140",
+      term: "因果核與記憶濾波",
+      layer: "L6",
+      category: "information",
+      impl_file: "r_wmem16.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "141",
+      term: "動態層黏合",
+      layer: "L6",
+      category: "type",
+      impl_file: "r_wmem16.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "142",
+      term: "鞅與因果 OT 計劃",
+      layer: "L6",
+      category: "causality",
+      impl_file: "r_wcausal16.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "143",
+      term: "動態圖拉普拉斯",
+      layer: "L6",
+      category: "control",
+      impl_file: "r_wcausal16.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "144",
+      term: "解析度不變算子",
+      layer: "L6",
+      category: "continuity",
+      impl_file: "r_wres16.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "145",
+      term: "連續時間圖與權重流",
+      layer: "L6",
+      category: "weight_merge",
+      impl_file: "r_wres16.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "146",
+      term: "時空分離與可分解算子",
+      layer: "L6",
+      category: "information",
+      impl_file: "r_wspacetime16.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "147",
+      term: "事件與尖峰驅動計算",
+      layer: "L6",
+      category: "neural_flow",
+      impl_file: "r_wspacetime16.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "148",
+      term: "流匹配與整流流迭代採樣",
+      layer: "L6",
+      category: "neural_flow",
+      impl_file: "r_wflowmatch16.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "149",
+      term: "多尺度均質化與慢快分離",
+      layer: "L6",
+      category: "continuity",
+      impl_file: "r_wflowmatch16.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "150",
+      term: "得分式擴散與機率流",
+      layer: "L6",
+      category: "neural_flow",
+      impl_file: "r_wsde16.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "151",
+      term: "隨機熱力學漲落定理",
+      layer: "L6",
+      category: "risk",
+      impl_file: "r_wsde16.mbt",
       default_tier: "E1",
     },
   ]

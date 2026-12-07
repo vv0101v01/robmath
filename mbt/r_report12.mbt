@@ -220,7 +220,7 @@ pub fn render_report12(binding : ProofBinding) -> String {
     "| D8 | `k_induction` 舊版用「最強 k‑歸納式」而非展開式義務 | 對含自環狀態的系統過度保守，k 永遠不成功 | 改為標準的基底＋歸納步展開義務 |\n\n" +
     "去重：`pctl_until_bounds9` 與 `pctl_qualitative9`／`stochastic_rows9` 共用同一列隨機性契約；\n" +
     "`DIv12` 與 `RQ` 之間只有一條橋（`rq_in_iv12`），避免多份容差比較。\n" +
-    "死碼：新增模組無 `unused` 警告（`moon check --deny-warn` 綠燈）；舊 `now_ms` 仍保留為 API 相容並在文件中標示不可計時。\n\n",
+    "死碼：新增模組無 `unused` 警告（`moon check --deny-warn` 綠燈）。舊 `now_ms` 假時鐘已於第十六輪刪除，改由 `mbt/r_timer.mbt` 的真實多功效計時器 `Timer16` 取代。\n\n",
   )
   sb.write_string("## 7. 測試與重現\n\n")
   sb.write_string(

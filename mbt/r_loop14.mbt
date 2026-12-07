@@ -358,16 +358,7 @@ pub fn sqrt_rq14(x : RQ) -> RQ? {
 ///|
 /// BigInt 的整數平方根（牛頓法，精確 floor）。
 fn bi_int_sqrt14(a : BigInt) -> BigInt {
-  if a.compare_int(0) <= 0 {
-    return BigInt::from_int(0)
-  }
-  let mut x = a
-  let mut y = (x + BigInt::from_int(1)) / BigInt::from_int(2)
-  while y.compare(x) < 0 {
-    x = y
-    y = (x + a / x) / BigInt::from_int(2)
-  }
-  x
+  bigint_isqrt(a)
 }
 
 ///|

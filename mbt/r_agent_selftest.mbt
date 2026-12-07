@@ -30,7 +30,7 @@ pub fn selftest_all(
       "P1.reachability",
       reachability_percent(specs) == 100 &&
       uncovered_concepts(specs).length() == 0,
-      "137/137 名詞可達（uncovered=" +
+      "151/151 名詞可達（uncovered=" +
       uncovered_concepts(specs).length().to_string() +
       "）",
     ),
