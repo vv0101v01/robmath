@@ -171,7 +171,7 @@
     {"path":"agent/weights_report.json","layer":"L8f","role":"agent_memory","size":298},
     {"path":".githooks/README.md","layer":"L8g","role":"gate","size":452},
     {"path":".githooks/pre-commit","layer":"L8g","role":"gate","size":21},
-    {"path":".github/workflows/stable_check.yml","layer":"L8g","role":"gate","size":7226}
+    {"path":".github/workflows/stable_check.yml","layer":"L8g","role":"gate","size":7904}
   ],
   "functions": [
     {"id":"mbt/r_opt.mbt::MultiObjective::eval","name":"MultiObjective::eval","file":"mbt/r_opt.mbt","layer":"L4","rt_calls":0,"callees":[]},

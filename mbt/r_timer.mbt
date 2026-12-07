@@ -389,10 +389,18 @@ pub fn timer16_bench(
     // 未能量到（工作量太小或時鐘不可用）：保持 `count = 0`，不捏造數字。
     return timer16_stat(t, label)
   }
-  // 補量兩批，讓中位數／P90 有意義
+  // 補量兩批，讓中位數／P90 有意義。若某批在毫秒解析度下量到 0
+  // （暖機後變快、時鐘沒跳動），就加倍重複再量，不把 0 記成樣本。
   for _extra = 0; _extra < 2; _extra = _extra + 1 {
-    let dt = bench_batch(t, chosen, body)
-    timer16_record(t, label, dt / chosen)
+    let mut r = chosen
+    let mut dt = bench_batch(t, r, body)
+    let mut tries = 0
+    while dt < 1_000_000UL && tries < 8 {
+      r = r * 2UL
+      dt = bench_batch(t, r, body)
+      tries = tries + 1
+    }
+    timer16_record(t, label, dt / r)
   }
   timer16_stat(t, label)
 }
