@@ -1,6 +1,10 @@
 ///|
-/// 第 13 輪：算術封閉式（arithmetic closed forms）的機械證明。
+/// 算術封閉式：第 13 輪證明契約（原 `proof/arith.mbt`，第 18 輪遷入 `mbt/`）。
 ///
+/// 每個函式都是「真正的 MoonBit 迴圈 + 契約 + 不變量」，由 `moon prove`
+/// 降階到 WhyML、再交 Z3/CVC5 全量詞消解；`moon test` 也會實際執行並斷言。
+/// 契約 predicate 見 `r_proof13_core.mbt`（同一套件，可跨檔引用）。
+
 /// 每個函式都是「真正的 MoonBit 迴圈 + 契約 + 不變量」，由 `moon prove`
 /// 降階到 WhyML，再由 Z3/CVC5 全量詞消解。`moon test` 亦會實際執行並斷言。
 

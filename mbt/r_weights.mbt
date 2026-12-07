@@ -26,7 +26,7 @@ pub(all) struct RouteConfig {
   l_c : Double
   /// 裕度係數
   l_m : Double
-  /// 學習係數（≤ 0.15；Phase 0–4 實際乘 0）
+  /// 學習係數（≤ 0.15；防 popularity bias 淹沒證據）
   l_l : Double
   /// 允許的最低證據權重（預設 0.50 = E1）
   tau_evid : Double
@@ -40,10 +40,10 @@ pub(all) struct RouteConfig {
 pub fn RouteConfig::default_() -> RouteConfig {
   {
     l_e: 0.32,
-    l_r: 0.25,
-    l_s: 0.16,
-    l_c: 0.10,
-    l_m: 0.07,
+    l_r: 0.18,
+    l_s: 0.18,
+    l_c: 0.12,
+    l_m: 0.10,
     l_l: 0.10,
     tau_evid: 0.50,
     abstain_on_conflict: true,
@@ -63,7 +63,7 @@ pub fn RouteConfig::from_toml(
     l_m: @toml.toml_float(t, "coefficients:margin"),
     l_l: @toml.toml_float(t, "coefficients:learn"),
     tau_evid: @toml.toml_float(t, "evidence_tier:E1"),
-    abstain_on_conflict: @toml.toml_bool(t, "conformal:abstain_on_conflict"),
+    abstain_on_conflict: @toml.toml_bool(t, "gating:abstain_on_conflict"),
   }
   match cfg.validate() {
     None => Ok(cfg)

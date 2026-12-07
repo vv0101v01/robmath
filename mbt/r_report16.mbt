@@ -148,8 +148,8 @@ pub fn render_report16(binding : ProofBinding) -> String {
     "moon run cli -- timing\n" +
     "moon test --target wasm\n" +
     "moon test --target wasm --release\n" +
-    "bash scripts/verify_phase34.sh\n" +
-    "bash scripts/verify_phase012.sh\n" +
+    "moon check --deny-warn && moon test --target wasm && moon test --target native\n" +
+    "moon run tools -- agent-kb && moon run tools -- agent-weights\n" +
     "```\n",
   )
   sb.write_string(

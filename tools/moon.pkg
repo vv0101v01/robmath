@@ -7,6 +7,7 @@ import {
   "moonbitlang/core/env",
   "moonbitlang/core/hashmap",
   "moonbitlang/core/math",
+  "moonbitlang/core/string",
   "moonbitlang/core/encoding/utf8",
 }
 

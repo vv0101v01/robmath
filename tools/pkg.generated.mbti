@@ -17,6 +17,10 @@ pub fn agent_kb_check() -> (Bool, String) raise @fs.IOError
 
 pub fn build_symbol_table(Array[String], Array[FileScan]) -> SymbolTable
 
+pub fn cert_slack18(String, Array[(String, Double)]) -> Double?
+
+pub fn cert_slack_table18() -> Array[(String, Double)]
+
 pub fn check_layers() -> (Bool, String) raise @fs.IOError
 
 pub fn check_weights(@hashmap.HashMap[String, String]) -> (Bool, String)
@@ -25,7 +29,11 @@ pub fn classify_file(String) -> (String, String)
 
 pub fn concept_meta() -> Array[ConceptMeta]
 
+pub fn concept_weight(KbFn, Double, Double, Double, Bool, Double, Double, Double, Double) -> Double
+
 pub fn extract_req_tags(String) -> Array[String]
+
+pub fn find_body_end(Array[GTok], Int32) -> Int32?
 
 pub fn fmt_d(Double) -> String
 
@@ -33,27 +41,63 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError
 
 pub fn generate_weights() -> (Int32, Double, Bool) raise @fs.IOError
 
+pub fn is_pinned(KbFn, Array[String], Array[String]) -> Bool
+
+pub fn is_theorem_bearing(KbFn) -> Bool
+
 pub fn jesc(String) -> String
 
+pub fn jesc_w(String) -> String
+
+pub fn json_float(String, String) -> Double
+
+pub fn json_int(String, String) -> Int32
+
+pub fn json_num_text(String, String) -> String
+
 pub fn json_str(String, String) -> String
+
+pub fn json_str_array(String, String) -> Array[String]
 
 pub fn kind_name(@mbt.ActionKind) -> String
 
 pub fn layer_evidence_weight(String) -> (Double, String)
 
+pub fn learn_component18(Array[KbFn], Array[String], Array[(String, String, Double, Int32)]) -> Array[Double]
+
+pub fn load_actions_weights(String) -> Array[(String, String, Double, Int32)]
+
 pub fn load_kb_fns(String) -> Array[KbFn]
 
+pub fn load_tested_ids(String) -> Array[String]
+
+pub fn load_xref_counts(String, @hashmap.HashMap[String, Int32]) -> Unit
+
+pub fn margin_weight(Double?) -> (Double, Bool)
+
 pub fn norm_req(String) -> String
+
+pub fn ppr_two_way(Array[KbFn], Array[String], Double, Int32, Int32) -> (Array[Double], Array[Double])
 
 pub fn proof_report_gate(String) -> (Bool, String)
 
 pub fn read_json_int(String, String) -> Int32
+
+pub fn rel_component18(Array[KbFn]) -> Array[Double]
+
+pub fn rel_queries18() -> Array[(String, String)]
 
 pub fn repo_files() -> Array[String]
 
 pub fn requirement_rows() -> Array[Array[String]]
 
 pub fn resolve_qualified(SymbolTable, @hashmap.HashMap[String, Array[String]], String, String) -> Array[String]
+
+pub fn resolve_seed(Array[KbFn], String) -> Array[String]
+
+pub fn scan_call_names_mbt(String) -> Array[String]
+
+pub fn scan_fn_at(Array[GTok], Int32) -> (String, Array[String], Array[String], Array[String], Array[String])
 
 pub fn scan_mbt_file(String) -> FileScan
 
@@ -81,7 +125,8 @@ pub(all) struct FileLayer {
 
 pub(all) struct FileScan {
   types : Array[String]
-  fns : Array[(String, String, Int32, Array[String], Array[String], Array[String], Array[String])]
+  method_names : Array[String]
+  fns : Array[(String, String, Int32, Array[String], Array[String], Array[String], Array[String], Array[String], String)]
 }
 
 type FnEntry
@@ -111,17 +156,21 @@ pub(all) enum GTok {
 
 pub(all) struct KbFn {
   id : String
+  name : String
   file : String
   layer : String
+  priv_fn : Bool
   rt_calls : Int32
   callees : Array[String]
   indeg : Int32
   xmod_indeg : Int32
+  tested : Bool
 }
 
 pub(all) struct SymbolTable {
   free_names : @hashmap.HashMap[String, Array[String]]
   methods : @hashmap.HashMap[String, Array[String]]
+  meth_by_short : @hashmap.HashMap[String, Array[String]]
   types : Array[String]
 }
 

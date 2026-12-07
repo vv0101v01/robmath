@@ -11,9 +11,9 @@
 /// 但 `moon prove` 沒重跑，`suite_stats` 會把**過期的成功**當成 E4 證據。
 /// 現在 `proved` 由 `proof13_status()` 決定，需同時滿足：
 ///
-/// 1. `proof/proof_source.sha256` 存在且等於
+/// 1. `mbt/proof_source.sha256` 存在且等於
 ///    `proof13_expected_source_hash()`（`tools -- proof-hash` 由 CI 先寫入）；
-/// 2. `proof/proof.proof.json` 存在、`valid` 目標數 ≥ 16，且
+/// 2. `_build/verif/vv0101v01/robmath/mbt/mbt.proof.json` 存在、`valid` 目標數 ≥ 16，且
 ///    `invalid/timeout/oom/step_limit/unknown/failure` 全為 0。
 ///
 /// 任一條件不足時自動降級：`proved = false` 且標記
@@ -49,7 +49,7 @@ pub(all) enum ProofBinding {
 /// `SHA256( concat( path + "\n" + byte_len + "\n" + content + "\n" ) )`，
 /// 檔案順序固定為 `arith.mbt, numeric.mbt, search.mbt, spec.mbtp`。
 pub fn proof13_expected_source_hash() -> String {
-  "aa1d8eb9f7269fc031623a613a65b92eb753d6b8e5888f1d574a0eb9764d6be1"
+  "02f1bd0f123be5e9b8813e40fb173cdd24d3fad9feadd2ebff0ae4522451d963"
 }
 
 ///|
@@ -66,6 +66,16 @@ pub fn parse_proof_summary13(raw : String) -> Array[Int32] {
     "valid", "invalid", "timeout", "oom", "step_limit", "unknown", "failure",
   ]
   let out : Array[Int32] = []
+  // 第 18 輪：`moon prove` 把結果包在 `"summary": {...}`（或 `"stats"`）裡，
+  // 頂層沒有 `valid`。先切出那個子物件再數，否則一律回 −1 ⇒ 憑證永遠 StaleHash。
+  let mut scan = raw
+  for box in ["\"summary\":", "\"stats\":", "\"result\":"] {
+    if raw.find(box) is Some(i) {
+      scan = raw[i:].to_owned()
+      break
+    }
+  }
+  let raw = scan
   for k in keys {
     let pat = "\"" + k + "\":"
     if raw.find(pat) is Some(i) {
@@ -98,7 +108,7 @@ pub fn parse_proof_summary13(raw : String) -> Array[Int32] {
 
 ///|
 /// 判定證明綁定狀態。`source_hash` 為 `None` 表示讀不到
-/// `proof/proof_source.sha256`；`report` 為 `None` 表示讀不到
+/// `mbt/proof_source.sha256`；`report` 為 `None` 表示讀不到
 /// `proof.proof.json`。
 pub fn proof13_status(source_hash : String?, report : String?) -> ProofBinding {
   if source_hash is Some(_) && report is Some(_) {
@@ -138,15 +148,15 @@ pub fn proof13_bound(status : ProofBinding) -> Bool {
 /// 以目前 repo 內的 `proof/` 檔案即時計算來源雜湊並讀取報告，
 /// 回傳綁定狀態（每次呼叫都重新讀檔，避免長期快取）。
 pub fn proof13_status_live() -> ProofBinding raise @fs.IOError {
-  let source : String? = if @fs.path_exists("proof/proof_source.sha256") {
+  let source : String? = if @fs.path_exists("mbt/proof_source.sha256") {
     Some(
-      @fs.read_file_to_string("proof/proof_source.sha256").trim_end().to_owned(),
+      @fs.read_file_to_string("mbt/proof_source.sha256").trim_end().to_owned(),
     )
   } else {
     None
   }
-  let report : String? = if @fs.path_exists("proof/proof.proof.json") {
-    Some(@fs.read_file_to_string("proof/proof.proof.json"))
+  let report : String? = if @fs.path_exists("_build/verif/vv0101v01/robmath/mbt/mbt.proof.json") {
+    Some(@fs.read_file_to_string("_build/verif/vv0101v01/robmath/mbt/mbt.proof.json"))
   } else {
     None
   }
@@ -355,7 +365,7 @@ pub fn render_report13(binding : ProofBinding) -> String {
     StaleHash =>
       "StaleHash：`proof/` 已變更但報告未重跑，暫不計入 E4（請重跑 `moon prove`）"
     UnverifiedCache =>
-      "UnverifiedCache：找不到 `proof/proof_source.sha256` 或 `proof.proof.json`，本機未驗證，不得宣稱 E4"
+      "UnverifiedCache：找不到 `mbt/proof_source.sha256` 或 `proof.proof.json`，本機未驗證，不得宣稱 E4"
   }
   b.write_string(
     "證明綁定狀態（Phase 0 起動態判定）：**" +

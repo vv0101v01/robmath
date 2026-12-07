@@ -7,7 +7,7 @@
 /// * `moon run tools -- functions`：僅掃描 `mbt/*.mbt` 並生成函式與依賴總表
 /// * `moon run tools -- agent-graph`：生成 `agent/kb.json` 全量知識圖與
 ///   `agent/graph_stats.json`（Phase 1；純 MoonBit、零外部依賴）
-/// * `moon run tools -- proof-hash [out]`：計算 `proof/` 形式證明來源的
+/// * `moon run tools -- proof-hash [out]`：計算第 13 輪證明來源（現位於 `mbt/`）的
 ///   SHA-256 摘要，寫入 `proof/proof_source.sha256`（供 `r_proof13` 綁定）
 
 ///|
@@ -644,11 +644,12 @@ fn generate_functions_file() -> Int32 raise @fs.IOError {
 ///|
 /// 形式證明的來源檔案（順序固定：雜湊對順序敏感，必須與 CI 相同）。
 let proof_source_files : Array[String] = [
-  "proof/arith.mbt", "proof/numeric.mbt", "proof/search.mbt", "proof/spec.mbtp",
+  "mbt/r_proof13_core_arith.mbt", "mbt/r_proof13_core_numeric.mbt",
+  "mbt/r_proof13_core_search.mbt", "mbt/r_proof13_core.mbtp",
 ]
 
 ///|
-/// 計算 `proof/` 四個來源檔的 SHA-256 摘要：
+/// 計算 `mbt/r_proof13_core*` 四個來源檔的 SHA-256 摘要：
 /// `digest = SHA256( concat( name + "\n" + len + "\n" + content + "\n" ) )`。
 /// 任何一行證明原始碼變動（含註解）都會使摘要改變；`r_proof13` 以它綁定
 /// `proved: true` 的適用範圍，避免讀到過期或未重跑的證明快取。
@@ -794,7 +795,7 @@ fn main {
         let out = if args.length() >= 3 {
           args[2]
         } else {
-          "proof/proof_source.sha256"
+          "mbt/proof_source.sha256"
         }
         @fs.write_string_to_file(out, hash + "\n")
         println("proof source sha256: " + hash)
@@ -805,7 +806,7 @@ fn main {
         let path = if args.length() >= 3 {
           args[2]
         } else {
-          "_build/verif/vv0101v01/robmath/proof/proof.proof.json"
+          "_build/verif/vv0101v01/robmath/mbt/proof.proof.json"
         }
         let raw = @fs.read_file_to_string(path)
         let ok = proof_report_gate(raw)

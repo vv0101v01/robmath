@@ -1,18 +1,19 @@
 ///|
-/// 第 13 輪證明語彙（logic side, `.mbtp`）。
+/// 第 13 輪證明語彙（邏輯側 `.mbtp`；第 18 輪自 `proof/spec.mbtp` 遷入）。
 ///
-/// 全部 predicate 集中於此檔案，由 `proof/*.mbt` 的 `proof_require` /
+/// 由 `mbt/r_proof13_core_{arith,numeric,search}.mbt` 的 `proof_require` /
 /// `proof_ensure` / `proof_invariant` 引用，經 MoonBit → WhyML → Z3/CVC5
 /// 機械檢查（`moon prove`）。
 ///
 /// 設計原則
-/// * 只保留**會被契約引用**的最小核心（`unused predicate` 在 `--deny-warn` 下是錯誤）。
+/// * 只保留**會被契約引用**的最小核心（`unused predicate` 在 `--deny-warn`
+///   下是錯誤；第 13 輪的 `contraction_step`、`order_step`、`divides`、
+///   `gcd_ok`、`prefix_max` 五條從未掛進任何迴圈，本輪一併刪除）。
 /// * 量詞一律寫在 predicate 主體最外層。
-/// * **不引入 `pow`**：`.mbtp` 無標準冪函式，且遞迴 logic function 需要 variant；
-///   改用「伴隨狀態量」寫成純乘法的恆等式（`geom_ok`、`bern_ok`），SMT 更友善。
-/// * 整數語義 = Why3 數學整數（無溢位）。溢位不在模型內，屬 trusted surface，見 report13 §2。
+/// * **不引入 `pow`**：`.mbtp` 無標準冪函式，且遞迴 logic function 需要
+///   variant；改用「伴隨狀態量」寫成純乘法的恆等式（`geom_ok`、`bern_ok`）。
+/// * 整數語義 = Why3 數學整數（無溢位）。溢位不在模型內，屬 trusted surface。
 
-///|
 /// 邏輯側絕對值（`if` 定義，非遞迴；WhyML 會展開成 `if then else`）。
 pub fn iabs(x : Int32) -> Int32 {
   if x >= 0 {
@@ -22,7 +23,6 @@ pub fn iabs(x : Int32) -> Int32 {
   }
 }
 
-///|
 /// 邏輯側二元最大值（`max` 在 WhyML prelude 不可靠，自帶定義）。
 pub fn imax(a : Int32, b : Int32) -> Int32 {
   if a >= b {
@@ -32,89 +32,56 @@ pub fn imax(a : Int32, b : Int32) -> Int32 {
   }
 }
 
-///|
 /// `0 ≤ x`：所有「非負」前置條件的單一名稱。
 pub predicate nonneg(x : Int32) {
   0 <= x
 }
 
-///|
 /// `a ≤ b`：避免契約裡出現裸比較式（docs 建議 predicate call）。
 pub predicate le(a : Int32, b : Int32) {
   a <= b
 }
 
-///|
 /// 等差求和封閉式：`2s = n(n+1)`。用 `2s` 而非 `n(n+1)/2`，避開整數除法。
 pub predicate sum_ok(n : Int32, s : Int32) {
   2 * s == n * (n + 1)
 }
 
-///|
-/// 等比求和：伴隨狀態量 `p` 滿足 `p - 1 = (r-1)·s`。
-///
-/// 迴圈不變量 `geom_ok(r, s, p)` 在 `s' = s + p, p' = p·r` 下封閉：
 /// `(r-1)(s+p) = (p-1) + (r-1)p = rp - 1 = p' - 1`。
 pub predicate geom_ok(r : Int32, s : Int32, p : Int32) {
   (r - 1) * s == p - 1
 }
 
-///|
-/// 伯努利不等式：伴隨狀態量 `q` 代表 `(1+x)^i`，宣稱 `q ≥ b`（`b = 1 + i·x`）。
-///
 /// 只需 `q ≥ b ∧ 0 ≤ 1+x` 即可封閉：`q' = q(1+x) ≥ b(1+x) = b'`。
 pub predicate bern_ok(q : Int32, b : Int32) {
   q >= b
 }
 
-///|
 /// AM–GM（n = 2）：`(a-b)² ≥ 0` 的展開形 `a² + b² - 2ab ≥ 0`。
 pub predicate amgm_ok(a : Int32, b : Int32) {
   a * a + b * b - 2 * a * b >= 0
 }
 
-///|
 /// 柯西–施瓦茨（n = 2）：`(ac+bd)² ≤ (a²+b²)(c²+d²)`。
 pub predicate cauchy2_ok(a : Int32, b : Int32, c : Int32, d : Int32) {
   (a * c + b * d) * (a * c + b * d) <= (a * a + b * b) * (c * c + d * d)
 }
 
-///|
 /// 三角不等式：`|a+b| ≤ |a| + |b|`。
 pub predicate tri_ok(a : Int32, b : Int32) {
   iabs(a + b) <= iabs(a) + iabs(b)
 }
 
-///|
 /// 中點落在區間內：`lo ≤ hi` 時 `lo ≤ mid ≤ hi`（二分 / 區間收縮的安全前提）。
 pub predicate mid_in_range(lo : Int32, hi : Int32, mid : Int32) {
   (lo <= hi) && (lo <= mid) && (mid <= hi)
 }
 
-///|
 /// 以中點為中心的誤差界：`x ∈ [lo,hi] ⇒ |x - mid| ≤ max(mid-lo, hi-mid)`。
 pub predicate mid_error_bound(lo : Int32, hi : Int32, mid : Int32, x : Int32) {
   ((lo <= x) && (x <= hi)) → (iabs(x - mid) <= imax(mid - lo, hi - mid))
 }
 
-///|
-/// 收縮一步：`0 ≤ c ≤ 1 ∧ |x'| = c|x| ⇒ |x'| ≤ |x|`。
-/// 配上單調迴圈不變量即得「任何步數都不放大」。
-pub predicate contraction_step(x : Int32, x_next : Int32, c : Int32) {
-  ((0 <= c) && (c <= 1) && (iabs(x_next) == c * iabs(x))) → (iabs(x_next) <= iabs(x))
-}
-
-///|
-/// 保序一步：`x ≤ y ∧ dx ≤ dy ⇒ x + dx ≤ y + dy`（比較原理的原子步驟）。
-pub predicate order_step(x : Int32, y : Int32, dx : Int32, dy : Int32) {
-  ((x <= y) && (dx <= dy)) → (x + dx <= y + dy)
-}
-
-///|
-/// ⚠️ **文件化語彙，未掛進任何迴圈**：`window_ok` 帶兩條全量詞，
-/// 若當成 `proof_invariant` 使用，保持性會同時讓 Z3 與 CVC5 逾時（第十三輪實測）。
-/// 保留它是為了說明「二分查找的搜尋視窗語義」，並作為加大 solver timeout 後的後續工作。
-///|
 /// 二分查找的搜尋視窗不變量：答案若存在必在 `[lo, hi]`。
 pub predicate window_ok(xs : FixedArray[Int32], key : Int32, lo : Int32, hi : Int32) {
   (0 <= lo) && (lo <= hi) && (hi <= xs.length()) &&
@@ -122,41 +89,18 @@ pub predicate window_ok(xs : FixedArray[Int32], key : Int32, lo : Int32, hi : In
   (∀ i : Int32, ((hi <= i) && (i < xs.length())) → (key < xs[i]))
 }
 
-///|
-/// `d` 整除 `x`（`d > 0` 時才有意義）。
-pub predicate divides(d : Int32, x : Int32) {
-  (0 < d) && (x % d == 0)
-}
-
-///|
-/// `g` 是 `a, b` 的最大公因數：`g > 0`、`g|a`、`g|b`，且任何公因數 `≤ g`。
-pub predicate gcd_ok(a : Int32, b : Int32, g : Int32) {
-  divides(g, a) && divides(g, b) &&
-  (∀ d : Int32, (divides(d, a) && divides(d, b)) → (d <= g))
-}
-
-///|
-/// 陣列最大值：`m` 出現在 `[0,n)` 內，且不小於所有前綴元素。
-pub predicate max_ok(xs : FixedArray[Int32], n : Int32, m : Int32) {
-  (∀ j : Int32, ((0 <= j) && (j < n)) → (xs[j] <= m)) &&
-  (∃ j : Int32, (0 <= j) && (j < n) && (xs[j] == m))
-}
-
-///|
-/// 陣列前綴最大值（不變量用）：`m` 不小於 `[0,i)` 的所有元素，且（`i > 0` 時）取到。
-pub predicate prefix_max(xs : FixedArray[Int32], i : Int32, m : Int32) {
-  (∀ j : Int32, ((0 <= j) && (j < i)) → (xs[j] <= m)) &&
-  ((i == 0) || (∃ j : Int32, (0 <= j) && (j < i) && (xs[j] == m)))
-}
-
-///|
 /// 有序陣列：`i ≤ j` 範圍內元素單調不減（`i = j` 時平凡成立，故 `n ≤ 1` 的陣列必然有序）。
 pub predicate sorted(xs : FixedArray[Int32]) {
   ∀ i : Int32, ∀ j : Int32,
     ((0 <= i) && (i <= j) && (j < xs.length())) → (xs[i] <= xs[j])
 }
 
-///|
+/// 陣列最大值：`m` 出現在 `[0,n)` 內，且不小於所有前綴元素。
+pub predicate max_ok(xs : FixedArray[Int32], n : Int32, m : Int32) {
+  (∀ j : Int32, ((0 <= j) && (j < n)) → (xs[j] <= m)) &&
+  (∃ j : Int32, (0 <= j) && (j < n) && (xs[j] == m))
+}
+
 /// 二分查找的後置條件：回傳 `-1`，或回傳一個真的命中 `key` 的合法索引。
 pub predicate binary_search_ok(xs : FixedArray[Int32], key : Int32, result : Int32) {
   (result == -1) ||

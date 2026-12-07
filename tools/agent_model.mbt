@@ -61,15 +61,12 @@ pub fn classify_file(name : String) -> (String, String) {
     | "LICENSE"
     | "pkg.generated.mbti"
     | "mbt/moon.pkg"
-    | "mbt/pkg.generated.mbti" => ("L0", "workspace_abi")
-    // L1：形式證明
-    "proof/spec.mbtp"
-    | "proof/arith.mbt"
-    | "proof/numeric.mbt"
-    | "proof/search.mbt"
-    | "proof/proof_wbtest.mbt"
-    | "proof/moon.pkg"
-    | "proof/pkg.generated.mbti"
+    | "mbt/pkg.generated.mbti"
+    // L1：形式證明（第 18 輪自 proof/ 套件遷入 mbt/）
+    | "mbt/r_proof13_core.mbtp"
+    | "mbt/r_proof13_core_arith.mbt"
+    | "mbt/r_proof13_core_numeric.mbt"
+    | "mbt/r_proof13_core_search.mbt"
     | "mbt/r_proof13.mbt" => ("L1", "formal_proof")
     // L2：精確算術／區間／線代基座
     "mbt/r_core.mbt"

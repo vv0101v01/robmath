@@ -1,29 +1,35 @@
-# RoB-Math 雙軌多維權重配置（Phase 2 交付物）
-# 規劃書 §3.5–§3.6；由 `moon run tools -- agent-weights` 讀取並驗證，
-# 違反任一硬斷言即 exit 1（CI 防退步閘門）。
+# RoB-Math 雙軌多維權重配置（第 18 輪重寫）
 #
-# 設計要點：
-# - 軌道 A（struct / evid / concept / margin）為純 MoonBit 確定性重算；
-# - 軌道 B（rel / learn）面向 LLM 動態路由；`learn` 在 Phase 0–4 恆 0，
-#   防止 popularity bias 淹沒證據；
-# - `evidence` 係數不得低於 0.30（高證據但低頻的節點不得被線性排序抹去）。
+# 這個檔只描述「現在真的在算的東西」。第 17 輪以前有大量
+# 「Phase N 接線後啟用」的註解與恆為 0 / 恆為 0.5 的佔位欄位，
+# 已於本輪全部取消：
+#
+#   * 沒有 `phase` 欄位、沒有「下一階段再接」的註解；
+#   * `w_rel`（BM25 檢索）與 `w_learn`（tested_by 覆蓋的 IPS 成功率）
+#     都是實算，不再恆 0；
+#   * `w_margin` 由節點自己的 `Cert.slack` 實算，沒有 Cert 的節點
+#     顯式標 `neutral`（不假裝有證據）；
+#   * `w_struct` 的兩路（全域 PPR / 種子 PPR）是**不同的兩個量**，
+#     不再把同一個 PR 加兩次。
+#
+# 讀取者：`moon run tools -- agent-weights`（tools/gen_weights_*.mbt）。
+# 違反任一硬斷言即 exit 1（CI 防退步閘門）。
 
 [schema]
-version = "2.0"
-repo_commit = "c8bda6a"
+version = "3.0"
 
 [coefficients]
-# 硬斷言：Σ == 1.00、evidence ≥ 0.30、learn ≤ 0.15
+# 硬斷言（見 check_weights）：Σ = 1.00、evidence ≥ 0.30、learn ≤ 0.15、
+# relevance ≤ 0.35（檢索相似度是輔助訊號，不得主導路由）。
 evidence = 0.32
-relevance = 0.25
-struct = 0.16
-concept = 0.10
-margin = 0.07
+relevance = 0.18
+struct = 0.18
+concept = 0.12
+margin = 0.10
 learn = 0.10
-# Phase 0–4 期間 w_learn 恆 0.0（路由時把 learn 權重乘 0）
 
 [evidence_tier]
-# 硬斷言：嚴格遞增 E0 < E1 < E2 < E3 < E4
+# 硬斷言：嚴格遞增 E0 < E1 < E2 < E3 < E4，端點 0.20 / 1.00
 E4 = 1.00
 E3 = 0.85
 E2 = 0.70
@@ -31,16 +37,23 @@ E1 = 0.50
 E0 = 0.20
 
 [margin]
+# w_margin 直接取節點自己的 Cert.slack（夾到 [0,1]）。
+# 沒有 Cert 的節點取此中性值並在報告中計入 `w_margin_neutral`。
+neutral = 0.50
 tau_m = 1.0
 
 [structural]
-# w_struct = 0.6 · PPR_global + 0.4 · PPR_query（§3.2）
+# w_struct = global_share · PPR_global + query_share · PPR_seed
+# PPR_seed 的 teleport 質量集中在 `agent/actions.json` 指向的節點
+# （也就是這個系統實際會呼叫到的區域）。
 global_share = 0.6
 query_share = 0.4
-# 對數正規化 ε，避免長尾全擠在 0
+# 對數正規化 ε（避免長尾全擠在 0）
 log_eps = 1.0e-9
 damping = 0.85
 iterations = 40
+# 跨模組邊權重倍率（跨檔呼叫比同檔呼叫更能代表概念樞紐度）
+xmod_multiplier = 2.0
 
 [concept_weight]
 # w_concept = 0.40 · 跨模組扇入 + 0.25 · 定理密度 + 0.20 · 名詞互引 + 0.15 · 缺口關聯
@@ -49,12 +62,12 @@ theorem_density = 0.25
 xref = 0.20
 gap = 0.15
 
-[conformal]
-# 供 r_risk3 / r_risk8 棄權閘門使用（Phase 4 接線）
-target_alpha = 0.05
+[gating]
+# 路由的棄權閘門（由 `RouteConfig::validate` 讀取；衝突時寧可棄權也不猜）
 abstain_on_conflict = true
 
 [pinned]
-# 嚴禁降權、替換或開放給 LLM 直接改寫（規劃書原則 1「內核凍結邊界」）
-modules = ["proof/", "mbt/r_proof13.mbt", "mbt/r_core.mbt", "mbt/r_rat12.mbt", "mbt/r_iv12.mbt", "mbt/r_linalg_core.mbt"]
+# 內核凍結邊界：這些模組／符號**預設保留**，任何降權、改寫、掃描清理
+# 流程都不得動它們（報告裡的 `pinned_kept` 就是實際命中的節點數）。
+modules = ["mbt/r_core.mbt", "mbt/r_rat12.mbt", "mbt/r_iv12.mbt", "mbt/r_linalg_core.mbt", "mbt/r_proof13.mbt", "mbt/r_proof13_core.mbtp"]
 symbols = ["rq_ratio", "rq_int", "rq_sign", "rq_zero", "rq_one", "rq_mul", "rq_add", "rq_sub", "rq_div", "prev_double", "next_double", "is_finite", "Cert::fail"]

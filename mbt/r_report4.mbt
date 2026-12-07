@@ -130,7 +130,7 @@ pub fn extension_theorems4(rf : RegFile16) -> Array[(String, Cert)] {
 
 ///|
 /// 核心新函式表：功用、依賴函式、相關定理。
-/// 完整公開函式清單由 `python3 tools/gen_table.py` 自動產生於 `docs/functions.md`。
+/// 完整公開函式清單由 `moon run tools -- agent-docs` 自動產生於 `docs/functions.md`（純 MoonBit，無 Python）。
 pub fn table_functions4() -> MdTable {
   let t = MdTable::new(["函式", "功用", "依賴函式", "相關定理"])
   let rows : Array[Array[String]] = [

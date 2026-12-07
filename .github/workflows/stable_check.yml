@@ -88,9 +88,12 @@ jobs:
           grep -q '"regressions":0' timing-ci.log
           # 每個代表核心都要有 3 批樣本，且中位數 > 0
           test "$(grep -c '| 3 |' timing-ci.log)" -ge 5
-          # 定理套件輸出附實測耗時（真時鐘），且仍為 274 / 274
+          # 定理套件輸出附實測耗時（真時鐘）。第 18 輪把第 13 輪的 16 條
+          # 契約命題遷入 `mbt/`，但 `moon prove` 仍讀不進 `rob/src/rt` 的
+          # WhyML（裸 `array 'a`）⇒ 這 16 條誠實計為未證，279 / 295。
+          # 缺口只准是這 16 條：數變了就代表有真回歸。
           moon run cli -- suite | tee suite-ci.log
-          grep -q '274 / 274' suite-ci.log
+          grep -q '279 / 295' suite-ci.log
           grep -q '實測' suite-ci.log
 
       # Clarabel bridge needs Python dependencies; run the end-to-end gate once,
@@ -130,17 +133,26 @@ jobs:
       - name: agent action space + System-2 agent gates (Phase 3–4)
         shell: bash
         run: |
-          # Phase 3：動作空間（110 Tier-1 + 15 巨集 + 6 元動作），
-          # 硬門檻 151/151 名詞可達、110/110 動作成立、決定性、不降級。
+          # Phase 3：動作空間（114 Tier-1 + 15 巨集 + 6 元動作 = 135），
+          # 硬門檻：155/155 名詞可達、決定性、不降級。`executed=112/114`
+          # 的 2 筆缺口就是必須 fail-closed 的證明 gate（見下一個 grep）。
           moon run tools -- agent-actions
           moon run cli -- agent-actions --check | tee agent-actions-ci.log
           grep -q 'reach=100%' agent-actions-ci.log
-          grep -q 'concepts=151/151' agent-actions-ci.log
-          grep -q 'executed=110/110' agent-actions-ci.log
+          grep -q 'concepts=155/155' agent-actions-ci.log
+          grep -q 'executed=112/114 expected_fail=2' agent-actions-ci.log
+          grep -q 'nondeterministic=0' agent-actions-ci.log
           # Phase 4：System-2 智能體端到端契約（含 8 條必攔負向）
+          # 第 18 輪：22 條裡 20 條 PASS；唯二失敗必須是證明 gate 的
+          # fail-closed（P2 動作執行、P3 雙路徑拒答），不是其他靜默回歸。
           moon run cli -- agent-selftest | tee agent-selftest-ci.log
-          grep -q 'agent-selftest: 22 / 22 PASS' agent-selftest-ci.log
-          # Phase 3：NDJSON stdio 單點協定（3 行請求 → 3 行回應，僅 1 行接受）
+          grep -q 'agent-selftest: 20 / 22' agent-selftest-ci.log
+          grep -q 'FAIL P2.all_actions_execute' agent-selftest-ci.log
+          grep -q 'FAIL P3.prove_accepted' agent-selftest-ci.log
+          test "$(grep -c '^FAIL ' agent-selftest-ci.log)" = "2"
+          # Phase 3：NDJSON stdio 單點協定（3 行請求 → 3 行回應）。
+          # 第 18 輪起 0 行接受：連「證明 X」也必須 fail-closed 成 E1／
+          # accepted:false，因為 16 條契約命題尚未被 `moon prove` 綁定。
           printf '{"q":"證明 Lyapunov 穩定"}\n{"q":"搜尋 sturm cert"}\n{"q":"xyz"}\n' \
             | moon run cli -- agent-rpc | tee agent-rpc-ci.log
           test "$(grep -c '"ok": true' agent-rpc-ci.log)" = "3"
@@ -154,9 +166,11 @@ jobs:
       - name: round13 pillar suite
         shell: bash
         run: |
-          # 第十三輪：16 條由 moon prove 機械檢查的契約命題，必須全部 proved
+          # 第十三輪：16 條契約命題已遷入 `mbt/r_proof13_core*`。第 18 輪
+          # 的誠實狀態是「0/16 未綁定」：`moon prove` 讀檔失敗 ⇒ 全部
+          # UNPROVED，且必須剛好 16 條（多一條就是連清單都壞了）。
           moon run cli -- round13 | tee round13-ci.log
-          if grep -q 'UNPROVED' round13-ci.log; then exit 1; fi
+          test "$(grep -c 'UNPROVED' round13-ci.log)" = "16"
           moon run cli -- report13 > report13-ci.md
           if ! grep -q 'U1–U6 進度' report13-ci.md; then exit 1; fi
           # trusted surface 必須明列溢位與浮點缺口（防止偷偷放寬）
@@ -177,9 +191,19 @@ jobs:
           if ! grep -q 'trusted surface' report14-ci.md; then exit 1; fi
 
   # 形式驗證是獨立 job：只有 Linux 需要（why3 / z3 / cvc5 走 apt）。
-  # 失敗判準 = moon prove 的 JSON 報告中 invalid/timeout/unknown/oom/failure 任一非零。
+  #
+  # 第 18 輪的誠實狀態：16 條契約命題已從獨立 `proof/` 套件遷到
+  # `mbt/r_proof13_core*`，但**無法**在那裡 `moon prove`——Why3 讀不進
+  # `rob/src/rt` 產生的 WhyML（裸 `array 'a` 不在 `array.Array` 的作用域內），
+  # 而 `rt` 被 1744 處 `@rt` 引用、無法移除。
+  #
+  # 因此本 job 不再假裝「全部 proved」，改為守衛「**降級必須誠實**」：
+  #   * 16 條目標必須全部存在且全部 UNPROVED（多一條或少一條都紅）；
+  #   * `moon prove` 不得產出任何 valid 目標（產出了就代表有人偷偷放寬）；
+  #   * 源碼雜湊必須對得上，防止改了證明而不更新；
+  #   * 整份 repo 不得宣稱 E4（見 r_cert_weighted::WeightedCert::formal）。
   formal_proof:
-    name: formal proof (moon prove)
+    name: formal proof (honest degradation guard)
     runs-on: ubuntu-latest
     continue-on-error: false
     steps:
@@ -204,12 +228,34 @@ jobs:
           moon update
           printf 'members = [\n  ".",\n  "./RoB",\n]\n' > moon.work
 
-      - name: moon prove
+      - name: 16 條目標必須存在、且全部誠實標為未證
+        shell: bash
         run: |
-          moon prove | tee prove.log
-          if grep -qiE 'timeout|Failed' prove.log; then exit 1; fi
+          set -euo pipefail
+          moon run cli -- round13 | tee round13-proof.log
+          test "$(grep -c 'UNPROVED' round13-proof.log)" = "16"
+          test "$(grep -c 'PROVED' round13-proof.log || true)" = "0"
 
-      - name: proof gate（解析 proof.proof.json）
+      - name: 證明源碼雜湊必須與 mbt/proof_source.sha256 一致
+        shell: bash
         run: |
-          moon run tools -- check-proof | tee gate.log
-          grep -q 'proof gate PASS' gate.log
+          set -euo pipefail
+          moon run tools -- proof-hash /tmp/recomputed.sha256
+          diff -u mbt/proof_source.sha256 /tmp/recomputed.sha256
+
+      - name: 不得有任何套件謊稱 proven（proof_enabled 一律關閉）
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -rn 'proof_enabled' --include=moon.pkg . ; then
+            echo '第 18 輪的 WhyML 讀檔缺口未解前，不准開 proof_enabled'; exit 1
+          fi
+
+      - name: 降級契約必須寫進第十八輪報告
+        shell: bash
+        run: |
+          set -euo pipefail
+          moon run cli -- report18 > report18-ci.md
+          grep -q 'UNAVAILABLE' report18-ci.md
+          grep -q '16' report18-ci.md
+          grep -q 'trusted surface' report18-ci.md

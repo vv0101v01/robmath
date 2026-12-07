@@ -204,6 +204,15 @@ pub fn WeightedCert::wrap(
 /// E4 專用建構器：**只有** `proof.proof.json` 綁定通過（`BoundToSource`）
 /// 才能產生 E4 加權憑證；否則自動降級為 E1 並在 note 標記，防止
 /// 「未重跑 `moon prove` 卻宣稱 E4」。
+///
+/// 第 18 輪的已知缺口（誠實記錄，不是隱藏）：第 13 輪證明已從獨立
+/// `proof/` 套件遷入 `mbt/`，但 `moon prove` 對 `mbt` 仍無法完成——
+/// `vv0101v01/rob/src/rt` 產生的 WhyML 用了裸 `array 'a`，Why3 讀檔即
+/// `harness_error`（16 個 goal 一個都跑不到）。因此本機一律降級 E1，
+/// `proof.check_gate` 這個動作於 `agent-actions` 檢查中失敗是**正確行為**。
+/// 修法有兩條，都留待後續：(a) 讓 `rob/src/rt` 在證明模式下產生
+/// `FixedArray`；(b) 把 `RegFile16` 等型別改成 `mbt` 內的別名，
+/// 再讓 `mbt` 不再 import `rt`。兩條都會動到下游 300+ 測試，故本輪不動。
 pub fn WeightedCert::formal(
   cert : Cert,
   binding : ProofBinding,

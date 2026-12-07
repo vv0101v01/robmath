@@ -1,3 +1,7 @@
 workspace
 _build/
 .mooncakes/
+# 第十八輪：509 MB 的嵌入快取與編譯產物不入庫
+vendor/qwen/data/emb.raw
+report18.md
+report1*ci.*

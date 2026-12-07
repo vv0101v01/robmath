@@ -135,7 +135,9 @@ pub fn tokenize_mbt(src : String) -> Array[GTok] {
 /// 兩者都還需要全域符號表才能定案。
 pub(all) struct FileScan {
   types : Array[String]
-  /// (name, short, line, callee_idents, qualified_calls, rt_syms, req_tags)
+  /// 所有 `pub`/私有 **方法** 的短名（`define_field` 這類），供 `.method(` 解析
+  method_names : Array[String]
+  /// (name, short, line, callee_idents, qualified_calls, dot_calls, rt_syms, req_tags)
   fns : Array[
     (
       String,
@@ -145,6 +147,8 @@ pub(all) struct FileScan {
       Array[String],
       Array[String],
       Array[String],
+      Array[String],
+      String,
     ),
   ]
 }
@@ -262,11 +266,180 @@ pub fn norm_req(tag : String) -> String {
 }
 
 ///|
+/// 從源碼直接抽出「出現在呼叫位置的名字」：`f(`、`@pkg::f(` 的最後一段、
+/// `Type::f(` 全文。測試檔用這個（`test "…" { }` 不是 `pub fn`，走不到
+/// `scan_mbt_file` 的函式分支）。
+pub fn scan_call_names_mbt(src : String) -> Array[String] {
+  let toks = tokenize_mbt(src)
+  let out : Array[String] = []
+  let n = toks.length()
+  for i = 0; i < n; i = i + 1 {
+    match toks[i] {
+      TIdent(id) =>
+        if i + 1 < n && toks[i + 1] == TPunct('(') && !g_is_keyword(id) {
+          let mut name = id
+          if i >= 2 && toks[i - 1] == TColonColon {
+            match toks[i - 2] {
+              TIdent(owner) => name = owner + "::" + id
+              _ => ()
+            }
+          }
+          if !contains_arr(out, name) {
+            out.push(name)
+          }
+        }
+      _ => ()
+    }
+  }
+  out
+}
+
+///|
+/// 從 `fn` 之後的 token 位置解析一個函式定義：回傳
+/// `(name, callees, qualified_calls, dot_calls, rt_syms)`。
+pub fn scan_fn_at(
+  toks : Array[GTok],
+  start : Int,
+) -> (String, Array[String], Array[String], Array[String], Array[String]) {
+  let n = toks.length()
+  let mut m = start
+  // 跳過泛型參數 [T : ...]
+  if m < n && toks[m] == TPunct('[') {
+    while m < n && toks[m] != TPunct(']') {
+      m = m + 1
+    }
+    m = m + 1
+  }
+  let nb = StringBuilder()
+  let mut name = ""
+  while m < n {
+    match toks[m] {
+      TIdent(s) =>
+        if g_is_keyword(s) {
+          if nb.to_string().length() == 0 {
+            m = m + 1
+            continue
+          } else {
+            name = nb.to_string()
+            break
+          }
+        } else {
+          nb.write_string(s)
+          m = m + 1
+        }
+      TColonColon => {
+        if nb.to_string().length() > 0 {
+          nb.write_string("::")
+        }
+        m = m + 1
+      }
+      _ => {
+        name = nb.to_string()
+        break
+      }
+    }
+  }
+  let callees : Array[String] = []
+  let qual : Array[String] = []
+  let dot : Array[String] = []
+  let rts : Array[String] = []
+  if name.length() == 0 {
+    return (name, callees, qual, dot, rts)
+  }
+  let e = match find_body_end(toks, m) {
+    Some(x) => x
+    None => n
+  }
+  let short = last_segment(name)
+  let mut t = m
+  while t < e && t < n {
+    match toks[t] {
+      TIdent(id) =>
+        if t + 1 < n && toks[t + 1] == TPunct('(') {
+          let prev_is_dot = t > 0 && toks[t - 1] == TPunct('.')
+          let prev_is_cc = t > 0 && toks[t - 1] == TColonColon
+          if prev_is_dot {
+            if t >= 3 && toks[t - 2] is TIdent(rts0) && rts0 == "rt" {
+              match toks[t - 3] {
+                TAt => rts.push(id)
+                _ => ()
+              }
+            } else if !g_is_keyword(id) && id != short {
+              if !contains_arr(dot, id) {
+                dot.push(id)
+              }
+            }
+          } else if prev_is_cc {
+            if t >= 2 {
+              match toks[t - 2] {
+                TIdent(owner) =>
+                  if !g_is_keyword(owner) {
+                    qual.push(owner + "::" + id)
+                  }
+                _ => ()
+              }
+            }
+          } else if id != short && !g_is_keyword(id) {
+            if !contains_arr(callees, id) {
+              callees.push(id)
+            }
+          }
+        }
+      _ => ()
+    }
+    t = t + 1
+  }
+  (name, callees, qual, dot, rts)
+}
+
+///|
+/// 由 `fn name(` 之後找函式 body 的結尾 `}` 的索引；找不到回 `None`。
+pub fn find_body_end(toks : Array[GTok], from : Int) -> Int? {
+  let n = toks.length()
+  let mut b = from
+  let mut par = 0
+  let mut found = false
+  while b < n {
+    match toks[b] {
+      TPunct('(') => par = par + 1
+      TPunct(')') => par = par - 1
+      TPunct('{') =>
+        if par <= 0 {
+          found = true
+          break
+        }
+      _ => ()
+    }
+    b = b + 1
+  }
+  if !found {
+    return None
+  }
+  let mut d = 0
+  let mut e = b
+  while e < n {
+    match toks[e] {
+      TPunct('{') => d = d + 1
+      TPunct('}') => {
+        d = d - 1
+        if d == 0 {
+          return Some(e)
+        }
+      }
+      _ => ()
+    }
+    e = e + 1
+  }
+  None
+}
+
+///|
 pub fn scan_mbt_file(src : String) -> FileScan {
   let toks = tokenize_mbt(src)
   let n = toks.length()
   // 依原始碼順序抽出 REQ 標記（附帶其在源碼中的近似位置：位置之前的 `pub fn` 個數）
   let types : Array[String] = []
+  let method_names : Array[String] = []
   let fns : Array[
     (
       String,
@@ -276,6 +449,8 @@ pub fn scan_mbt_file(src : String) -> FileScan {
       Array[String],
       Array[String],
       Array[String],
+      Array[String],
+      String,
     ),
   ] = []
   let mut depth = 0
@@ -284,6 +459,29 @@ pub fn scan_mbt_file(src : String) -> FileScan {
     match toks[k] {
       TPunct('{') => depth = depth + 1
       TPunct('}') => depth = depth - 1
+      TIdent("fn") =>
+        if depth == 0 {
+          // 函式（公有或私有）：`fn` 一定在名稱前，所以這一個分支同時
+          // 覆蓋 `pub fn f` 與 `fn f`；`pub fn` 時 k 的前一個 token 是 `pub`
+          // （或 `)`），據此判可見性。
+          let is_pub = k > 0 &&
+            (tok_is_ident(toks[k - 1], "pub") || toks[k - 1] == TPunct(')'))
+          let vis = if is_pub { "pub" } else { "priv" }
+          let (name, callees, qual, dot, rts) = scan_fn_at(toks, k + 1)
+          if name.length() > 0 {
+            let short = last_segment(name)
+            if name.contains("::") && !contains_arr(method_names, short) {
+              method_names.push(short)
+            }
+            let no_tags : Array[String] = []
+            fns.push((name, short, 0, callees, qual, dot, rts, no_tags, vis))
+            // 跳到 body 之後，避免把內部的 `fn` 字面值當成新函式
+            match find_body_end(toks, k + 1) {
+              Some(e) => k = e
+              None => ()
+            }
+          }
+        }
       TIdent("pub") =>
         if depth == 0 {
           let mut j = k + 1
@@ -306,135 +504,13 @@ pub fn scan_mbt_file(src : String) -> FileScan {
                 _ => ()
               }
             }
-          } else if j < n && tok_is_ident(toks[j], "fn") {
-            let mut m = j + 1
-            // 跳過泛型參數 [T : ...]
-            if m < n && toks[m] == TPunct('[') {
-              while m < n && toks[m] != TPunct(']') {
-                m = m + 1
-              }
-              m = m + 1
-            }
-            let nb = StringBuilder()
-            let mut name = ""
-            while m < n {
-              match toks[m] {
-                TIdent(s) =>
-                  if g_is_keyword(s) {
-                    // 函式名不可能以關鍵字開頭；防呆
-                    if nb.to_string().length() == 0 {
-                      m = m + 1
-                      continue
-                    } else {
-                      // 型別/參數開始 ⇒ 名稱結束
-                      name = nb.to_string()
-                      break
-                    }
-                  } else {
-                    nb.write_string(s)
-                    m = m + 1
-                  }
-                TColonColon =>
-                  if nb.to_string().length() > 0 {
-                    nb.write_string("::")
-                    m = m + 1
-                  } else {
-                    m = m + 1
-                  }
-                _ => {
-                  name = nb.to_string()
-                  break
-                }
-              }
-            }
-            if name.length() == 0 {
-              k = k + 1
-              continue
-            }
-            // 找 body 起點
-            let mut b = m
-            let mut par = 0
-            while b < n {
-              match toks[b] {
-                TPunct('(') => par = par + 1
-                TPunct(')') => par = par - 1
-                TPunct('{') => if par <= 0 { break } else { b = b + 1 }
-                _ => ()
-              }
-              b = b + 1
-            }
-            // body 平衡：先遞增/遞減，歸零即為函式結尾
-            let mut d2 = 0
-            let mut e = b
-            while e < n {
-              match toks[e] {
-                TPunct('{') => d2 = d2 + 1
-                TPunct('}') => {
-                  d2 = d2 - 1
-                  if d2 == 0 {
-                    break
-                  }
-                }
-                _ => ()
-              }
-              e = e + 1
-            }
-            // 收集 body 內的呼叫
-            let callees : Array[String] = []
-            let qual : Array[String] = []
-            let rts : Array[String] = []
-            let short = last_segment(name)
-            let mut t = b + 1
-            while t < e && t < n {
-              match toks[t] {
-                TIdent(id) =>
-                  if t + 1 < n && toks[t + 1] == TPunct('(') {
-                    let prev_is_dot = t > b + 1 && toks[t - 1] == TPunct('.')
-                    let prev_is_cc = t > b + 1 && toks[t - 1] == TColonColon
-                    if prev_is_dot {
-                      // @rt.sym
-                      if t >= 3 && toks[t - 2] is TIdent(rts0) && rts0 == "rt" {
-                        match toks[t - 3] {
-                          TAt => rts.push(id)
-                          _ => ()
-                        }
-                      }
-                    } else if prev_is_cc {
-                      // Type::method( — 記錄 owner::name
-                      if t >= 2 {
-                        match toks[t - 2] {
-                          TIdent(owner) =>
-                            if !g_is_keyword(owner) {
-                              qual.push(owner + "::" + id)
-                            }
-                          _ => ()
-                        }
-                      }
-                    } else if id != short && !g_is_keyword(id) {
-                      if !contains_arr(callees, id) {
-                        callees.push(id)
-                      }
-                    }
-                  }
-                _ => ()
-              }
-              t = t + 1
-            }
-            // 行號：以 `pub` 記號的位元組偏移近似（token idx 不含註解，
-            // 這裡改用名稱全部出現位置的第二個近似：直接用 body 起點之前的
-            // token 數重算不可行，故記錄函式序章長度為 0 的行號近似）。
-            let line = 0
-            let no_tags : Array[String] = []
-            fns.push((name, short, line, callees, qual, rts, no_tags))
-            k = e + 1
-            continue
           }
         }
       _ => ()
     }
     k = k + 1
   }
-  { types, fns, }
+  { types, method_names, fns, }
 }
 
 ///|
@@ -498,6 +574,8 @@ pub fn jesc(s : String) -> String {
 pub(all) struct SymbolTable {
   free_names : @hashmap.HashMap[String, Array[String]]
   methods : @hashmap.HashMap[String, Array[String]]
+  /// 方法短名 → 全域 id 清單（`.method(` 解析用）
+  meth_by_short : @hashmap.HashMap[String, Array[String]]
   types : Array[String]
 }
 
@@ -509,6 +587,8 @@ pub fn build_symbol_table(
 ) -> SymbolTable {
   let free : @hashmap.HashMap[String, Array[String]] = @hashmap.HashMap([])
   let methods : @hashmap.HashMap[String, Array[String]] = @hashmap.HashMap([])
+  // 方法短名 → 全域 `file::Type::method` id 清單（供 `.method(` 解析）
+  let meth_by_short : @hashmap.HashMap[String, Array[String]] = @hashmap.HashMap([])
   let types : Array[String] = []
   for i = 0; i < scans.length(); i = i + 1 {
     let f = files[i]
@@ -519,7 +599,19 @@ pub fn build_symbol_table(
       }
     }
     for row in scan.fns {
-      let (name, _short, _line, _c, _q, _r, _tg) = row
+      let (name, sh, _line, _c, _q, _d, _r, _tg, _v) = row
+      if name.contains("::") {
+        let cur = match meth_by_short.get(sh) {
+          Some(v) => v
+          None => []
+        }
+        let nxt2 : Array[String] = []
+        for x in cur {
+          nxt2.push(x)
+        }
+        nxt2.push(f + "::" + name)
+        meth_by_short.set(sh, nxt2)
+      }
       if name.contains("::") {
         let ids = match methods.get(name) {
           Some(v) => v
@@ -547,7 +639,7 @@ pub fn build_symbol_table(
       }
     }
   }
-  { free_names: free, methods, types, }
+  { free_names: free, methods, meth_by_short, types, }
 }
 
 ///|
@@ -562,24 +654,76 @@ pub fn resolve_qualified(
   caller_file : String,
   qual : String,
 ) -> Array[String] {
+  // 精確路徑：`Type::method` 兩段都對得上，且定義在呼叫方檔案內。
   let idx = qual.find("::")
   match idx {
     Some(i) => {
       let owner = qual[0:i].to_owned()
-      if !contains_arr(st.types, owner) {
-        return []
+      let short = last_segment(qual)
+      let out : Array[String] = []
+      if contains_arr(st.types, owner) {
+        let ids = match method_index.get(qual) {
+          Some(v) => v
+          None => []
+        }
+        for id in ids {
+          if id.has_prefix(caller_file + "::") {
+            out.push(id)
+          }
+        }
       }
-      let ids = match method_index.get(qual) {
+      // 建構子／靜態方法 `Type::new(`：函式名就是 `Type::new`，符號表裡
+      // 是以 `Type::new::` 的**方法**形式登記（`fn Type::new(...)`），
+      // 上面兩條路徑都吃不到，故直接查 `meth_by_short` 的 owner 形式。
+      if out.length() > 0 {
+        return out
+      }
+      if short == "new" {
+        let ctor = match st.meth_by_short.get(short) {
+          Some(v) => v
+          None => []
+        }
+        for id in ctor {
+          if id.has_suffix("::" + qual) {
+            out.push(id)
+          }
+        }
+        if out.length() > 0 {
+          return out
+        }
+      }
+      // 退一步：只用方法短名解析（型別可能在別的檔案宣告、或經 `@pkg::Type`
+      // 匯入）。同樣只接受**唯一**或**同檔**的候選，歧義一律不配。
+      let pool_all = match st.meth_by_short.get(short) {
         Some(v) => v
         None => []
       }
-      let out : Array[String] = []
-      for id in ids {
-        if id.has_prefix(caller_file + "::") {
-          out.push(id)
+      // 型別不符不算未解析：`P::f` 一定不是 `Q::f`。先用 owner 過濾，
+      // 讓「多檔同名方法」變成可判定（先前一律當歧義丟掉）。
+      let pool : Array[String] = []
+      for id in pool_all {
+        if id.contains("::" + qual + "::") || id.has_suffix("::" + qual) {
+          pool.push(id)
         }
       }
-      out
+      if pool.length() == 0 {
+        for id in pool_all {
+          pool.push(id)
+        }
+      }
+      let samefile : Array[String] = []
+      for id in pool {
+        if id.has_prefix(caller_file + "::") {
+          samefile.push(id)
+        }
+      }
+      if samefile.length() > 0 {
+        return samefile
+      }
+      if pool.length() == 1 {
+        return pool
+      }
+      []
     }
     None => []
   }
@@ -594,8 +738,8 @@ pub fn repo_files() -> Array[String] {
     "moon.mod", "moon.pkg", "moon.work", ".gitmodules", ".gitignore", ".gitattributes",
     "LICENSE", "pkg.generated.mbti", "mbt/moon.pkg", "mbt/pkg.generated.mbti",
     // L1
-     "proof/spec.mbtp", "proof/arith.mbt", "proof/numeric.mbt", "proof/search.mbt",
-    "proof/proof_wbtest.mbt", "proof/moon.pkg", "proof/pkg.generated.mbti", "mbt/r_proof13.mbt",
+    "mbt/r_proof13_core.mbtp", "mbt/r_proof13_core_arith.mbt",
+    "mbt/r_proof13_core_numeric.mbt", "mbt/r_proof13_core_search.mbt", "mbt/r_proof13.mbt",
     // L2
      "mbt/r_core.mbt", "mbt/r_rat12.mbt", "mbt/r_iv12.mbt", "mbt/r_linalg10.mbt",
     "mbt/r_resultant14.mbt", "mbt/r_ipm14.mbt", "mbt/r_rho14.mbt", "mbt/r_mdtable.mbt",
@@ -642,7 +786,7 @@ pub fn repo_files() -> Array[String] {
     // L8e（含 Phase 1 新增 gen_agent / agent_model / concepts_data 與 sha256 套件）
      "tools/gen_docs.mbt", "tools/gen_agent.mbt", "tools/agent_model.mbt", "tools/concepts_data.mbt",
     "tools/requirements_data.mbt", "tools/moon.pkg", "tools/pkg.generated.mbti",
-    "tools/gen_weights.mbt", "sha256/sha256.mbt", "sha256/moon.pkg", "toml/toml.mbt",
+    "tools/gen_weights_core.mbt", "tools/gen_weights_out.mbt", "sha256/sha256.mbt", "sha256/moon.pkg", "toml/toml.mbt",
     "toml/moon.pkg",
     // L8f 敘事記憶
      "AGENTS.md", "README.mbt.md", "docs/auto_report.md", "docs/functions.md", "docs/requirements.md",
@@ -727,7 +871,7 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
             }
             if owner < scans[i].fns.length() {
               let row = scans[i].fns[owner]
-              let (rn, rs, rl, rc, rq, rr, rtg) = row
+              let (rn, rs, rl, rc, rq, rd, rr, rtg, rv) = row
               let end = match src[at + 5:].to_owned().find("]") {
                 Some(e) => at + 5 + e
                 None => src.length()
@@ -738,7 +882,7 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
                   rtg.push(t0)
                 }
               }
-              scans[i].fns[owner] = (rn, rs, rl, rc, rq, rr, rtg)
+              scans[i].fns[owner] = (rn, rs, rl, rc, rq, rd, rr, rtg, rv)
             }
             tp = at + 6
           }
@@ -749,6 +893,7 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
   }
   // 測試檔：`mbt/<stem>_wbtest.mbt` → `mbt/<stem>.mbt`（tested_by 邊）
   let test_map : @hashmap.HashMap[String, Array[String]] = @hashmap.HashMap([])
+  let test_scans : Array[(String, FileScan)] = []
   for t in @fs.read_dir("mbt") {
     if t.has_suffix("_wbtest.mbt") {
       let stem = t[0:t.length() - 11].to_owned()
@@ -759,9 +904,21 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
       }
       cur.push("mbt/" + t)
       test_map.set(target, cur)
+      // 測試檔本身也要掃描：`tested_by` 邊必須是「真的被這支測試呼叫」，
+      // 若只憑檔名對應，同檔 1,600 個函式會被一起標成已測（旗標退化成常數）。
+      test_scans.push(("mbt/" + t, scan_mbt_file(@fs.read_file_to_string("mbt/" + t))))
     }
   }
   let st = build_symbol_table(paths, scans)
+  // 測試檔中「被呼叫到的符號」集合（短名 + 全名），供 tested_by 判定。
+  let test_callees : Array[String] = []
+  for (tpath, _ts) in test_scans {
+    for c in scan_call_names_mbt(@fs.read_file_to_string(tpath)) {
+      if !contains_arr(test_callees, c) {
+        test_callees.push(c)
+      }
+    }
+  }
   // 逐函式解析
   let mut total_fns = 0
   let mut edge_pairs = 0
@@ -769,6 +926,12 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
   let mut strict_pairs = 0
   let mut strict_calls = 0
   let mut unresolved = 0
+  let mut core_method_calls = 0
+  let mut unres_dot = 0
+  let mut ctor_calls = 0
+  let mut core_static_calls = 0
+  let mut unres_qual = 0
+  let mut unres_free = 0
   let mut rt_calls = 0
   let mut qualified_pairs = 0
   let mut edge_uses_rt = 0
@@ -791,7 +954,7 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
     let (layer, role) = classify_file("mbt/" + f)
     ignore(role)
     for row in scans[i].fns {
-      let (name, _short, _line, callees, quals, rts, req_tags) = row
+      let (name, _short, _line, callees, quals, dots, rts, req_tags, vis) = row
       let id = "mbt/" + f + "::" + name
       total_fns = total_fns + 1
       // 解析 callees
@@ -803,6 +966,7 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
               targets.push(ids[0])
             } else {
               unresolved = unresolved + 1
+              unres_free = unres_free + 1
             }
           None => ()
         }
@@ -810,12 +974,71 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
       for q in quals {
         let rs = resolve_qualified(st, st.methods, "mbt/" + f, q)
         if rs.length() == 0 {
-          unresolved = unresolved + 1
+          // 區分「建構子應用」（`Ctl::CForall(x)`、`B4::to_k3`）與真正未解析：
+          // owner 是本專案宣告的型別 ⇒ 它是 enum 變體／型別相關名字，不是呼叫邊。
+          let owner = match q.find("::") {
+            Some(i) => q[0:i].to_owned()
+            None => ""
+          }
+          if owner.length() > 0 && contains_arr(st.types, owner) {
+            ctor_calls = ctor_calls + 1
+          } else if owner.length() > 0 {
+            // `Array::make`、`BigInt::from_int`：owner 是 core 型別，屬於外部
+            // API 的靜態呼叫，與 std 方法呼叫同級，不計入本 repo 圖債務。
+            core_static_calls = core_static_calls + 1
+          } else {
+            unresolved = unresolved + 1
+            unres_qual = unres_qual + 1
+          }
         } else {
           qualified_pairs = qualified_pairs + rs.length()
         }
         for r in rs {
           targets.push(r)
+        }
+      }
+      // `.method(` 呼叫：以「方法短名」在**本檔已宣告的方法**裡解析；
+      // 本檔沒有才退到全域唯一方法名（唯一性保證：歧義即不解析）。
+      for d in dots {
+        let samefile : Array[String] = []
+        match st.meth_by_short.get(d) {
+          Some(ids) =>
+            for id in ids {
+              if id.has_prefix("mbt/" + f + "::") {
+                samefile.push(id)
+              }
+            }
+          None => ()
+        }
+        let pool = if samefile.length() > 0 {
+          samefile
+        } else {
+          match st.meth_by_short.get(d) {
+            Some(ids) => ids
+            None => []
+          }
+        }
+        if pool.length() == 0 {
+          // 本專案沒有任何同名方法 ⇒ 這是 core/std 的方法（`.length()`、
+          // `.to_string()`…），屬於**外部 API**、不是本 repo 的圖債務。
+          // 分開記帳，避免把 1,000+ 個 std 呼叫算成自己的未解析邊。
+          core_method_calls = core_method_calls + 1
+        } else if pool.length() == 1 {
+          targets.push(pool[0])
+        } else {
+          // 多個同名方法且不同檔 ⇒ 以 caller 檔案內的為優先，否則記未解析
+          let in_file : Array[String] = []
+          for id in pool {
+            if id.has_prefix("mbt/" + f + "::") {
+              in_file.push(id)
+            }
+          }
+          if in_file.length() >= 1 {
+            targets.push(in_file[0])
+          } else {
+            unresolved = unresolved + 1
+            unres_dot = unres_dot + 1
+          }
         }
       }
       let nrt = rts.length()
@@ -838,6 +1061,8 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
         jesc("mbt/" + f) +
         "\",\"layer\":\"" +
         layer +
+        "\",\"vis\":\"" +
+        vis +
         "\",\"rt_calls\":" +
         nrt.to_string() +
         ",\"callees\":[",
@@ -913,8 +1138,31 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
           "}",
         )
       }
-      // tested_by 邊：fn → 其白箱測試檔（Phase 1「測試歸屬」）。
+      // tested_by 邊：**函式級**「被哪個白箱測試檔直接呼叫」。
+      // 原本寫成「fn 所屬檔案有對應 _wbtest 檔就算被測」，於是同檔 1,600 個
+      // 函式全被標成 tested_by，這個旗標就等於常數、什麼都沒測到。
+      // 改成：只有當某個 _wbtest.mbt 的呼叫邊真的指向這個 fn 時才連邊。
+      let tested_files : Array[String] = []
+      // 「這個函式本身被 wbtest 直接呼叫」才算 tested_by。
+      let called_by_test = contains_arr(test_callees, _short) ||
+        contains_arr(test_callees, name)
       match test_map.get("mbt/" + f) {
+        Some(ts) => {
+          if called_by_test {
+            for tfile in ts {
+              if !contains_arr(tested_files, tfile) {
+                tested_files.push(tfile)
+              }
+            }
+          }
+        }
+        None => ()
+      }
+      match (if tested_files.length() > 0 {
+        Some(tested_files)
+      } else {
+        None
+      }) {
         Some(ts) =>
           for tfile in ts {
             if has_edge {
@@ -1184,6 +1432,16 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
     "  \"call_edges_strict\": " + strict_pairs.to_string() + ",\n",
   )
   stats.write_string("  \"unresolved_poly\": " + unresolved.to_string() + ",\n")
+  stats.write_string(
+    "  \"core_method_calls\": " + core_method_calls.to_string() + ",\n",
+  )
+  stats.write_string("  \"unres_dot\": " + unres_dot.to_string() + ",\n")
+  stats.write_string("  \"ctor_calls\": " + ctor_calls.to_string() + ",\n")
+  stats.write_string(
+    "  \"core_static_calls\": " + core_static_calls.to_string() + ",\n",
+  )
+  stats.write_string("  \"unres_qual\": " + unres_qual.to_string() + ",\n")
+  stats.write_string("  \"unres_free\": " + unres_free.to_string() + ",\n")
   stats.write_string("  \"rt_calls\": " + rt_calls.to_string() + ",\n")
   stats.write_string(
     "  \"rt_symbols\": " + rt_syms.length().to_string() + ",\n",
@@ -1333,16 +1591,12 @@ pub fn agent_kb_check() -> (Bool, String) raise @fs.IOError {
   }
   // 函式計數：以 mbt 內實際掃描為準
   let dir = @fs.read_dir("mbt")
+  // 節點數 = 公有 + 私有函式（第十八輪起私有函式也進圖，死碼才有意義）。
+  // 直接複用產生 kb 的同一支掃描器，避免兩套規則漂移。
   let mut pub_fns = 0
   for f in dir {
     if f.has_suffix(".mbt") && !f.has_suffix("_wbtest.mbt") {
-      let src = @fs.read_file_to_string("mbt/" + f)
-      let toks = tokenize_mbt(src)
-      for t = 0; t + 1 < toks.length(); t = t + 1 {
-        if toks[t] == TIdent("pub") && toks[t + 1] == TIdent("fn") {
-          pub_fns = pub_fns + 1
-        }
-      }
+      pub_fns = pub_fns + scan_mbt_file(@fs.read_file_to_string("mbt/" + f)).fns.length()
     }
   }
   let stats = @fs.read_file_to_string("agent/graph_stats.json")

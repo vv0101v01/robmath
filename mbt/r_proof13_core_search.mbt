@@ -1,6 +1,10 @@
 ///|
-/// 第 13 輪：已驗證搜尋（binary search）與陣列最大值。
+/// 已驗證搜尋：第 13 輪證明契約（原 `proof/search.mbt`，第 18 輪遷入 `mbt/`）。
 ///
+/// 每個函式都是「真正的 MoonBit 迴圈 + 契約 + 不變量」，由 `moon prove`
+/// 降階到 WhyML、再交 Z3/CVC5 全量詞消解；`moon test` 也會實際執行並斷言。
+/// 契約 predicate 見 `r_proof13_core.mbt`（同一套件，可跨檔引用）。
+
 /// 兩者都是「真實可跑」的函式：`moon test` 會執行、`moon prove` 會對
 /// `proof_require` / `proof_ensure` / `proof_invariant` 出題。
 
