@@ -2,8 +2,8 @@
 /// RoB-Math 命令列介面
 ///
 /// 用法： `moon run robmath/cli -- <子命令>`
-///   report   完整 Markdown 報告（預設，含 137 個名詞）
-///   req      137 個數學名詞的需求總表
+///   report   完整 Markdown 報告（預設，含 151 個名詞）
+///   req      151 個數學名詞的需求總表
 ///   theorems 全部定理與裕度
 ///   logic    K₃ / Ł₃ / B₄ 邏輯表
 ///   entropy  熵與資訊不等式掃描
@@ -42,6 +42,9 @@
 ///   proof-status 第十三輪證明的雜湊綁定狀態（BoundToSource / StaleHash / UnverifiedCache）
 ///   round14  第十四輪五條路線（靜態分析器／結式／不變量迴圈／ℚ[ε] 代數／內點法）
 ///   report14 第十四輪報告（U1–U6 逐條對照與 trusted surface）
+///   round16  名詞 138–151：第十六輪 14 個案例
+///   report16 第十六輪報告（權重空間的偏微分、幾何與隨機分析）
+///   timing   多功效計時器自檢（真實時鐘／虛擬時鐘、統計、自適應量測）並量測代表核心
 ///   round15 第十五輪六條案例
 ///   report15 第十五輪報告（U1–U6 與效能）
 ///   sdp-export <0..5> 匯出內建 SOS 問題
@@ -331,11 +334,15 @@ async fn main {
         println(item.0 + " " + item.1.line())
       }
     "report15" => println(@mbt.render_report15())
-    "round16" =>
+    "round16" => {
       for item in @mbt.round16_methods() {
         println(item.0 + " " + item.1.line())
       }
-    "report16" => println(@mbt.render_report16())
+      for item in @mbt.round16_examples(rf) {
+        println(item.0 + " " + item.1.line())
+      }
+    }
+    "report16" => println(@mbt.render_report16(binding))
     "sdp-export" => {
       // 用法：sdp-export <序號>  -> 印出問題 JSON（交 tools/clarabel_solve.py）
       let idx = parse_int_arg(args, 2)
@@ -536,14 +543,72 @@ async fn main {
     "pareto" => println(@mbt.table_pareto(8).render())
     "feasible" => println(@mbt.table_feasibility(rf).render())
     "suite" => {
+      let clock = @mbt.timer16_new()
+      @mbt.timer16_start(clock)
       let (pass, total) = @mbt.suite_stats(rf, binding)
-      println("定理套件：" + pass.to_string() + " / " + total.to_string())
+      @mbt.timer16_stop(clock)
+      println(
+        "定理套件：" +
+        pass.to_string() +
+        " / " +
+        total.to_string() +
+        "（實測 " +
+        @mbt.timer16_fmt_ns(@mbt.timer16_elapsed_ns(clock)) +
+        "）",
+      )
+    }
+    "timing" => {
+      // 計時器自檢 + 對代表核心的自適應重複量測（每次操作時間）
+      let cert = @mbt.timer_cert16()
+      println("計時器自檢 " + cert.line())
+      let bench = @mbt.timer16_new()
+      ignore(
+        @mbt.timer16_bench(bench, "ck16_apply(4 taps)", 3UL, 24, fn() {
+          let kern = @mbt.ck16_make([0.5, 0.25, 0.125, 0.0625]).unwrap()
+          @mbt.ck16_apply(kern, [1.0, 2.0, 3.0, 4.0]) |> ignore
+        }),
+      )
+      ignore(
+        @mbt.timer16_bench(bench, "graphlap16(5x5)", 3UL, 24, fn() {
+          let data : Array[Double] = [
+            0.0, 0.25, 0.25, 0.25, 0.25, 0.25, 0.0, 0.25, 0.25, 0.25, 0.25, 0.25,
+            0.0, 0.25, 0.25, 0.25, 0.25, 0.25, 0.0, 0.25, 0.25, 0.25, 0.25, 0.25,
+            0.0,
+          ]
+          let w = @rt.Mat::new(5, 5, data).unwrap()
+          @mbt.graphlap16(w) |> ignore
+        }),
+      )
+      ignore(
+        @mbt.timer16_bench(bench, "rf16_interp(d=8)", 3UL, 24, fn() {
+          @mbt.rf16_interp(
+            [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+            [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+            0.5,
+          )
+          |> ignore
+        }),
+      )
+      ignore(
+        @mbt.timer16_bench(bench, "score16_score", 3UL, 24, fn() {
+          let sc = @mbt.score16_make(0.3, 0.8, 1.3).unwrap()
+          @mbt.score16_score(sc, 0.5, 0.7) |> ignore
+        }),
+      )
+      ignore(
+        @mbt.timer16_bench(bench, "ft16_simulate_forward(64x64)", 3UL, 24, fn() {
+          let ft = @mbt.ft16_make(1.0, 1.0, 1.0, 1.0).unwrap()
+          @mbt.ft16_simulate_forward(ft, 64, 64, 7UL) |> ignore
+        }),
+      )
+      println(@mbt.timer16_report_md(bench))
+      println(@mbt.timer16_json(bench))
     }
     other =>
       println(
         "未知子命令：" +
         other +
-        "（可用：report report4 report5 report6 report7 report8 report10 report11 report12 report13 report14 report15 report16 arch5 round6 round7 round8 round9 round10 round11 round12 round13 round14 round15 round16 req theorems logic entropy info16 lyap19 cbf22 hinf25 temp28 zono31 reach34 inv37 lip40 risk43 causal49 limits4 bb bb5 kernel reach pareto feasible suite）",
+        "（可用：report report4 report5 report6 report7 report8 report10 report11 report12 report13 report14 report15 report16 arch5 round6 round7 round8 round9 round10 round11 round12 round13 round14 round15 round16 req theorems logic entropy info16 lyap19 cbf22 hinf25 temp28 zono31 reach34 inv37 lip40 risk43 causal49 limits4 bb bb5 kernel reach pareto feasible suite timing）",
       )
   }
 }

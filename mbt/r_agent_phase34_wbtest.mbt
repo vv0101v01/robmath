@@ -8,11 +8,11 @@
 // ============ Phase 3：動作空間（wb3，8 條）============
 
 test "wb3_registry_counts" {
-  // 109 Tier-1 + 15 巨集 + 6 元動作 = 130；巨集/元動作不得混入 Tier-1
-  assert_eq(domain_actions().length(), 109)
+  // 123 Tier-1 + 15 巨集 + 6 元動作 = 144；巨集/元動作不得混入 Tier-1
+  assert_eq(domain_actions().length(), 123)
   assert_eq(macro_actions().length(), 15)
   assert_eq(meta_actions().length(), 6)
-  assert_eq(all_actions().length(), 130)
+  assert_eq(all_actions().length(), 144)
   for a in macro_actions() {
     assert_true(a.kind == Macro && a.sub_actions.length() >= 2)
   }
@@ -24,12 +24,12 @@ test "wb3_registry_counts" {
 
 ///|
 test "wb3_full_concept_reachability" {
-  // 150/150 名詞皆可達；每個域的 Tier-1 動作都非空；每個動作至少綁 0 個名詞
+  // 151/151 名詞皆可達；每個域的 Tier-1 動作都非空；每個動作至少綁 0 個名詞
   let specs = all_actions()
   assert_eq(reachability_percent(specs), 100)
   assert_eq(uncovered_concepts(specs).length(), 0)
   let cov = concept_coverage(specs)
-  assert_eq(cov.length(), 150)
+  assert_eq(cov.length(), 151)
   for d in domain_ids() {
     if d != "meta" {
       assert_true(actions_in_domain(specs, d).length() > 0)
@@ -37,7 +37,7 @@ test "wb3_full_concept_reachability" {
   }
   // `pipe.full_regression` 屬 meta 域（巨集），故 meta 域動作數 = 6 元 + 1 巨集
   assert_eq(actions_in_domain(specs, "meta").length(), 7)
-  // 名詞 01–150 全部出現在某個動作的 concept_ids 中（ID 長度 2 或 3）
+  // 名詞 01–151 全部出現在某個動作的 concept_ids 中（ID 長度 2 或 3）
   for (cid, hits) in cov {
     assert_true(hits.length() >= 1)
     assert_true(cid.length() == 2 || cid.length() == 3)
@@ -75,11 +75,11 @@ test "wb3_action_ids_unique_and_domained" {
 
 ///|
 test "wb3_all_actions_execute" {
-  // 109/109 Tier-1 真的跑成功（不是空殼）
+  // 123/123 Tier-1 真的跑成功（不是空殼）
   let rf = @rt.RegFile16::new()
   let (n, ok, failed) = run_all_tier1(all_actions(), rf)
-  assert_eq(n, 109)
-  assert_eq(ok, 109)
+  assert_eq(n, 123)
+  assert_eq(ok, 123)
   assert_eq(failed.length(), 0)
   // 15/15 巨集也成立
   let mut macro_ok = 0

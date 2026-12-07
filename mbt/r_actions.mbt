@@ -12,7 +12,7 @@
 /// 生成 `agent/actions.json` 在 `tools/gen_actions.mbt`。
 ///
 /// 硬性契約（規劃書 §7 Phase 3）：
-/// 1. 150/150 名詞可達（每個名詞至少被一個 Tier-1 動作的 `concept_ids` 覆蓋）；
+/// 1. 151/151 名詞可達（每個名詞至少被一個 Tier-1 動作的 `concept_ids` 覆蓋）；
 /// 2. 每個動作明示 `tier`（最高可宣稱證據）、`domain`、`cost_ms`；
 /// 3. 動作**決定性**：相同輸入必得相同 `WeightedCert`；
 /// 4. 失敗必附反例／unknown：動作永不「硬猜」。
@@ -55,7 +55,7 @@ pub(all) struct ActionSpec {
   /// 實際呼叫的憑證函式名稱（`Theorems`/`TheoremRf` 用；
   /// 其餘為空）
   fn_name : String
-  /// 覆蓋的名詞 ID（"01".."150"）
+  /// 覆蓋的名詞 ID（"01".."151"）
   concept_ids : Array[String]
   /// 對應的 CLI 子命令（若動作是對既有 CLI 的包裝）
   cli : String
@@ -1628,6 +1628,203 @@ pub fn domain_actions() -> Array[ActionSpec] {
       cost_ms: 2,
       sub_actions: [],
     },
+    // ===== 第十六輪名詞（138–151）：權重空間的偏微分、幾何與隨機分析 =====
+    {
+      id: "ctl.adr16",
+      domain: "control",
+      layer: "L6",
+      title: "權重空間擴散—平流—反應",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "wadr_positivity_cert16",
+      concept_ids: ["138"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "ic.sinkhorn16",
+      domain: "info_causal",
+      layer: "L6",
+      title: "熵正則最優傳輸與 Sinkhorn",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "sinkhorn_entropic_cert16",
+      concept_ids: ["139"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "ic.causalkernel16",
+      domain: "info_causal",
+      layer: "L6",
+      title: "因果核與記憶濾波",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "ck_young_cert16",
+      concept_ids: ["140"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "ic.sheaf16",
+      domain: "info_causal",
+      layer: "L6",
+      title: "動態層黏合與障礙",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "sheaf_glue_cert16",
+      concept_ids: ["141"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "ic.martingale16",
+      domain: "info_causal",
+      layer: "L6",
+      title: "鞅與因果 OT 計劃",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "mart_cost_cert16",
+      concept_ids: ["142"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "ctl.graphlap16",
+      domain: "control",
+      layer: "L6",
+      title: "動態圖拉普拉斯",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "lap_energy_cert16",
+      concept_ids: ["143"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "nn.resop16",
+      domain: "neural_merge",
+      layer: "L6",
+      title: "解析度不變算子",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "res_semigroup_cert16",
+      concept_ids: ["144"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "nn.ctg16",
+      domain: "neural_merge",
+      layer: "L6",
+      title: "連續時間圖與權重流",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "ctg_modal_cert16",
+      concept_ids: ["145"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "nn.stsep16",
+      domain: "neural_merge",
+      layer: "L6",
+      title: "時空分離算子的交換性",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "stsep_commute_cert16",
+      concept_ids: ["146"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "nn.spike16",
+      domain: "neural_merge",
+      layer: "L6",
+      title: "事件與尖峰驅動計算",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "spike_order_cert16",
+      concept_ids: ["147"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "nn.flowmatch16",
+      domain: "neural_merge",
+      layer: "L6",
+      title: "流匹配與整流流",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "rf_straight_cert16",
+      concept_ids: ["148"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "nn.homo16",
+      domain: "neural_merge",
+      layer: "L6",
+      title: "多尺度均質化與慢快分離",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "homo_harmonic_cert16",
+      concept_ids: ["149"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "nn.score16",
+      domain: "neural_merge",
+      layer: "L6",
+      title: "得分式擴散與機率流",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "score_tweedie_cert16",
+      concept_ids: ["150"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
+    {
+      id: "ic.fluct16",
+      domain: "info_causal",
+      layer: "L6",
+      title: "隨機熱力學漲落定理",
+      signature: "()",
+      tier: E1BoundedTest,
+      kind: Theorems,
+      fn_name: "ft_jarzynski_cert16",
+      concept_ids: ["151"],
+      cli: "round16",
+      cost_ms: 3,
+      sub_actions: [],
+    },
   ]
 }
 
@@ -1946,7 +2143,7 @@ pub fn meta_actions() -> Array[ActionSpec] {
       id: "meta.suite_status",
       domain: "meta",
       layer: "L8",
-      title: "套件狀態（260 定理 + 16 契約）",
+      title: "套件狀態（274 定理 + 16 契約）",
       signature: "()",
       tier: E1BoundedTest,
       kind: Meta,
@@ -1972,7 +2169,7 @@ pub fn concept_coverage(
   specs : Array[ActionSpec],
 ) -> Array[(String, Array[String])] {
   let out : Array[(String, Array[String])] = []
-  for i = 1; i <= 150; i = i + 1 {
+  for i = 1; i <= 151; i = i + 1 {
     let cid = if i < 10 { "0" + i.to_string() } else { i.to_string() }
     let hits : Array[String] = []
     for a in specs {
@@ -1986,7 +2183,7 @@ pub fn concept_coverage(
 }
 
 ///|
-/// 硬門檻：150 個名詞的可達率（百分比，整數）。
+/// 硬門檻：151 個名詞的可達率（百分比，整數）。
 pub fn reachability_percent(specs : Array[ActionSpec]) -> Int32 {
   let cov = concept_coverage(specs)
   let mut n = 0
@@ -2056,10 +2253,10 @@ fn contains_id(a : Array[String], x : String) -> Bool {
 }
 
 ///|
-/// 名詞總數（150，由 `tools/concepts_data.mbt` 與 `tools/requirements_data.mbt` 同源釘死）。
+/// 名詞總數（151，由 `tools/concepts_data.mbt` 釘死）。
 /// Phase 3 的閘門要求可達性 = 100%，故此值即 `concept_coverage()` 的分母。
 pub fn concept_total() -> Int32 {
-  150
+  151
 }
 
 ///|

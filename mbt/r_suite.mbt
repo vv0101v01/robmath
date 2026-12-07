@@ -78,6 +78,20 @@ pub fn extension_items(
   for x in round14_methods() {
     out.push(x)
   }
+  for x in round16_examples(rf) {
+    out.push(x)
+  }
+  // 合併（keep-both）：r_wflow16/r_tscale16/r_deep16 實作族的 65 條憑證
+  //（13 條方法 M25–M37＋37 條動力學＋15 條深度定理）。
+  for x in round16_methods() {
+    out.push(x)
+  }
+  for x in round16_all_certs() {
+    out.push(x)
+  }
+  for x in round16_deep_certs() {
+    out.push(x)
+  }
   // 第十三輪：proof_items13 轉成 (name, Cert) 統一記帳；
   // 未綁定時 proved=false ⇒ Cert::fail ⇒ 不計通過（誠實計數）。
   for item in proof_items13(binding) {

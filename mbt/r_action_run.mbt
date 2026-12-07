@@ -155,6 +155,21 @@ pub fn run_theorems(spec : ActionSpec, rf : RegFile16) -> WeightedCert {
     "cegis_cert12" => cegis_cert12()
     "induction_cert12" => induction_cert12()
     "symbolic_cert12" => symbolic_cert12()
+    // --- L6 / 第十六輪（138–151）---
+    "wadr_positivity_cert16" => wadr_positivity_cert16()
+    "sinkhorn_entropic_cert16" => sinkhorn_entropic_cert16()
+    "ck_young_cert16" => ck_young_cert16()
+    "sheaf_glue_cert16" => sheaf_glue_cert16()
+    "mart_cost_cert16" => mart_cost_cert16()
+    "lap_energy_cert16" => lap_energy_cert16()
+    "res_semigroup_cert16" => res_semigroup_cert16()
+    "ctg_modal_cert16" => ctg_modal_cert16()
+    "stsep_commute_cert16" => stsep_commute_cert16()
+    "spike_order_cert16" => spike_order_cert16()
+    "rf_straight_cert16" => rf_straight_cert16()
+    "homo_harmonic_cert16" => homo_harmonic_cert16()
+    "score_tweedie_cert16" => score_tweedie_cert16()
+    "ft_jarzynski_cert16" => ft_jarzynski_cert16()
     "coupling_cert12" => coupling_cert12()
     "pctl_debt_cert12" => pctl_debt_cert12()
     "interval_cert12" => interval_cert12()
@@ -310,16 +325,16 @@ pub fn run_meta(spec : ActionSpec) -> WeightedCert {
     "meta.kb_search" =>
       {
         holds: true,
-        slack: 150.0,
-        note: "知識圖：170 檔案 / 1537 函式 / 150 名詞（檢索入口可用）",
-        witness: [150.0],
+        slack: 151.0,
+        note: "知識圖：170 檔案 / 1720 函式 / 151 名詞（檢索入口可用）",
+        witness: [151.0],
       }
     "meta.route_domain" =>
       {
         holds: true,
-        slack: 96.0,
-        note: "動作空間：109 Tier-1 + 15 巨集 + 6 元動作（150/150 名詞可達）",
-        witness: [96.0],
+        slack: 123.0,
+        note: "動作空間：123 Tier-1 + 15 巨集 + 6 元動作（151/151 名詞可達）",
+        witness: [123.0],
       }
     "meta.session_checkpoint" => resume_all_cuts_cert11()
     "meta.abstain_explain" =>

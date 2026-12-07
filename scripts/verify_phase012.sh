@@ -38,7 +38,7 @@ step "agent-weights --check（硬斷言）" moon run cli -- agent-weights --chec
 
 # 一般測試（wasm only）
 step "moon test --target wasm"        moon test --target wasm
-step "定理套件 260/260"               moon run cli -- suite
+step "定理套件 274/274"               moon run cli -- suite
 
 echo
 if [ "$fail" -eq 0 ]; then

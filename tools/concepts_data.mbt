@@ -1,15 +1,15 @@
 ///|
-/// 137 個數學名詞的分層屬性（單一資料源）。
+/// 151 個數學名詞的分層屬性（單一資料源）。
 ///
 /// 欄位語義：
-/// - `id`：名詞編號（"01".."137"），與 `tools/requirements_data.mbt` 同源；
+/// - `id`：名詞編號（"01".."151"），與 `tools/requirements_data.mbt` 同源；
 /// - `term`：數學名詞（與需求表一致）；
 /// - `layer`：所屬分層（L3–L7；名詞全數位於領域層與治理層）；
 /// - `category`：18 個細分類之一（`logic`/`control`/`reachability`/…）；
 /// - `impl`：主實作模組（`mbt/*.mbt`），由生成器與檔案清單對帳；
 /// - `default_tier`：預設證據等級（E1–E3；可被第 12/14 輪模組升級）。
 ///
-/// 來源：規劃書 v2.0 附錄 A（137 名詞速查總表），逐條與倉庫現況核對。
+/// 來源：規劃書 v2.0 附錄 A（137 名詞速查總表）＋第十六輪新增名詞 138–151，逐條與倉庫現況核對。
 pub fn concept_meta() -> Array[ConceptMeta] {
   let rows : Array[ConceptMeta] = [
     {
@@ -1112,104 +1112,112 @@ pub fn concept_meta() -> Array[ConceptMeta] {
       id: "138",
       term: "權重空間擴散—平流—反應方程",
       layer: "L6",
-      category: "neural_flow",
-      impl_file: "r_wflow16.mbt",
+      category: "continuity",
+      impl_file: "r_wflow16.mbt、r_wadr16.mbt",
       default_tier: "E1",
     },
     {
       id: "139",
-      term: "瓦瑟斯坦權重測度流",
+      term: "熵正則 OT·Sinkhorn 與瓦瑟斯坦權重測度流",
       layer: "L6",
-      category: "neural_flow",
-      impl_file: "r_wflow16.mbt",
+      category: "optimization",
+      impl_file: "r_wflow16.mbt、r_wadr16.mbt",
       default_tier: "E1",
     },
     {
       id: "140",
-      term: "時間卷積權重核與記憶濾波",
+      term: "因果核·時間卷積權重核與記憶濾波",
       layer: "L6",
-      category: "neural_flow",
-      impl_file: "r_wflow16.mbt",
+      category: "information",
+      impl_file: "r_wflow16.mbt、r_wmem16.mbt",
       default_tier: "E1",
     },
     {
       id: "141",
-      term: "動力層與演化膠合",
+      term: "動態層黏合與動力系統演化膠合",
       layer: "L6",
-      category: "neural_flow",
-      impl_file: "r_wflow16.mbt",
+      category: "type",
+      impl_file: "r_wflow16.mbt、r_wmem16.mbt",
       default_tier: "E1",
     },
     {
       id: "142",
-      term: "鞅與因果最佳傳輸計畫",
-      layer: "L5",
+      term: "鞅與因果最佳傳輸計畫（Strassen）",
+      layer: "L6",
       category: "causality",
-      impl_file: "r_wflow16.mbt",
+      impl_file: "r_wflow16.mbt、r_wcausal16.mbt",
       default_tier: "E1",
     },
     {
       id: "143",
-      term: "動態與時變圖拉普拉斯",
-      layer: "L4",
+      term: "動態圖拉普拉斯與圖半群譜",
+      layer: "L6",
       category: "control",
-      impl_file: "r_tscale16.mbt",
+      impl_file: "r_tscale16.mbt、r_wcausal16.mbt",
       default_tier: "E1",
     },
     {
       id: "144",
-      term: "時間解析度不變權重算子",
-      layer: "L4",
+      term: "解析度不變權重算子與神經尺度律",
+      layer: "L6",
       category: "continuity",
-      impl_file: "r_tscale16.mbt",
+      impl_file: "r_tscale16.mbt、r_wres16.mbt",
       default_tier: "E1",
     },
     {
       id: "145",
-      term: "連續時間圖與腦網權重流",
-      layer: "L4",
-      category: "control",
-      impl_file: "r_tscale16.mbt",
+      term: "連續時間圖、權重流與圖—時序混合動力場",
+      layer: "L6",
+      category: "weight_merge",
+      impl_file: "r_tscale16.mbt、r_wres16.mbt",
       default_tier: "E1",
     },
     {
       id: "146",
-      term: "時空解耦傅立葉與小波權重算子",
-      layer: "L4",
-      category: "continuity",
-      impl_file: "r_tscale16.mbt",
+      term: "時空分離傅立葉與小波權重算子",
+      layer: "L6",
+      category: "information",
+      impl_file: "r_tscale16.mbt、r_wspacetime16.mbt",
       default_tier: "E1",
     },
     {
       id: "147",
-      term: "時間加權脈衝編碼權重",
-      layer: "L5",
-      category: "information",
-      impl_file: "r_tscale16.mbt",
+      term: "事件尖峰驅動計算與脈衝編碼權重",
+      layer: "L6",
+      category: "neural_flow",
+      impl_file: "r_tscale16.mbt、r_wspacetime16.mbt",
       default_tier: "E1",
     },
     {
       id: "148",
-      term: "流匹配與整流流迭代採樣",
+      term: "流匹配、整流流與權重對齊",
       layer: "L6",
       category: "neural_flow",
-      impl_file: "r_tscale16.mbt",
+      impl_file: "r_tscale16.mbt、r_wflowmatch16.mbt",
       default_tier: "E1",
     },
     {
       id: "149",
       term: "多尺度均質化與慢快迭代分離",
-      layer: "L4",
+      layer: "L6",
       category: "continuity",
-      impl_file: "r_tscale16.mbt",
+      impl_file: "r_tscale16.mbt、r_wflowmatch16.mbt",
       default_tier: "E1",
     },
     {
       id: "150",
-      term: "隨機近似與多時間尺度雙迴圈迭代",
-      layer: "L4",
-      category: "optimization",
-      impl_file: "r_tscale16.mbt",
+      term: "得分式擴散與隨機近似權重軌跡優化",
+      layer: "L6",
+      category: "neural_flow",
+      impl_file: "r_tscale16.mbt、r_wsde16.mbt",
+      default_tier: "E1",
+    },
+    {
+      id: "151",
+      term: "隨機熱力學漲落定理",
+      layer: "L6",
+      category: "risk",
+      impl_file: "r_wsde16.mbt",
       default_tier: "E1",
     },
   ]

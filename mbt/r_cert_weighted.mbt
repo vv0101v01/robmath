@@ -148,7 +148,7 @@ pub(all) struct WeightedCert {
   tier : EvidenceTier
   /// B₄ 信念狀態
   belief : BeliefState
-  /// 歸屬名詞 ID（"01".."137"）
+  /// 歸屬名詞 ID（"01".."151"）
   concept_ids : Array[String]
   /// 產出此憑證的 ActionSpec ID（Phase 3 起填）
   action_id : String

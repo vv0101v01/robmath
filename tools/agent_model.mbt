@@ -82,6 +82,7 @@ pub fn classify_file(name : String) -> (String, String) {
     | "mbt/r_mdtable.mbt"
     | "mbt/r_sha256.mbt" => ("L2", "kernel_exact")
     "mbt/r_linalg_core.mbt" => ("L2", "kernel_linalg")
+    "mbt/r_timer.mbt" => ("L2", "kernel_time")
     // L3：邏輯／型別／可計算／靜態驗證
     "mbt/r_kleene.mbt"
     | "mbt/r_lukasiewicz.mbt"
@@ -134,7 +135,14 @@ pub fn classify_file(name : String) -> (String, String) {
     | "mbt/r_merge10.mbt"
     | "mbt/r_flow10.mbt"
     | "mbt/r_neuro10.mbt"
-    | "mbt/r_operator10.mbt" => ("L6", "neural_merge")
+    | "mbt/r_operator10.mbt"
+    | "mbt/r_wadr16.mbt"
+    | "mbt/r_wmem16.mbt"
+    | "mbt/r_wcausal16.mbt"
+    | "mbt/r_wres16.mbt"
+    | "mbt/r_wspacetime16.mbt"
+    | "mbt/r_wflowmatch16.mbt"
+    | "mbt/r_wsde16.mbt" => ("L6", "neural_merge")
     // L7：湧現／元學習／智能體治理
     "mbt/r_dynamics11.mbt"
     | "mbt/r_emerge11.mbt"

@@ -95,7 +95,7 @@ pub fn BeliefMachine::observe(self : BeliefMachine, b : B4) -> BeliefMachine {
   let nb = self.belief.oplus(b)
   {
     belief: nb,
-    observations: array_push_b4(self.observations, b),
+    observations: array_push_new(self.observations, b),
     turn: self.turn + 1,
     saw_conflict: self.saw_conflict || b == B4::B || nb == B4::B,
   }
@@ -296,7 +296,7 @@ pub fn AgentSession::step(
   } else {
     session_apply11(self.state, op)
   }
-  let keys = if duplicated { self.keys } else { array_push_key(self.keys, key) }
+  let keys = if duplicated { self.keys } else { array_push_new(self.keys, key) }
   let prev = if self.chain.length() == 0 {
     "genesis"
   } else {
@@ -316,8 +316,8 @@ pub fn AgentSession::step(
   {
     state: next_state,
     keys,
-    chain: array_push_str(self.chain, h),
-    chain_keys: array_push_key(self.chain_keys, key),
+    chain: array_push_new(self.chain, h),
+    chain_keys: array_push_new(self.chain_keys, key),
     answers: array_push_ans(self.answers, ans),
   }
 }
@@ -388,36 +388,6 @@ pub fn assert_no_relax(s : AgentSession, proof_bound : Bool) -> Bool {
     }
   }
   true
-}
-
-///|
-fn array_push_b4(a : Array[B4], x : B4) -> Array[B4] {
-  let out = []
-  for y in a {
-    out.push(y)
-  }
-  out.push(x)
-  out
-}
-
-///|
-fn array_push_str(a : Array[String], x : String) -> Array[String] {
-  let out = []
-  for y in a {
-    out.push(y)
-  }
-  out.push(x)
-  out
-}
-
-///|
-fn array_push_key(a : Array[Int64], x : Int64) -> Array[Int64] {
-  let out = []
-  for y in a {
-    out.push(y)
-  }
-  out.push(x)
-  out
 }
 
 ///|

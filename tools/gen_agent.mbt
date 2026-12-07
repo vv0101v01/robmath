@@ -662,7 +662,7 @@ pub fn repo_files() -> Array[String] {
 /// 步驟：
 /// 1. 讀 `mbt/*.mbt`（跳過 `_wbtest`），逐檔 `scan_mbt_file`；
 /// 2. 建全域符號表，解析每條呼叫（自由名唯一 + `Type::method`）；
-/// 3. 掛載 150 名詞的 `implements` 邊；
+/// 3. 掛載 151 名詞的 `implements` 邊；
 /// 4. 輸出 JSON（node 數、邊分類計數、每層規模）。
 pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
   let dir = @fs.read_dir("mbt")
@@ -1296,7 +1296,7 @@ fn is_trivial_target(name : String) -> Bool {
 ///
 /// 硬門檻（規劃書 §7 Phase 1）：
 /// - `files` 覆蓋 `repo_files()` 全部條目；
-/// - `concepts == concept_meta().length()`（現為 150）；
+/// - `concepts == concept_meta().length()`（現為 151）；
 /// - `functions` 與 `mbt/` 實際 `pub fn` 計數一致；
 /// - 嚴格呼叫邊 ≥ 1900（去雜訊後），且 `next_double` 的外部入度 ≤ 2。
 pub fn agent_kb_check() -> (Bool, String) raise @fs.IOError {

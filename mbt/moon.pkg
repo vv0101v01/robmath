@@ -7,4 +7,5 @@ import {
   "moonbitlang/core/math",
   "moonbitlang/core/double",
   "moonbitlang/x/fs",
+  "moonbitlang/core/env",
 }

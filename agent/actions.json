@@ -1,7 +1,7 @@
 {
   "version": 3,
-  "counts": {"tier1": 109, "macros": 15, "meta": 6, "total": 130},
-  "concepts": {"total": 150, "covered": 150, "reachability_percent": 100},
+  "counts": {"tier1": 123, "macros": 15, "meta": 6, "total": 144},
+  "concepts": {"total": 151, "covered": 151, "reachability_percent": 100},
   "actions": [
     {"id": "proof.check_gate", "domain": "proof", "layer": "L1", "title": "檢查 `moon prove` 證明 gate（16 條契約）", "signature": "()", "tier": "E4", "tier_weight": 1.00, "kind": "theorems", "fn": "proof_gate_cert", "concepts": [], "cli": "proof-status", "cost_ms": 1},
     {"id": "proof.list_contracts", "domain": "proof", "layer": "L1", "title": "列出 16 條機械檢查契約", "signature": "()", "tier": "E4", "tier_weight": 1.00, "kind": "theorems", "fn": "proof_contracts_cert", "concepts": [], "cli": "round13", "cost_ms": 1},
@@ -112,6 +112,20 @@
     {"id": "nn.reflow_sampler", "domain": "neural_merge", "layer": "L6", "title": "流匹配與整流流迭代採樣", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "reflow_straightness_cert16", "concepts": ["148"], "cli": "round16", "cost_ms": 3},
     {"id": "ctrl.slow_fast_homogenize", "domain": "control", "layer": "L4", "title": "多尺度均質化與慢快迭代分離", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "averaging_asymptotic_cert16", "concepts": ["149"], "cli": "round16", "cost_ms": 4},
     {"id": "alg.two_timescale_sa", "domain": "algebra", "layer": "L4", "title": "隨機近似與多時間尺度雙迴圈迭代", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "rm_convergence_cert16", "concepts": ["150"], "cli": "round16", "cost_ms": 2},
+    {"id": "ctl.adr16", "domain": "control", "layer": "L6", "title": "權重空間擴散—平流—反應", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "wadr_positivity_cert16", "concepts": ["138"], "cli": "round16", "cost_ms": 3},
+    {"id": "ic.sinkhorn16", "domain": "info_causal", "layer": "L6", "title": "熵正則最優傳輸與 Sinkhorn", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "sinkhorn_entropic_cert16", "concepts": ["139"], "cli": "round16", "cost_ms": 3},
+    {"id": "ic.causalkernel16", "domain": "info_causal", "layer": "L6", "title": "因果核與記憶濾波", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "ck_young_cert16", "concepts": ["140"], "cli": "round16", "cost_ms": 3},
+    {"id": "ic.sheaf16", "domain": "info_causal", "layer": "L6", "title": "動態層黏合與障礙", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "sheaf_glue_cert16", "concepts": ["141"], "cli": "round16", "cost_ms": 3},
+    {"id": "ic.martingale16", "domain": "info_causal", "layer": "L6", "title": "鞅與因果 OT 計劃", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "mart_cost_cert16", "concepts": ["142"], "cli": "round16", "cost_ms": 3},
+    {"id": "ctl.graphlap16", "domain": "control", "layer": "L6", "title": "動態圖拉普拉斯", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "lap_energy_cert16", "concepts": ["143"], "cli": "round16", "cost_ms": 3},
+    {"id": "nn.resop16", "domain": "neural_merge", "layer": "L6", "title": "解析度不變算子", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "res_semigroup_cert16", "concepts": ["144"], "cli": "round16", "cost_ms": 3},
+    {"id": "nn.ctg16", "domain": "neural_merge", "layer": "L6", "title": "連續時間圖與權重流", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "ctg_modal_cert16", "concepts": ["145"], "cli": "round16", "cost_ms": 3},
+    {"id": "nn.stsep16", "domain": "neural_merge", "layer": "L6", "title": "時空分離算子的交換性", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "stsep_commute_cert16", "concepts": ["146"], "cli": "round16", "cost_ms": 3},
+    {"id": "nn.spike16", "domain": "neural_merge", "layer": "L6", "title": "事件與尖峰驅動計算", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "spike_order_cert16", "concepts": ["147"], "cli": "round16", "cost_ms": 3},
+    {"id": "nn.flowmatch16", "domain": "neural_merge", "layer": "L6", "title": "流匹配與整流流", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "rf_straight_cert16", "concepts": ["148"], "cli": "round16", "cost_ms": 3},
+    {"id": "nn.homo16", "domain": "neural_merge", "layer": "L6", "title": "多尺度均質化與慢快分離", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "homo_harmonic_cert16", "concepts": ["149"], "cli": "round16", "cost_ms": 3},
+    {"id": "nn.score16", "domain": "neural_merge", "layer": "L6", "title": "得分式擴散與機率流", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "score_tweedie_cert16", "concepts": ["150"], "cli": "round16", "cost_ms": 3},
+    {"id": "ic.fluct16", "domain": "info_causal", "layer": "L6", "title": "隨機熱力學漲落定理", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "theorems", "fn": "ft_jarzynski_cert16", "concepts": ["151"], "cli": "round16", "cost_ms": 3},
     {"id": "pipe.stability_dual", "domain": "control", "layer": "L4", "title": "穩定性雙證（Lyap 家族 ‖ SOS + 不變量迴圈）", "signature": "(rf)", "tier": "E3", "tier_weight": 0.85, "kind": "macro", "fn": "", "concepts": ["19", "20", "21", "37"], "cli": "", "cost_ms": 8, "sub_actions": ["ctrl.lyap_family", "alg.sos_search", "verif.inv_loop"]},
     {"id": "pipe.poly_roots_dual", "domain": "algebra", "layer": "L2", "title": "多項式根雙證（Sturm ‖ 結式）", "signature": "()", "tier": "E3", "tier_weight": 0.85, "kind": "macro", "fn": "", "concepts": ["46", "47"], "cli": "", "cost_ms": 6, "sub_actions": ["alg.sturm_roots", "alg.resultant", "alg.discriminant"]},
     {"id": "pipe.safe_control_filter", "domain": "control", "layer": "L4", "title": "安全控制護欄（CBF-QP → Zonotope → STL）", "signature": "(rf)", "tier": "E1", "tier_weight": 0.50, "kind": "macro", "fn": "", "concepts": ["73", "31", "30"], "cli": "", "cost_ms": 8, "sub_actions": ["ctrl.cbf_qp_filter", "reach.zonotope", "logic.stl_robust"]},
@@ -132,6 +146,6 @@
     {"id": "meta.session_checkpoint", "domain": "meta", "layer": "L8", "title": "會話檢查點（exactly-once 冪等鍵）", "signature": "(session)", "tier": "E1", "tier_weight": 0.50, "kind": "meta", "fn": "", "concepts": ["124"], "cli": "", "cost_ms": 1},
     {"id": "meta.abstain_explain", "domain": "meta", "layer": "L8", "title": "誠實拒答說明（B₄::N + 缺口引用）", "signature": "(reason)", "tier": "E1", "tier_weight": 0.50, "kind": "meta", "fn": "", "concepts": ["61"], "cli": "", "cost_ms": 1},
     {"id": "meta.proof_submit", "domain": "meta", "layer": "L8", "title": "證明提交（非空洞性 + gate 檢查）", "signature": "()", "tier": "E4", "tier_weight": 1.00, "kind": "meta", "fn": "", "concepts": [], "cli": "proof-status", "cost_ms": 2},
-    {"id": "meta.suite_status", "domain": "meta", "layer": "L8", "title": "套件狀態（260 定理 + 16 契約）", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "meta", "fn": "", "concepts": [], "cli": "suite", "cost_ms": 2}
+    {"id": "meta.suite_status", "domain": "meta", "layer": "L8", "title": "套件狀態（274 定理 + 16 契約）", "signature": "()", "tier": "E1", "tier_weight": 0.50, "kind": "meta", "fn": "", "concepts": [], "cli": "suite", "cost_ms": 2}
   ]
 }
