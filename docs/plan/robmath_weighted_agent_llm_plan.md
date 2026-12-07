@@ -6,7 +6,7 @@
 > **配套機器清單**：`robmath_layer_manifest.json`（零遺漏記錄主專案 147 檔 + `RoB` 29 支 `.mbt` + 137 名詞 + 44 CLI + 16 形式契約 + 嚴格呼叫圖指標）  
 > **誠實性聲明**：本文所有現況數據均直接自原始碼靜態掃描與對帳取得；規劃中之 `agent/`、`bridge/`、`llm_lab/` 等元件均屬**待實作藍圖**，不冒充已完成。
 >
-> ⛔ **永久取消公告（2026-12-07）**：本規劃書之 **Phase 5、Phase 6、Phase 7**（即 §5 之 LLM 融合 **F1 / F2 / F3 / F4**：MCP 工具化、加權 Graph-RAG + 約束解碼、SFT + RLVR/GRPO、5+1 Domain LoRA 權重合併）**即日起永久取消**——不再實施、不再排期、不得恢復。相關內容（§5 全節、§7 三行、§8.2 KPI、附錄 C 註記等）僅作歷史存檔。替代方向：**「137 與 Qwen3.5-0.8B 權重級融合（合為一體）」研究**（見 [`docs/plan/weight_fusion_137_qwen35_08b.md`](weight_fusion_137_qwen35_08b.md)）。
+> ⛔ **永久取消公告（2026-12-07）**：本規劃書之 **Phase 5、Phase 6、Phase 7**（即 §5 之 LLM 融合 **F1 / F2 / F3 / F4**：MCP 工具化、加權 Graph-RAG + 約束解碼、SFT + RLVR/GRPO、5+1 Domain LoRA 權重合併）**即日起永久取消**——不再實施、不再排期、不得恢復。相關內容（§5 全節、§7 三行、§8.2 KPI、附錄 C 註記等）僅作歷史存檔。替代方向：**「137 與 Qwen3.5-0.8B 權重級融合（合為一體）」研究**（見 [`docs/plan/weight_fusion_137_qwen35_08b.md`](weight_fusion_137_qwen35_08b.md) 與通用化方案 [`weight_fusion_137_universal_delta.md`](weight_fusion_137_universal_delta.md)）。
 
 ---
 
