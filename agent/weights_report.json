@@ -1,14 +1,14 @@
 {
   "schema": "robmath-weights-check/2.0",
-  "nodes": 1867,
-  "sum_score": 758.828,
+  "nodes": 1988,
+  "sum_score": 799.158,
   "coefficients_ok": true,
-  "non_zero": {"w_rel": 441, "w_learn": 1867, "w_margin_cert": 5, "w_margin_neutral": 1862},
-  "w_rel_nonzero": 441,
-  "w_learn_nonzero": 1867,
+  "non_zero": {"w_rel": 481, "w_learn": 1988, "w_margin_cert": 5, "w_margin_neutral": 1983},
+  "w_rel_nonzero": 481,
+  "w_learn_nonzero": 1988,
   "w_margin_cert": 5,
   "pinned_kept": 114,
-  "seeds": 106,
-  "sources": {"ppr_global": 148.011, "ppr_seed": 95.915, "rt_grounding": 0.390, "cert_margin": 93.236, "relevance": 6.795, "learn": 1.784},
+  "seeds": 119,
+  "sources": {"ppr_global": 156.508, "ppr_seed": 101.311, "rt_grounding": 0.366, "cert_margin": 99.282, "relevance": 7.410, "learn": 1.680},
   "message": "Σλ=1.00 evidence=0.320 relevance=0.180 learn=0.100 tiers=0.20/0.50/0.70/0.85/1.00"
 }

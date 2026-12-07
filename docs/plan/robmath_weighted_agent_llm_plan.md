@@ -1,10 +1,12 @@
-# RoB-Math 全專案分層、帶權重智能體與 LLM 融合具體方案規劃書（v2.0）
+# RoB-Math 全專案分層、帶權重智能體與 LLM 融合具體方案規劃書（v2.1）
 
 > **研究對象**：[`https://github.com/vv0101v01/robmath`](https://github.com/vv0101v01/robmath)（含釘選子模組 `RoB @ b07dcb8`）  
 > **基準 Commit**：`cb76aca0f7ad88d6040b85920e91c90f1741b9d9`（第十四輪完成 + `plan_weighted_agent.md` v1 合入後）  
-> **撰寫日期**：2026-12-07　｜　**版本**：v2.0（全資產覆蓋 × 雙軌權重 × 四階段 LLM 融合）  
+> **撰寫日期**：2026-12-07　｜　**版本**：v2.1（2026-12-07 修訂：**Phase 5 / 6 / 7 與 F1–F4 已永久取消**，路線終止於 Phase 4；v2.0 原題：全資產覆蓋 × 雙軌權重 × 四階段 LLM 融合）  
 > **配套機器清單**：`robmath_layer_manifest.json`（零遺漏記錄主專案 147 檔 + `RoB` 29 支 `.mbt` + 137 名詞 + 44 CLI + 16 形式契約 + 嚴格呼叫圖指標）  
 > **誠實性聲明**：本文所有現況數據均直接自原始碼靜態掃描與對帳取得；規劃中之 `agent/`、`bridge/`、`llm_lab/` 等元件均屬**待實作藍圖**，不冒充已完成。
+>
+> ⛔ **永久取消公告（2026-12-07）**：本規劃書之 **Phase 5、Phase 6、Phase 7**（即 §5 之 LLM 融合 **F1 / F2 / F3 / F4**：MCP 工具化、加權 Graph-RAG + 約束解碼、SFT + RLVR/GRPO、5+1 Domain LoRA 權重合併）**即日起永久取消**——不再實施、不再排期、不得恢復。相關內容（§5 全節、§7 三行、§8.2 KPI、附錄 C 註記等）僅作歷史存檔。替代方向：**「137 與 Qwen3.5-0.8B 權重級融合（合為一體）」研究**（見 [`docs/plan/weight_fusion_137_qwen35_08b.md`](weight_fusion_137_qwen35_08b.md) 與通用化方案 [`weight_fusion_137_universal_delta.md`](weight_fusion_137_universal_delta.md)）。
 
 ---
 
@@ -37,7 +39,7 @@
 
 `RoB-Math` 是一座以 MoonBit 建構、由 `RoB` 執行期與 Why3/Z3/CVC5 形式驗證支撐的**高密度可驗證數學引擎**（主專案 **147 檔 / 61,018 行 / 1,276 個公開函式 / 137 個數學名詞 / 260 條可執行定理 / 16 條機械證明契約** + `RoB` 子模組 **29 支 `.mbt` / 8,615 行**）。更關鍵的是，第 10、11 輪已經在專案內部實作了 **9,250 行、325 個公開函式**的**權重合併（Fisher / Task Vector / Subspace SVD）、權重熵相變、注意力熵與 ECE/溫度校準、符號↔神經雙向翻譯、會話狀態恢復、單調治理稽核與形式護欄驗證器**。
 
-本規劃書將專案**100% 全部內容**切分為 **`L0–L8` 共 9 層**（並規劃新增 **`L9` 智能體與 LLM 融合層**），在**不破壞純 MoonBit 核心零外部依賴與四後端測試（wasm / wasm-gc / js / native）**的前提下，先完成**可重算、抗碰撞、Pareto 詞典序的雙軌權重系統**，再沿 **F1（MCP 工具化）→ F2（加權 Graph-RAG + 約束解碼 + B₄/Conformal 護欄）→ F3（驗證器閉環 SFT + RLVR/GRPO）→ F4（域 LoRA 權重空間合併 × 專案自有第 10/11 輪權重數學閉環）**四個階段，將其深度融合進 LLM。
+本規劃書將專案**100% 全部內容**切分為 **`L0–L8` 共 9 層**（並規劃新增 **`L9` 智能體與 LLM 融合層**），在**不破壞純 MoonBit 核心零外部依賴與四後端測試（wasm / wasm-gc / js / native）**的前提下，先完成**可重算、抗碰撞、Pareto 詞典序的雙軌權重系統**，再沿 **F1（MCP 工具化）→ F2（加權 Graph-RAG + 約束解碼 + B₄/Conformal 護欄）→ F3（驗證器閉環 SFT + RLVR/GRPO）→ F4（域 LoRA 權重空間合併 × 專案自有第 10/11 輪權重數學閉環）**四個階段，將其深度融合進 LLM。（**⛔ 此 F1–F4 融合路線已於 2026-12-07 隨 Phase 5–7 永久取消**，見文首公告；替代方向為「137 與 Qwen3.5-0.8B 權重級融合」研究（見 `docs/plan/weight_fusion_137_qwen35_08b.md`）。）
 
 ### 0.2 v1（repo 現存草案）與本方案（v2.0）的核心差異
 
@@ -48,7 +50,7 @@
 | **權重形式** | 單一線性純量加權和 `node_score` | **雙軌六維權重向量 + Pareto 詞典序路由**（遵循本專案名詞 14/64 `P1` 非凸前緣定理，防純量化塌縮） |
 | **`Cert` 升級方式** | 直接修改 `pub(all) struct Cert` 加欄位（會破壞 291 處 struct literal） | **`WeightedCert` 零破壞外層封裝**（ABI 100% 向後相容，零改動啟動） |
 | **自有第 10/11 輪資產** | 幾乎未利用 | **核心復用**：將 `r_merge10`/`r_neuro10`/`r_flow10`/`r_agent11`/`r_emerge11`/`r_safety11` 升格為 LLM 權重與推理護欄 |
-| **LLM 融合策略** | 明確排除訓練與融合，僅於 L5 附註「可當翻譯器」 | **完整四階段融合（F1–F4）**：MCP、加權 RAG、約束解碼、RLVR/GRPO 獎勵塑形、域 LoRA 權重空間合併 |
+| **LLM 融合策略** | 明確排除訓練與融合，僅於 L5 附註「可當翻譯器」 | **完整四階段融合（F1–F4）**：MCP、加權 RAG、約束解碼、RLVR/GRPO 獎勵塑形、域 LoRA 權重空間合併　**（⛔ 已於 2026-12-07 永久取消）** |
 | **架構解環** | 未偵測跨模組循環依賴 | 精確定位 **2 個 SCC 循環**與 **40 條跨層逆向呼叫**，給出 Phase 0 微重構解環方案 |
 
 ### 0.3 五大不可讓步的設計原則
@@ -427,7 +429,7 @@ $$
 
 | 維度 | 定義與實作 | 訓練／校準機制 | 本專案自有護欄 |
 |---|---|---|---|
-| **`w_rel(q, v)`** | $\text{RRF}(\text{BM25}_{\text{mbt}}(q, v),\; \text{SigMatch}(q, v),\; \text{DenseEmb}(q, v))$ | Phase 1–4 僅用純 MoonBit BM25 + 型別簽名；Phase 5 起加入雙塔 Embedding RRF 融合 | 即使 Embedding 漂移，精確符號簽名仍保底召回 |
+| **`w_rel(q, v)`** | $\text{RRF}(\text{BM25}_{\text{mbt}}(q, v),\; \text{SigMatch}(q, v),\; \text{DenseEmb}(q, v))$ | Phase 1–4 僅用純 MoonBit BM25 + 型別簽名（原「Phase 5 起加入雙塔 Embedding RRF 融合」已隨 Phase 5 永久取消 2026-12-07） | 即使 Embedding 漂移，精確符號簽名仍保底召回 |
 | **`w_learn(v \| c)`** | 給定任務上下文 $c$（域標籤、多項式次數、狀態維度、預算）的條件成功率與速度估計 $P(\text{pass} \land \text{within\_budget} \mid v, c)$ | Contextual Bandit / 輕量 MLP Router（`llm_lab/` 訓練後匯出純矩陣 JSON 給 MoonBit 推論！） | ① **`r_causal4` (2SLS/IPS)** 消除「只呼叫高分動作」的選擇偏差<br>② **`r_neuro10` (`ece10`/`temp_scaling_convex_cert10`/`isotonic_fit10`)** 校準機率<br>③ **`r_risk8`** Conformal 棄權閾值 |
 
 ### 3.4 九類有向加權邊（Edge Weight Schema）
@@ -521,7 +523,7 @@ relevance = 0.25
 struct = 0.16
 concept = 0.10
 margin = 0.07
-learn = 0.10            # Phase 0-4 期間 w_learn 恆 0.0（不參與排序）
+learn = 0.10            # w_learn 恆 0.0（不參與排序；原 Phase 5–7 之啟用規劃已永久取消 2026-12-07）
 
 [evidence_tier]         # 硬斷言：嚴格遞增 E0 < E1 < E2 < E3 < E4
 E4 = 1.00
@@ -597,11 +599,13 @@ mode 3: WASM / Native FFI  利用 MoonBit 原生四後端編譯為 `robmath_agen
                            或 `librobmath_agent.so`（供 Python RLVR 訓練迴圈微秒級批量呼叫！）
 ```
 
-> **關鍵效能洞見**：Phase 6 的 RLVR/GRPO 訓練每秒可能需驗證 **數百至數千條** LLM 推論軌跡；若每次 `spawn` `moon run cli`，進程啟動開銷會成為瓶頸。透過 **Native 常駐 NDJSON Worker Pool（或 C-FFI）**，`RQ`/Zonotope/CBF 單次驗證可壓至 **< 1–5 ms**（`moon prove` 則走非同步 Z3 worker pool + LRU 證明快取）。
+> **關鍵效能洞見（⛔ Phase 6 已永久取消，本註記僅存檔 2026-12-07）**：Phase 6 的 RLVR/GRPO 訓練每秒可能需驗證 **數百至數千條** LLM 推論軌跡；若每次 `spawn` `moon run cli`，進程啟動開銷會成為瓶頸。透過 **Native 常駐 NDJSON Worker Pool（或 C-FFI）**，`RQ`/Zonotope/CBF 單次驗證可壓至 **< 1–5 ms**（`moon prove` 則走非同步 Z3 worker pool + LRU 證明快取）。
 
 ---
 
 ## 5. 加權後之 LLM 深度融合架構（四階段神經符號閉環）
+
+> ⛔ **【永久取消 2026-12-07】** 本節之 F1–F4 四階段融合路線（MCP 工具化 / 加權 Graph-RAG + 約束解碼 / SFT + RLVR/GRPO / Domain LoRA 權重空間合併）已隨 **Phase 5–7 永久取消**。全節內容**僅作歷史存檔，不得實施**。替代方向：「137 與 Qwen3.5-0.8B 權重級融合（合為一體）」研究（見 `docs/plan/weight_fusion_137_qwen35_08b.md`）。
 
 ### 5.1 雙系統融合總圖（System 1 LLM ↔ Fusion Bus ↔ System 2 RoB-Math）
 
@@ -771,7 +775,9 @@ robmath/
 
 ## 7. 八階段實施路線圖與可執行驗收（Phase 0–7）
 
-> 單人節奏約 **28 週**（每週 10–12 小時）；若「MoonBit 內核工程師 + LLM 訓練工程師」雙軌並行可壓縮至 **16–18 週**。**里程碑一律以驗收命令通過為準，不以日期為準。**
+> ⛔ **【永久取消 2026-12-07】Phase 5、Phase 6、Phase 7 即日起永久取消**（連同 §5 之 F1–F4 融合路線）：不再實施、不再排期、不得恢復。**有效路線圖收窄為 Phase 0–4**；原週次 14–28 之 LLM 融合工作全部作廢。下表 Phase 5–7 三行僅作歷史記錄。
+
+> 單人節奏原估 **28 週**（Phase 0–4 約 13 週；原 Phase 5–7 之 15 週已隨永久取消作廢）（每週 10–12 小時）。**里程碑一律以驗收命令通過為準，不以日期為準。**
 
 | 階段 | 週次 | 核心目標 | 關鍵交付物 | 可執行驗收命令與硬門檻 |
 |:---:|---:|---|---|---|
@@ -780,9 +786,9 @@ robmath/
 | **Phase 2**<br>雙軌靜態權重 | 5–7 | 建立軌道 A 四維權重 + Pareto 排序器 | ① `agent/weights.toml` + `tools/gen_weights.mbt`<br>② 全域 PR + 查詢局部 PPR + `@rt` 接地度 + `Cert.slack` 裕度 + 證據最弱環節傳播<br>③ 接線 `r_opt::pareto_front` 實作詞典序路由 | `moon run cli -- agent-weights --check`<br>**硬門檻**：`Σλ == 1.0`、`λ_e ≥ 0.30`、`λ_l ≤ 0.15`、`E0<E1<E2<E3<E4`、無 NaN、`pinned` 節點零降權、輸出四來源分解 |
 | **Phase 3**<br>全覆蓋動作空間 | 8–10 | 升級 44 CLI 為 ~65 ActionSpec + 15 巨集 + 6 元動作 | ① `agent/actions.json`（100% 覆蓋 137 名詞與 80 模組）<br>② `cli/main.mbt` 新增 `agent-rpc`（單點 NDJSON stdio）與 `agent-actions`<br>③ 編譯 Native Worker 與 WASM 產物 | `moon run cli -- agent-actions --check`<br>**硬門檻**：137/137 名詞可達率 **100%**；所有動作滿足「決定性 + 不降級憑證 + 失敗必附反例/unknown」 |
 | **Phase 4**<br>純符號 System-2 閉環 | 11–13 | **無 LLM 即可獨立運作**的加權智能體 | ① 接線 `r_agent11`（`SessionState11` / `audit_trace11` / `weakest_pre11` / `runtime_guard11`）<br>② `B₄` 信念狀態機 + 雙路徑交叉驗證 + `r_orbit11` 死循環檢測<br>③ 純 MoonBit BM25 + 簽名檢索 | `moon run cli -- agent-selftest`<br>**硬門檻**：新增 ≥ 25 條白箱測試，含 **≥ 8 條必攔負面案例**（E0 冒充 E3、timeout 硬猜、雙路徑衝突未報 `B₄::B`、死鎖環未攔、斷點重複執行副作用） |
-| **Phase 5**<br>LLM 融合 F1 + F2 | 14–17 | MCP 工具化 + Weighted Graph-RAG + 約束解碼 + 護欄 | ① `bridge/mcp_server` + `bridge/grammars/*.gbnf`<br>② Weighted Graph-RAG（`L8f` 標 E0 + 衝突偵測）<br>③ 啟用 `RoB` DSL 編譯管線<br>④ 掛接 `r_neuro10` 校準 + `r_risk8` Conformal 棄權<br>⑤ 建置 **RoB-Math-Bench v1**（≥ 500 題） | MCP 整合測試全過；CFG 語法錯誤率 **0%**；幻覺洩漏率（未附 `WeightedCert` 宣稱）**= 0%**；Conformal 實測覆蓋率 **≥ 95% ($\alpha=0.05$)** |
-| **Phase 6**<br>LLM 融合 F3 | 18–22 | 合成零幻覺軌跡 + SFT + RLVR/GRPO + 因果去偏路由 | ① `llm_lab/synth_traces.py` 產出 ≥ 20k 軌跡（含 CEGIS 修復 + 15–20% 誠實拒答）<br>② SFT + GRPO（Native Worker Pool 實時驗證計獎）<br>③ 訓練 Dual-Tower Router 並以 `r_causal4` (2SLS/IPS) 去偏，匯出 `router_weights.json` | 相比 F2 基線：一次通過率（Pass@1）提升 **≥ +15%**、E3/E4 升級率提升、不可判定/U1–U6 題誠實拒答率 **≥ 90%**、空洞契約 **= 0** |
-| **Phase 7**<br>LLM 融合 F4 + 硬化 | 23–28 | 5+1 Domain LoRA 權重合併 × Round 10/11 憑證閘門 | ① 分域訓練 5+1 LoRA 專家<br>② `merge_lora.py` + `pipe.llm_lora_merge_gate`（Fisher/SVD/Barrier/譜熵/Lipschitz/負遷移/ECE 全套 MoonBit 憑證）<br>③ `moon prove` 擴充至 **≥ 32 條契約**（補 `r_rho14` 環公理、`bareiss_det14`）<br>④ 優化 `dependence_from_effects14` ($O(n^2) \to$ 稀疏索引) | `pipe.llm_lora_merge_gate` **PASS**；跨域負遷移 **≤ 1.5%**；合併後 **ECE ≤ 0.03**；CI 矩陣總時 **< 12 分鐘**；既有測試與形式證明 **0 退化** |
+| **Phase 5** ⛔ **永久取消（2026-12-07）**<br>~~LLM 融合 F1 + F2~~ | — | **不再實施**（原目標：MCP 工具化 + Weighted Graph-RAG + 約束解碼 + 護欄；原週次 14–17 作廢） | 原交付物作廢 | 原驗收作廢 |
+| **Phase 6** ⛔ **永久取消（2026-12-07）**<br>~~LLM 融合 F3~~ | — | **不再實施**（原目標：合成零幻覺軌跡 + SFT + RLVR/GRPO + 因果去偏路由；原週次 18–22 作廢） | 原交付物作廢 | 原驗收作廢 |
+| **Phase 7** ⛔ **永久取消（2026-12-07）**<br>~~LLM 融合 F4 + 硬化~~ | — | **不再實施**（原目標：5+1 Domain LoRA 權重合併 × Round 10/11 憑證閘門；原週次 23–28 作廢） | 原交付物作廢 | 原驗收作廢 |
 
 **全域防退步紅線（每個 Phase 合併 PR 必過）**：
 ```bash
@@ -797,6 +803,8 @@ moon run cli -- suite           # 260 → 隨階段遞增，pass == total
 
 ## 8. 評測基準（RoB-Math-Bench）與定量 KPI
 
+> ⛔ **（2026-12-07）Phase 5–7 已永久取消**：§8.2 之「Phase 5 F2 / Phase 7 F4」目標值與消融矩陣隨之作廢，僅作歷史存檔；§8.1 題庫設計可獨立保留作評測資產。
+
 ### 8.1 基準題庫設計（共 540 題，對應全專案分層）
 
 | 分區 | 題數 | 來源 | 評分方式 |
@@ -810,7 +818,7 @@ moon run cli -- suite           # 260 → 隨階段遞增，pass == total
 
 ### 8.2 核心 KPI 與消融實驗矩陣
 
-| KPI 指標 | 目標值（Phase 5 F2） | 目標值（Phase 7 F4） | 量測模組 |
+| KPI 指標 | 目標值（原 Phase 5 F2 ⛔已取消） | 目標值（原 Phase 7 F4 ⛔已取消） | 量測模組 |
 |---|---:|---:|---|
 | 端到端驗證通過率（B1–B5 Pass@1） | ≥ 65% | **≥ 85%** | `WeightedCert.cert.holds` |
 | 高證據升級率（可用 E3/E4 題實際達 E3/E4） | ≥ 70% | **≥ 90%** | `EvidenceTier` 分布 |
@@ -821,7 +829,7 @@ moon run cli -- suite           # 260 → 隨階段遞增，pass == total
 | 合併後最大單域負遷移 | — | **≤ 1.5%** | `r_fewshot11::negative_transfer_cert11` |
 | 單次 `ActionSpec` 執行延遲（p95，非 Z3） | ≤ 50 ms | **≤ 10 ms** | Native Worker Pool |
 
-**必須執行的 6 組消融對照**：`M0 純 LLM` → `M1 LLM + 無權重工具 (F1)` → `M2 LLM + 雙軌權重 + Pareto 路由 + RAG + CFG (F2)` → `M3 單純量權重 vs Pareto 詞典序` → `M4 + SFT/RLVR (F3)` → `M5 單一全量 LoRA vs 5+1 域 LoRA + Fisher/Subspace 合併 (F4)`。
+**原 6 組消融對照（⛔ 已隨 Phase 5–7 永久取消，僅存檔）**：`M0 純 LLM` → `M1 LLM + 無權重工具 (F1)` → `M2 LLM + 雙軌權重 + Pareto 路由 + RAG + CFG (F2)` → `M3 單純量權重 vs Pareto 詞典序` → `M4 + SFT/RLVR (F3)` → `M5 單一全量 LoRA vs 5+1 域 LoRA + Fisher/Subspace 合併 (F4)`。
 
 ---
 
@@ -1098,20 +1106,20 @@ moon run cli -- suite           # 260 → 隨階段遞增，pass == total
 
 | 子層 | 檔案路徑 | 行數 | `pub fn` | 接線狀態 |
 |:---:|---|---:|---:|---|
-| `L0-dsl-unused` | `RoB/cmd/main/main.mbt` | 51 | 0 | 未接線（Phase 5 可啟用 DSL） |
-| `L0-dsl-unused` | `RoB/examples/real_engine/real_engine.mbt` | 115 | 7 | 未接線（Phase 5 可啟用 DSL） |
-| `L0-dsl-unused` | `RoB/examples/real_engine/real_engine_test.mbt` | 40 | 0 | 未接線（Phase 5 可啟用 DSL） |
-| `L0-dsl-unused` | `RoB/lib/rob_engine/rob_engine.mbt` | 115 | 7 | 未接線（Phase 5 可啟用 DSL） |
-| `L0-dsl-unused` | `RoB/lib/rob_engine/rob_engine_test.mbt` | 65 | 0 | 未接線（Phase 5 可啟用 DSL） |
-| `L0-dsl-unused` | `RoB/rob.mbt` | 156 | 5 | 未接線（Phase 5 可啟用 DSL） |
-| `L0-dsl-unused` | `RoB/rob_test.mbt` | 137 | 0 | 未接線（Phase 5 可啟用 DSL） |
-| `L0-dsl-unused` | `RoB/rob_wbtest.mbt` | 3 | 0 | 未接線（Phase 5 可啟用 DSL） |
-| `L0-dsl-unused` | `RoB/src/ast/ast.mbt` | 242 | 1 | 未接線（Phase 5 可啟用 DSL） |
-| `L0-dsl-unused` | `RoB/src/frontend/analyzer.mbt` | 500 | 2 | 未接線（Phase 5 可啟用 DSL） |
-| `L0-dsl-unused` | `RoB/src/frontend/parser.mbt` | 584 | 1 | 未接線（Phase 5 可啟用 DSL） |
-| `L0-dsl-unused` | `RoB/src/lexer/lexer.mbt` | 479 | 1 | 未接線（Phase 5 可啟用 DSL） |
-| `L0-dsl-unused` | `RoB/src/midend/transpiler.mbt` | 884 | 1 | 未接線（Phase 5 可啟用 DSL） |
-| `L0-dsl-unused` | `RoB/src/reg/reg.mbt` | 1501 | 9 | 未接線（Phase 5 可啟用 DSL） |
+| `L0-dsl-unused` | `RoB/cmd/main/main.mbt` | 51 | 0 | 未接線（原 Phase 5 計劃啟用，已永久取消） |
+| `L0-dsl-unused` | `RoB/examples/real_engine/real_engine.mbt` | 115 | 7 | 未接線（原 Phase 5 計劃啟用，已永久取消） |
+| `L0-dsl-unused` | `RoB/examples/real_engine/real_engine_test.mbt` | 40 | 0 | 未接線（原 Phase 5 計劃啟用，已永久取消） |
+| `L0-dsl-unused` | `RoB/lib/rob_engine/rob_engine.mbt` | 115 | 7 | 未接線（原 Phase 5 計劃啟用，已永久取消） |
+| `L0-dsl-unused` | `RoB/lib/rob_engine/rob_engine_test.mbt` | 65 | 0 | 未接線（原 Phase 5 計劃啟用，已永久取消） |
+| `L0-dsl-unused` | `RoB/rob.mbt` | 156 | 5 | 未接線（原 Phase 5 計劃啟用，已永久取消） |
+| `L0-dsl-unused` | `RoB/rob_test.mbt` | 137 | 0 | 未接線（原 Phase 5 計劃啟用，已永久取消） |
+| `L0-dsl-unused` | `RoB/rob_wbtest.mbt` | 3 | 0 | 未接線（原 Phase 5 計劃啟用，已永久取消） |
+| `L0-dsl-unused` | `RoB/src/ast/ast.mbt` | 242 | 1 | 未接線（原 Phase 5 計劃啟用，已永久取消） |
+| `L0-dsl-unused` | `RoB/src/frontend/analyzer.mbt` | 500 | 2 | 未接線（原 Phase 5 計劃啟用，已永久取消） |
+| `L0-dsl-unused` | `RoB/src/frontend/parser.mbt` | 584 | 1 | 未接線（原 Phase 5 計劃啟用，已永久取消） |
+| `L0-dsl-unused` | `RoB/src/lexer/lexer.mbt` | 479 | 1 | 未接線（原 Phase 5 計劃啟用，已永久取消） |
+| `L0-dsl-unused` | `RoB/src/midend/transpiler.mbt` | 884 | 1 | 未接線（原 Phase 5 計劃啟用，已永久取消） |
+| `L0-dsl-unused` | `RoB/src/reg/reg.mbt` | 1501 | 9 | 未接線（原 Phase 5 計劃啟用，已永久取消） |
 | `L0-rt` | `RoB/src/rt/d01_trit.mbt` | 156 | 10 | 已由 `mbt/cli` 匯入（`@rt`） |
 | `L0-rt` | `RoB/src/rt/d02_state.mbt` | 131 | 5 | 已由 `mbt/cli` 匯入（`@rt`） |
 | `L0-rt` | `RoB/src/rt/d03_d06_info.mbt` | 363 | 15 | 已由 `mbt/cli` 匯入（`@rt`） |

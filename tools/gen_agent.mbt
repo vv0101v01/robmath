@@ -1,7 +1,7 @@
 ///|
 /// **Phase 1：全量分層知識圖生成器**（規劃書 §7 Phase 1）。
 ///
-/// 把 147 個主專案檔案、137 個數學名詞、全部公開函式與 **嚴格零誤報
+/// 把主專案檔案、150 個數學名詞、全部公開函式與 **嚴格零誤報
 /// 呼叫圖** 編譯成 `agent/kb.json`（供 Phase 2 權重、Phase 3 動作空間、
 /// Phase 4 RAG 共用）。
 ///
@@ -1554,7 +1554,7 @@ fn is_trivial_target(name : String) -> Bool {
 ///
 /// 硬門檻（規劃書 §7 Phase 1）：
 /// - `files` 覆蓋 `repo_files()` 全部條目；
-/// - `concepts == 151`；
+/// - `concepts == concept_meta().length()`（現為 151）；
 /// - `functions` 與 `mbt/` 實際 `pub fn` 計數一致；
 /// - 嚴格呼叫邊 ≥ 1900（去雜訊後），且 `next_double` 的外部入度 ≤ 2。
 pub fn agent_kb_check() -> (Bool, String) raise @fs.IOError {

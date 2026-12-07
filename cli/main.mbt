@@ -351,10 +351,14 @@ async fn main {
         println(item.0 + " " + item.1.line())
       }
     "report15" => println(@mbt.render_report15())
-    "round16" =>
+    "round16" => {
+      for item in @mbt.round16_methods() {
+        println(item.0 + " " + item.1.line())
+      }
       for item in @mbt.round16_examples(rf) {
         println(item.0 + " " + item.1.line())
       }
+    }
     "round17" =>
       for item in @mbt.round17_examples(rf, binding) {
         println(item.0 + " " + item.1.line())
@@ -639,7 +643,7 @@ async fn main {
       println(
         "未知子命令：" +
         other +
-        "（可用：report report4 report5 report6 report7 report8 report10 report11 report12 report13 report14 arch5 round6 round7 round8 round9 round10 round11 round12 round13 round14 round16 round17 adapt17 report16 report17 req theorems logic entropy info16 lyap19 cbf22 hinf25 temp28 zono31 reach34 inv37 lip40 risk43 causal49 limits4 bb bb5 kernel reach pareto feasible suite timing）",
+        "（可用：report report4 report5 report6 report7 report8 report10 report11 report12 report13 report14 arch5 round6 round7 round8 round9 round10 round11 round12 round13 round14 round15 round16 round17 adapt17 report15 report16 report17 req theorems logic entropy info16 lyap19 cbf22 hinf25 temp28 zono31 reach34 inv37 lip40 risk43 causal49 limits4 bb bb5 kernel reach pareto feasible suite timing）",
       )
   }
 }

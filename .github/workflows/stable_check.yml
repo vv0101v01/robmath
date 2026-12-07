@@ -90,10 +90,10 @@ jobs:
           test "$(grep -c '| 3 |' timing-ci.log)" -ge 5
           # 定理套件輸出附實測耗時（真時鐘）。第 18 輪把第 13 輪的 16 條
           # 契約命題遷入 `mbt/`，但 `moon prove` 仍讀不進 `rob/src/rt` 的
-          # WhyML（裸 `array 'a`）⇒ 這 16 條誠實計為未證，279 / 295。
-          # 缺口只准是這 16 條：數變了就代表有真回歸。
+          # WhyML（裸 `array 'a`）⇒ 這 16 條誠實計為未證，344 / 360。
+          # 缺口只准是這 16 條：344 / 360，數變了就代表有真回歸。
           moon run cli -- suite | tee suite-ci.log
-          grep -q '279 / 295' suite-ci.log
+          grep -q '344 / 360' suite-ci.log
           grep -q '實測' suite-ci.log
 
       # Clarabel bridge needs Python dependencies; run the end-to-end gate once,
@@ -133,14 +133,15 @@ jobs:
       - name: agent action space + System-2 agent gates (Phase 3–4)
         shell: bash
         run: |
-          # Phase 3：動作空間（114 Tier-1 + 15 巨集 + 6 元動作 = 135），
+          # Phase 3：動作空間（127 Tier-1 + 15 巨集 + 6 元動作 = 148），
           # 硬門檻：155/155 名詞可達、決定性、不降級。`executed=112/114`
-          # 的 2 筆缺口就是必須 fail-closed 的證明 gate（見下一個 grep）。
+          # 的 2 筆缺口就是必須 fail-closed 的證明 gate（proof.check_gate／
+          # proof.verify_goal），其餘 125 個必須全過。
           moon run tools -- agent-actions
           moon run cli -- agent-actions --check | tee agent-actions-ci.log
           grep -q 'reach=100%' agent-actions-ci.log
           grep -q 'concepts=155/155' agent-actions-ci.log
-          grep -q 'executed=112/114 expected_fail=2' agent-actions-ci.log
+          grep -q 'executed=125/127 expected_fail=2' agent-actions-ci.log
           grep -q 'nondeterministic=0' agent-actions-ci.log
           # Phase 4：System-2 智能體端到端契約（含 8 條必攔負向）
           # 第 18 輪：22 條裡 20 條 PASS；唯二失敗必須是證明 gate 的
@@ -189,6 +190,21 @@ jobs:
           if ! grep -q '局部打通' report14-ci.md; then exit 1; fi
           if ! grep -q '取代' report14-ci.md; then exit 1; fi
           if ! grep -q 'trusted surface' report14-ci.md; then exit 1; fi
+
+      - name: round16 pillar suite（名詞 138–151 合併＋深度定理）
+        shell: bash
+        run: |
+          # 第十六輪：M25–M37 十三條方法憑證 + 15 條深度定理（含三條打通鏈）
+          moon run cli -- round16 | tee round16-ci.log
+          if grep -q 'FAIL' round16-ci.log; then exit 1; fi
+          test "$(grep -c 'PASS' round16-ci.log)" = "27"
+          moon run cli -- report16 > report16-ci.md
+          # 報告必須含深度定理補強與 trusted surface，且 65 條憑證全 PASS 零 FAIL
+          grep -q '深度定理補強與打通鏈' report16-ci.md
+          grep -q 'trusted surface' report16-ci.md
+          grep -q '把假計時器換成真計時器' report16-ci.md
+          if grep -q 'FAIL' report16-ci.md; then exit 1; fi
+          test "$(grep -c 'PASS' report16-ci.md)" = "79"
 
   # 形式驗證是獨立 job：只有 Linux 需要（why3 / z3 / cvc5 走 apt）。
   #

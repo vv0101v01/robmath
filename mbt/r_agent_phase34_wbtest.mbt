@@ -9,10 +9,10 @@
 
 test "wb3_registry_counts" {
   // 114 Tier-1 + 15 巨集 + 6 元動作 = 135；巨集/元動作不得混入 Tier-1
-  assert_eq(domain_actions().length(), 114)
+  assert_eq(domain_actions().length(), 127)
   assert_eq(macro_actions().length(), 15)
   assert_eq(meta_actions().length(), 6)
-  assert_eq(all_actions().length(), 135)
+  assert_eq(all_actions().length(), 148)
   for a in macro_actions() {
     assert_true(a.kind == Macro && a.sub_actions.length() >= 2)
   }
@@ -75,8 +75,8 @@ test "wb3_action_ids_unique_and_domained" {
 
 ///|
 test "wb3_all_actions_execute" {
-  // 以 `actions.json` 的實際 Tier-1 數為準（第 18 輪 135 個動作裡
-  // tier1=114、macros=15、meta=6；`agent/actions.json` 是唯一真實來源）。
+  // 以 `actions.json` 的實際 Tier-1 數為準（合併後 148 個動作裡
+  // tier1=127、macros=15、meta=6；`agent/actions.json` 是唯一真實來源）。
   let rf = @rt.RegFile16::new()
   // 唯一允許失敗的動作是證明 gate：第 13 輪證明已遷入 `mbt/`，但
   // `moon prove` 仍因 `rob/src/rt` 的 WhyML（裸 `array 'a`）讀檔失敗，
@@ -85,11 +85,11 @@ test "wb3_all_actions_execute" {
   let (n, ok, failed) = run_all_tier1(all_actions(), rf)
   let unexpected = count_unexpected_failures(failed)
 
-  // 動作面 = `agent/actions.json` 的 tier1 數（114）+ Tier-1 域的 meta 動作；
+  // 動作面 = `agent/actions.json` 的 tier1 數（127；第十六輪合併後新增 13 個）；
   // 第 18 輪把「Tier-1 定義」統一為 `kind != Macro && domain != "meta"`，
   // `run_all_tier1` 與 `actions.json` 的 `counts.tier1` 現在同一個口徑。
-  assert_eq(n, 114)
-  assert_eq(ok, 114 - failed.length())
+  assert_eq(n, 127)
+  assert_eq(ok, 127 - failed.length())
   // 兩個 fail-closed 的證明動作（proof.check_gate / meta.proof_submit）
   // 因 `moon prove` 對 `mbt` 仍不可用而必須失敗；其餘一律不許失敗。
   assert_eq(failed.length(), 2)

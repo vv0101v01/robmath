@@ -24,7 +24,7 @@ test "第十三輪 16 條可證項清單完整，且未綁定時誠實降級" {
   // 第 18 輪：套件總數 295，其中恰有 16 條來自第 13 輪證明項；證明未綁定
   // 时它們必須是「未通過」而不是消失 —— pass = t − 16 正是這個語義。
   let (pass, t) = suite_stats(rf, binding)
-  assert_eq(t, 295)
+  assert_eq(t, 360)
   assert_eq(pass, t - 16)
 }
 

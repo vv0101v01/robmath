@@ -81,6 +81,18 @@ pub fn extension_items(
   for x in round16_examples(rf) {
     out.push(x)
   }
+  // 合併（keep-both）：第 16 輪實作族 65 條憑證 + 第 17 輪三組案例。
+  //（13 條方法 M25–M37＋37 條動力學＋15 條深度定理）＋ 17 輪的
+  //  8 條主案例、8 條自適應、8 條排程。
+  for x in round16_methods() {
+    out.push(x)
+  }
+  for x in round16_all_certs() {
+    out.push(x)
+  }
+  for x in round16_deep_certs() {
+    out.push(x)
+  }
   for x in round17_examples(rf, binding) {
     out.push(x)
   }

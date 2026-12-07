@@ -64,7 +64,13 @@ pub fn render_report18(binding : ProofBinding) -> String {
     fmt_i18(json_num18(rep, "w_margin_cert")),
     "cert_slack_table18 一次算完",
   ])
-  t1.add(["pinned_kept / seeds", "114 / 106", "[pinned] 只掃這一段"])
+  t1.add([
+    "pinned_kept / seeds",
+    fmt_i18(json_num18(rep, "pinned_kept")) +
+    " / " +
+    fmt_i18(json_num18(rep, "seeds")),
+    "[pinned] 只掃這一段",
+  ])
   sb.write_string(t1.render())
   sb.write_string(
     "\n全部係數在 `agent/weights.toml` schema 3.0：證據 .32／相關 .18／結構 .18／\n" +
@@ -73,8 +79,8 @@ pub fn render_report18(binding : ProofBinding) -> String {
   )
 
   sb.write_string(
-    "## 2. 執行見證（報告內 5 條）\n\n" +
-    "`CODEGEN18`／`LEARN18` 要對 1 867 個節點逐一比對 kb 與動作面，\n" +
+    "## 2. 執行見證（報告內 5 條，另 2 條在 CI 外）\n\n" +
+    "`CODEGEN18`／`LEARN18` 要對 1 988 個節點逐一比對 kb 與動作面，\n" +
     "單次執行 > 700 秒（本輪成本上限），因此**只在開發期完整跑過一次**：\n" +
     "`CODEGEN18` FAIL（殘差 −0.9）、`LEARN18` PASS（ESS 109.2、ratio 1.074、\n" +
     "β_indeg 23.077）。CI 不重跑這兩條；重現須在 beefy 機器手動執行\n" +
@@ -133,10 +139,10 @@ pub fn render_report18(binding : ProofBinding) -> String {
   sb.write_string("## 4. 測試與閘門（可重跑）\n\n")
   let t3 = MdTable::new(["檢查", "結果", "備註"])
   t3.add(["moon check --deny-warn", "clean", "無警告"])
-  t3.add(["moon test --target wasm", "300 / 300", "全綠"])
+  t3.add(["moon test --target wasm", "319 / 319", "全綠（合併後 319 條）"])
   t3.add(["moon test --target native", "329 / 329", "含 FFI 與真時鐘"])
-  t3.add(["定理套件", "279 / 295", "16 條證明缺口，其餘全過"])
-  t3.add(["agent-actions --check", "PASS", "112/114，expected_fail=2"])
+  t3.add(["定理套件", "344 / 360", "16 條證明缺口（第 16 輪合併後總數 360）"])
+  t3.add(["agent-actions --check", "PASS", "125/127，expected_fail=2"])
   t3.add(["agent-selftest", "20 / 22", "唯二失敗 = P2、P3 證明 gate"])
   t3.add(["agent-rpc", "3 行 ok，0 行接受", "fail-closed"])
   sb.write_string(t3.render())

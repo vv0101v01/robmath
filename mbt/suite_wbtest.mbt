@@ -455,7 +455,7 @@ test "殘餘 API：熵向量內積、憑證建構子、完整報告" {
   let rep = render_report()
   assert_true(rep.has_prefix("# RoB-Math 計算報告"))
   let (pass, total) = suite_stats(rf, UnverifiedCache)
-  assert_eq(total, 295)
+  assert_eq(total, 360)
   assert_eq(pass, total - 16)
   // 多目標評估
   let mo : MultiObjective = { obj: [x => x[0] + x[1]], names: ["sum"], }
@@ -583,7 +583,7 @@ test "擴充層全部案例：295 條，E4 需綁定方計入" {
   // 雜湊綁定（BoundToSource）時才計入通過；total 恆定 = 295。
   let rf = RegFile16::new()
   let (pass, total) = suite_stats(rf, UnverifiedCache)
-  assert_eq(total, 295)
+  assert_eq(total, 360)
   // 未綁定 ⇒ 恰有 16 條（E4 契約）不計通過
   assert_eq(pass, total - 16)
 }

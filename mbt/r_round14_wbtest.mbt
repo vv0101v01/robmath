@@ -12,7 +12,7 @@ test "第十四輪 五條方法憑證全過並納入套件統計" {
   let rf = RegFile16::new()
   let (pass, total) = suite_stats(rf, UnverifiedCache)
   // Phase 0 誠實化：UnverifiedCache ⇒ 16 條 E4 契約不計通過；總數 295
-  assert_eq(total, 295)
+  assert_eq(total, 360)
   assert_eq(pass, total - 16)
 }
 

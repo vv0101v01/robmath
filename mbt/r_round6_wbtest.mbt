@@ -146,8 +146,8 @@ test "第六輪：名詞 67–68（f-互資訊與泛化互資訊、定向互資�
   assert_eq(ext6.length(), 17)
   let (pass, total) = suite_stats(rf, UnverifiedCache)
   // Phase 0：總數 295；未綁定 proof ⇒ 279 通過（16 條 E4 契約待綁定）
-  assert_eq(total, 295)
-  assert_eq(pass, 279)
+  assert_eq(total, 360)
+  assert_eq(pass, 360 - 16)
   assert_eq(requirements().length(), 155)
   let rep6 = render_report6()
   assert_true(rep6.contains("HEY52"))

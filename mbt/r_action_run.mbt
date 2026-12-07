@@ -183,6 +183,20 @@ pub fn run_theorems(spec : ActionSpec, rf : RegFile16) -> WeightedCert {
     "refinement_cert12" => refinement_cert12()
     "contract_cert12" => contract_cert12()
     "comparison_cert12" => comparison_cert12()
+    // --- round16（名詞 138–150：權重空間動力學與多時間尺度）---
+    "dar_shift_cert16" => dar_shift_cert16()
+    "mccann_metric_cert16" => mccann_metric_cert16()
+    "conv_iir_equiv_cert16" => conv_iir_equiv_cert16()
+    "glue_seam_cert16" => glue_seam_cert16()
+    "martingale_jensen_cert16" => martingale_jensen_cert16()
+    "lap_quadratic_cert16" => lap_quadratic_cert16()
+    "resolution_invariant_cert16" => resolution_invariant_cert16()
+    "kuramoto_sync_cert16" => kuramoto_sync_cert16()
+    "haar_energy_cert16" => haar_energy_cert16()
+    "decay_recon_cert16" => decay_recon_cert16()
+    "reflow_straightness_cert16" => reflow_straightness_cert16()
+    "averaging_asymptotic_cert16" => averaging_asymptotic_cert16()
+    "rm_convergence_cert16" => rm_convergence_cert16()
     _ =>
       Cert::fail(
         "未接線的定理 " + name + "（動作 " + spec.id + "）",
