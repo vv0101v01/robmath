@@ -73,12 +73,13 @@ pub fn render_report18(binding : ProofBinding) -> String {
   )
 
   sb.write_string(
-    "## 2. 執行見證（報告內 5 條，全 7 條在測試裡）\n\n" +
+    "## 2. 執行見證（報告內 5 條）\n\n" +
     "`CODEGEN18`／`LEARN18` 要對 1 867 個節點逐一比對 kb 與動作面，\n" +
     "單次執行 > 700 秒（本輪成本上限），因此**只在開發期完整跑過一次**：\n" +
     "`CODEGEN18` FAIL（殘差 −0.9）、`LEARN18` PASS（ESS 109.2、ratio 1.074、\n" +
-    "β_indeg 23.077）。CI 不重跑這兩條，重現方式是人工執行\n" +
-    "`moon run cli -- round18`；這是一個已知的成本缺口，寫在這裡而不是藏起來。\n\n",
+    "β_indeg 23.077）。CI 不重跑這兩條；重現須在 beefy 機器手動執行\n" +
+    "`moon run cli -- round18`（沙箱實測 > 900 s 被中止，本輪只留下開發期\n" +
+    "那一筆數字）。這是一個已知的成本缺口，寫在這裡而不是藏起來。\n\n",
   )
   let rows = MdTable::new(["案例", "狀態", "裕度", "說明"])
   for item in round18_report_examples(RegFile16::new(), binding) {
