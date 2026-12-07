@@ -163,6 +163,7 @@ jobs:
           # Phase 3 ③：編譯 WASM 產物（wasm 後端建置執行檔，產物必須存在）
           moon build --target wasm | tee moon-build-wasm-ci.log
           grep -q 'cli.wasm' moon-build-wasm-ci.log
+          test -f _build/wasm/debug/build/vv0101v01/robmath/cli/cli.wasm
 
       - name: round13 pillar suite
         shell: bash
