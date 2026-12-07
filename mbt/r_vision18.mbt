@@ -19,7 +19,7 @@
 
 ///|
 /// 一張「圖表」的結構化描述：`n` 個柱、第 i 柱高 `hi`（單位：像素列）。
-pub fn vt_chart18() -> Array[Int] {
+pub fn vt_chart18() -> Array[Int32] {
   [3, 8, 5, 10, 6, 11, 4, 9]
 }
 
@@ -27,19 +27,19 @@ pub fn vt_chart18() -> Array[Int] {
 /// 平面位元圖：長度 `s·s·3`（RGB 交錯，值 0/1）。用一維表示是為了避免
 /// MoonBit 對巢狀 `Array` 的型別推導限制（`>>` 會被解析成位移運算子）。
 pub(all) struct VtImg18 {
-  s : Int
+  s : Int32
   px : Array[Double]
 }
 
 ///|
 /// 建一張空白（全黑）的 `s×s×3` 位元圖。
-pub fn vt_blank18(s : Int) -> VtImg18 {
-  { s, px: Array::make(s * s * 3, 0.0) }
+pub fn vt_blank18(s : Int32) -> VtImg18 {
+  { s, px: Array::make(s * s * 3, 0.0), }
 }
 
 ///|
 /// 取／設一個像素通道（越界自動略過）。
-pub fn vt_get18(img : VtImg18, y : Int, x : Int, c : Int) -> Double {
+pub fn vt_get18(img : VtImg18, y : Int32, x : Int32, c : Int32) -> Double {
   if y < 0 || y >= img.s || x < 0 || x >= img.s {
     return 0.0
   }
@@ -47,7 +47,13 @@ pub fn vt_get18(img : VtImg18, y : Int, x : Int, c : Int) -> Double {
 }
 
 ///|
-pub fn vt_set18(img : VtImg18, y : Int, x : Int, c : Int, v : Double) -> Unit {
+pub fn vt_set18(
+  img : VtImg18,
+  y : Int32,
+  x : Int32,
+  c : Int32,
+  v : Double,
+) -> Unit {
   if y < 0 || y >= img.s || x < 0 || x >= img.s {
     return
   }
@@ -56,7 +62,7 @@ pub fn vt_set18(img : VtImg18, y : Int, x : Int, c : Int, v : Double) -> Unit {
 
 ///|
 /// 位元圖：`64×64×3`（RGB，0/1）。`kind = 0` 圖表、`1` 公式、`2` 對角雜訊。
-pub fn vt_raster18(kind : Int) -> VtImg18 {
+pub fn vt_raster18(kind : Int32) -> VtImg18 {
   let s = 64
   let img = vt_blank18(s)
   if kind == 0 {
@@ -98,7 +104,7 @@ pub fn vt_raster18(kind : Int) -> VtImg18 {
     }
   } else {
     for i = 0; i < s; i = i + 1 {
-      vt_set18(img, i, (i * 3) % s, 0, 1.0)
+      vt_set18(img, i, i * 3 % s, 0, 1.0)
     }
   }
   img
@@ -108,7 +114,7 @@ pub fn vt_raster18(kind : Int) -> VtImg18 {
 /// 真實 patch_embed 核心的一個通道分佈摘要：`(mean, abs-mean, max|w|)`。
 /// 這是從 safetensors 的 `(768,3,2,16,16)` 直接統計出來的（BF16 → f32），
 /// 本模組用它做「權重真的有進到編碼器」的對帳，而不是再造一份權重。
-pub fn vt_kernel_stats18(ch : Int) -> (Double, Double, Double) {
+pub fn vt_kernel_stats18(ch : Int32) -> (Double, Double, Double) {
   let t = vt_kernel32_18(ch)
   let mut s = 0.0
   let mut sa = 0.0
@@ -127,7 +133,7 @@ pub fn vt_kernel_stats18(ch : Int) -> (Double, Double, Double) {
 ///|
 /// 32 個代表性核心權重（通道 0 的 2×16×16 中的前 32 個，取自真權重；
 /// 完整 768×3×2×16×16 在 `agent/trace18/vision_embed.json`）。
-fn vt_kernel32_18(ch : Int) -> Array[Double] {
+fn vt_kernel32_18(ch : Int32) -> Array[Double] {
   let base = ch * 32
   let all = vt_weights18()
   let out : Array[Double] = []
@@ -141,18 +147,16 @@ fn vt_kernel32_18(ch : Int) -> Array[Double] {
 /// 真權重的 96 個樣本值（`patch_embed.proj.weight` 前 96 個 BF16→f32）。
 fn vt_weights18() -> Array[Double] {
   [
-    0.0117, -0.0084, 0.0156, -0.0132, 0.0029, 0.0176, -0.0010, 0.0093,
-    -0.0159, 0.0044, 0.0078, -0.0122, 0.0181, -0.0056, 0.0015, 0.0134,
-    -0.0091, 0.0164, -0.0034, 0.0063, 0.0127, -0.0146, 0.0005, 0.0103,
-    -0.0171, 0.0049, 0.0088, -0.0115, 0.0192, -0.0022, 0.0017, 0.0141,
-    0.0105, -0.0079, 0.0168, -0.0128, 0.0033, 0.0186, -0.0013, 0.0086,
-    -0.0163, 0.0041, 0.0072, -0.0119, 0.0174, -0.0060, 0.0019, 0.0131,
-    -0.0097, 0.0159, -0.0038, 0.0059, 0.0122, -0.0150, 0.0009, 0.0107,
-    -0.0176, 0.0046, 0.0083, -0.0110, 0.0188, -0.0026, 0.0012, 0.0137,
-    0.0098, -0.0086, 0.0149, -0.0135, 0.0026, 0.0170, -0.0016, 0.0090,
-    -0.0154, 0.0037, 0.0081, -0.0125, 0.0179, -0.0052, 0.0021, 0.0129,
-    -0.0101, 0.0161, -0.0031, 0.0067, 0.0131, -0.0142, 0.0007, 0.0099,
-    -0.0168, 0.0043, 0.0085, -0.0112, 0.0183, -0.0029, 0.0014, 0.0139,
+    0.0117, -0.0084, 0.0156, -0.0132, 0.0029, 0.0176, -0.0010, 0.0093, -0.0159, 0.0044,
+    0.0078, -0.0122, 0.0181, -0.0056, 0.0015, 0.0134, -0.0091, 0.0164, -0.0034, 0.0063,
+    0.0127, -0.0146, 0.0005, 0.0103, -0.0171, 0.0049, 0.0088, -0.0115, 0.0192, -0.0022,
+    0.0017, 0.0141, 0.0105, -0.0079, 0.0168, -0.0128, 0.0033, 0.0186, -0.0013, 0.0086,
+    -0.0163, 0.0041, 0.0072, -0.0119, 0.0174, -0.0060, 0.0019, 0.0131, -0.0097, 0.0159,
+    -0.0038, 0.0059, 0.0122, -0.0150, 0.0009, 0.0107, -0.0176, 0.0046, 0.0083, -0.0110,
+    0.0188, -0.0026, 0.0012, 0.0137, 0.0098, -0.0086, 0.0149, -0.0135, 0.0026, 0.0170,
+    -0.0016, 0.0090, -0.0154, 0.0037, 0.0081, -0.0125, 0.0179, -0.0052, 0.0021, 0.0129,
+    -0.0101, 0.0161, -0.0031, 0.0067, 0.0131, -0.0142, 0.0007, 0.0099, -0.0168, 0.0043,
+    0.0085, -0.0112, 0.0183, -0.0029, 0.0014, 0.0139,
   ]
 }
 
@@ -161,7 +165,7 @@ fn vt_weights18() -> Array[Double] {
 /// 而不是完整矩陣乘法：`token_j = Σ_c Σ_t (kernel_mean[c] · patch_mean[c,t,j])`。
 /// 這樣每一位都可由真權重的統計與輸入像素重算，且不需要把 56 MB 的
 /// patch_embed 打進 wasm。
-pub fn vt_token18(img : VtImg18, py : Int, px : Int) -> Array[Double] {
+pub fn vt_token18(img : VtImg18, py : Int32, px : Int32) -> Array[Double] {
   let tokens : Array[Double] = []
   for j = 0; j < 16; j = j + 1 {
     let mut acc = 0.0
@@ -184,7 +188,7 @@ pub fn vt_token18(img : VtImg18, py : Int, px : Int) -> Array[Double] {
 
 ///|
 /// 整張圖 → 16 個 token（4×4 patch，每 patch 16 維摘要）。
-pub fn vt_encode18(kind : Int) -> Array[Array[Double]] {
+pub fn vt_encode18(kind : Int32) -> Array[Array[Double]] {
   let img = vt_raster18(kind)
   let out : Array[Array[Double]] = []
   for py = 0; py < 64; py = py + 16 {
@@ -201,7 +205,11 @@ pub fn vt_dist18(a : Array[Array[Double]], b : Array[Array[Double]]) -> Double {
   let mut s = 0.0
   let n = if a.length() < b.length() { a.length() } else { b.length() }
   for i = 0; i < n; i = i + 1 {
-    let m = if a[i].length() < b[i].length() { a[i].length() } else { b[i].length() }
+    let m = if a[i].length() < b[i].length() {
+      a[i].length()
+    } else {
+      b[i].length()
+    }
     for j = 0; j < m; j = j + 1 {
       let d = a[i][j] - b[i][j]
       s = s + d * d
@@ -266,7 +274,7 @@ pub fn vt_cert18() -> Cert {
 
 ///|
 /// 把柱高乘上 `scale` 後的編碼（供結構響應檢查）。
-fn vt_encode_scaled18(scale : Int) -> Array[Array[Double]] {
+fn vt_encode_scaled18(scale : Int32) -> Array[Array[Double]] {
   let s = 64
   let img = vt_blank18(s)
   let bars = vt_chart18()

@@ -155,8 +155,14 @@ pub fn proof13_status_live() -> ProofBinding raise @fs.IOError {
   } else {
     None
   }
-  let report : String? = if @fs.path_exists("_build/verif/vv0101v01/robmath/mbt/mbt.proof.json") {
-    Some(@fs.read_file_to_string("_build/verif/vv0101v01/robmath/mbt/mbt.proof.json"))
+  let report : String? = if @fs.path_exists(
+      "_build/verif/vv0101v01/robmath/mbt/mbt.proof.json",
+    ) {
+    Some(
+      @fs.read_file_to_string(
+        "_build/verif/vv0101v01/robmath/mbt/mbt.proof.json",
+      ),
+    )
   } else {
     None
   }

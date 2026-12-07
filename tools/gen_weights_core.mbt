@@ -230,9 +230,7 @@ pub fn json_int(raw : String, key : String) -> Int32 {
   if s.length() == 0 {
     return 0
   }
-  let o : Int? = try Some(@string.parse_int(s)) catch {
-    _ => None
-  }
+  let o : Int32? = Some(@string.parse_int(s)) catch { _ => None }
   match o {
     Some(v) => v.to_int()
     None => 0
@@ -246,9 +244,7 @@ pub fn json_float(raw : String, key : String) -> Double {
   if s.length() == 0 {
     return 0.0
   }
-  let o : Double? = try Some(@string.parse_double(s)) catch {
-    _ => None
-  }
+  let o : Double? = Some(@string.parse_double(s)) catch { _ => None }
   match o {
     Some(v) => v
     None => 0.0
@@ -266,7 +262,11 @@ pub fn json_num_text(raw : String, key : String) -> String {
         let mut i = start
         while i < raw.length() {
           let c = raw[i].unsafe_to_char()
-          if c == '-' || c == '+' || c == '.' || c == 'e' || c == 'E' ||
+          if c == '-' ||
+            c == '+' ||
+            c == '.' ||
+            c == 'e' ||
+            c == 'E' ||
             (c >= '0' && c <= '9') {
             b.write_char(c)
             i = i + 1
@@ -536,13 +536,7 @@ pub fn concept_weight(
 pub fn margin_weight(slack : Double?) -> (Double, Bool) {
   match slack {
     Some(s) => {
-      let v = if s < 0.0 {
-        0.0
-      } else if s > 1.0 {
-        1.0
-      } else {
-        s
-      }
+      let v = if s < 0.0 { 0.0 } else if s > 1.0 { 1.0 } else { s }
       (v, false)
     }
     None => (0.5, true)
@@ -625,12 +619,14 @@ pub fn load_actions_weights(
           None => raw.length()
         }
         let obj = raw[start:end].to_owned()
-        out.push((
-          json_str(obj, "id"),
-          json_str(obj, "fn"),
-          json_float(obj, "tier_weight"),
-          json_int(obj, "cost_ms"),
-        ))
+        out.push(
+          (
+            json_str(obj, "id"),
+            json_str(obj, "fn"),
+            json_float(obj, "tier_weight"),
+            json_int(obj, "cost_ms"),
+          ),
+        )
         pos = end
       }
       None => scanning = false
@@ -657,11 +653,7 @@ pub fn resolve_seed(fns : Array[KbFn], fn_name : String) -> Array[String] {
 ///|
 /// 是否為 `[pinned]` 條目：模組前綴命中或符號名命中。pinned 的節點在任何
 /// 降權／改寫流程中**預設保留**（這是 `weights.toml` 的內核凍結邊界）。
-pub fn is_pinned(
-  f : KbFn,
-  mods : Array[String],
-  syms : Array[String],
-) -> Bool {
+pub fn is_pinned(f : KbFn, mods : Array[String], syms : Array[String]) -> Bool {
   for m in mods {
     if f.file.has_prefix(m) || f.file == m {
       return true
@@ -693,11 +685,13 @@ pub fn rel_component18(fns : Array[KbFn]) -> Array[Double] {
         hit = hit + 1
       }
     }
-    out.push(if qs.length() > 0 {
-      hit.to_double() / qs.length().to_double()
-    } else {
-      0.0
-    })
+    out.push(
+      if qs.length() > 0 {
+        hit.to_double() / qs.length().to_double()
+      } else {
+        0.0
+      },
+    )
   }
   out
 }
@@ -735,11 +729,9 @@ pub fn learn_component18(
   let ips = if den > 0.0 { num / den } else { 0.0 }
   let naive = if n_act > 0 {
     // IPS 乘上「動作面佔全語料的比例」即為逐節點的期望貢獻
-    ips * n_act.to_double() / (if fns.length() > 0 {
-      fns.length().to_double()
-    } else {
-      1.0
-    })
+    ips *
+    n_act.to_double() /
+    (if fns.length() > 0 { fns.length().to_double() } else { 1.0 })
   } else {
     0.0
   }
@@ -819,8 +811,8 @@ pub fn cert_slack18(id : String, table : Array[(String, Double)]) -> Double? {
 /// —— 那是**誠實的缺席**，不是假裝有證據。
 pub fn cert_slack_table18() -> Array[(String, Double)] {
   let out : Array[(String, Double)] = []
-  let kb = try @fs.read_file_to_string("agent/kb.json") catch { _ => "" }
-  let snap = try @fs.read_file_to_string("agent/weights_snapshot.json") catch {
+  let kb = @fs.read_file_to_string("agent/kb.json") catch { _ => "" }
+  let snap = @fs.read_file_to_string("agent/weights_snapshot.json") catch {
     _ => ""
   }
   if kb.length() == 0 {
@@ -829,21 +821,24 @@ pub fn cert_slack_table18() -> Array[(String, Double)] {
   let docs = @mbt.build_corpus18(kb, snap)
   out.push(("mbt/r_kb18.mbt::rel_cert18", @mbt.rel_cert18(docs).slack))
   out.push(("mbt/r_realw18.mbt::rw_traj_cert18", @mbt.rw_traj_cert18().slack))
-  out.push((
-    "mbt/r_realw18.mbt::rw_vs_surrogate18",
-    @mbt.rw_vs_surrogate18().slack,
-  ))
+  out.push(
+    ("mbt/r_realw18.mbt::rw_vs_surrogate18", @mbt.rw_vs_surrogate18().slack),
+  )
   out.push(("mbt/r_vision18.mbt::vt_cert18", @mbt.vt_cert18().slack))
-  let acts_raw = try @fs.read_file_to_string("agent/actions.json") catch {
-    _ => ""
-  }
-  let obs = @mbt.learn_observations18(@mbt.all_actions(), @rt.RegFile16::new(), docs, kb)
+  let acts_raw = @fs.read_file_to_string("agent/actions.json") catch { _ => "" }
+  let obs = @mbt.learn_observations18(
+    @mbt.all_actions(),
+    @rt.RegFile16::new(),
+    docs,
+    kb,
+  )
   ignore(acts_raw)
   out.push(("mbt/r_kb18.mbt::learn_cert18", @mbt.learn_cert18(docs, obs).slack))
   out
 }
 
 ///|
+
 ///|
 /// JSON 字串轉義（與 `gen_agent.jesc` 同語意，避免跨檔耦合）。
 pub fn jesc_w(s : String) -> String {

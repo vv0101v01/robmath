@@ -23,38 +23,38 @@
 
 ///|
 /// 狀態碼常數（與 C 側 `MF_*` 逐位相同）。
-pub const MF_SAT : Int = 10
+pub const MF_SAT : Int32 = 10
 
 ///|
-pub const MF_UNSAT : Int = 20
+pub const MF_UNSAT : Int32 = 20
 
 ///|
-pub const MF_UNKNOWN : Int = 0
+pub const MF_UNKNOWN : Int32 = 0
 
 ///|
-pub const MF_UNAVAILABLE : Int = -1
+pub const MF_UNAVAILABLE : Int32 = -1
 
 ///|
-pub const MF_ERROR : Int = -2
+pub const MF_ERROR : Int32 = -2
 
 ///|
 /// C 側能力位元（bit0 z3、bit1 cvc5、bit2 kissat、bit3 HiGHS、bit4/5 SymEngine/Boost）。
-pub const MF_CAP_Z3 : Int = 1
+pub const MF_CAP_Z3 : Int32 = 1
 
 ///|
-pub const MF_CAP_CVC5 : Int = 2
+pub const MF_CAP_CVC5 : Int32 = 2
 
 ///|
-pub const MF_CAP_KISSAT : Int = 4
+pub const MF_CAP_KISSAT : Int32 = 4
 
 ///|
-pub const MF_CAP_HIGHS : Int = 8
+pub const MF_CAP_HIGHS : Int32 = 8
 
 ///|
-pub const MF_CAP_SYMENGINE : Int = 16
+pub const MF_CAP_SYMENGINE : Int32 = 16
 
 ///|
-pub const MF_CAP_BOOST : Int = 32
+pub const MF_CAP_BOOST : Int32 = 32
 
 ///|
 /// 一次求解器調用的結果：狀態 ＋ 數值見證 ＋ 文字（版本或符號導式）。
@@ -62,15 +62,15 @@ pub const MF_CAP_BOOST : Int = 32
 /// 「憑證優先」：`witness` 與 `text` 是**求解器實際回報**的數字／字串，
 /// 不是上層補寫的敘述；`UNAVAILABLE` 時兩者皆空，上層必須据此降級。
 pub struct MfResult {
-  status : Int
+  status : Int32
   witness : Double
   text : String
 }
 
 ///|
 /// 建構子（測試與後備實作共用；欄位順序固定 `status, witness, text`）。
-pub fn mf_result(status : Int, witness : Double, text : String) -> MfResult {
-  { status: status, witness: witness, text: text }
+pub fn mf_result(status : Int32, witness : Double, text : String) -> MfResult {
+  { status, witness, text, }
 }
 
 ///|
@@ -111,12 +111,16 @@ pub fn MfResult::decided(self : MfResult) -> Bool {
 /// `max(lo_p, total − Σ_{i≠p} hi_i)`，其中 `hi_i` 沒有上界 ⇒ 只要
 /// `total − Σ_{i≠p} lo_i ≥ lo_p` 就能讓 `w_p = lo_p`。所以答案只有兩種：
 /// `lo_p`（可行）或 `UNSAT`（其餘總量不足）。
-pub fn mf_mass_lower_fallback(lo : Array[Int], total : Int, p : Int) -> MfResult {
+pub fn mf_mass_lower_fallback(
+  lo : Array[Int32],
+  total : Int32,
+  p : Int32,
+) -> MfResult {
   let n = lo.length()
   if n == 0 || p < 0 || p >= n {
-    return { status: MF_ERROR, witness: 0.0, text: "參數不合法" }
+    return { status: MF_ERROR, witness: 0.0, text: "參數不合法", }
   }
-  let mut others : Int = 0
+  let mut others : Int32 = 0
   for i = 0; i < n; i = i + 1 {
     if i != p {
       others = others + lo[i]
@@ -124,9 +128,13 @@ pub fn mf_mass_lower_fallback(lo : Array[Int], total : Int, p : Int) -> MfResult
   }
   let rest = total - others
   if rest < lo[p] {
-    { status: MF_UNSAT, witness: rest.to_double(), text: "其餘分量已吃滿總量" }
+    {
+      status: MF_UNSAT,
+      witness: rest.to_double(),
+      text: "其餘分量已吃滿總量",
+    }
   } else {
-    { status: MF_SAT, witness: lo[p].to_double(), text: "下界可達" }
+    { status: MF_SAT, witness: lo[p].to_double(), text: "下界可達", }
   }
 }
 
@@ -135,35 +143,42 @@ pub fn mf_mass_lower_fallback(lo : Array[Int], total : Int, p : Int) -> MfResult
 ///
 /// `Σ r_i = 1`、`r_i ≥ m_min`、`r_0 ≥ t` 可行 ⇔ `t ≤ 1 − (n−1)·m_min`。
 /// 回傳 SAT 時 `witness` 是可行的 `r_0` 下界（取等號，最保守）。
-pub fn mf_mass_cap_fallback(n : Int, m_min : Double, t : Double) -> MfResult {
+pub fn mf_mass_cap_fallback(n : Int32, m_min : Double, t : Double) -> MfResult {
   if n <= 0 || m_min < 0.0 {
-    return { status: MF_ERROR, witness: 0.0, text: "參數不合法" }
+    return { status: MF_ERROR, witness: 0.0, text: "參數不合法", }
   }
   let budget = 1.0 - (n - 1).to_double() * m_min
   if t <= budget + 1.0e-12 {
-    { status: MF_SAT, witness: t, text: "上限可達" }
+    { status: MF_SAT, witness: t, text: "上限可達", }
   } else {
-    { status: MF_UNSAT, witness: budget, text: "上限超出剩餘質量" }
+    { status: MF_UNSAT, witness: budget, text: "上限超出剩餘質量", }
   }
 }
 
 ///|
 /// 後備：`mf_kissat_block` 的質量守恆檢查（Σ target = D）。
-pub fn mf_kissat_guard_fallback(target : Array[Int], unit_mass : Int) -> MfResult {
+pub fn mf_kissat_guard_fallback(
+  target : Array[Int32],
+  unit_mass : Int32,
+) -> MfResult {
   if unit_mass <= 0 {
-    return { status: MF_ERROR, witness: 0.0, text: "單位質量必須為正" }
+    return { status: MF_ERROR, witness: 0.0, text: "單位質量必須為正", }
   }
-  let mut sum : Int = 0
+  let mut sum : Int32 = 0
   for c in target {
     if c < 0 || c > unit_mass {
-      return { status: MF_ERROR, witness: 0.0, text: "分量越界" }
+      return { status: MF_ERROR, witness: 0.0, text: "分量越界", }
     }
     sum = sum + c
   }
   if sum == unit_mass {
-    { status: MF_SAT, witness: sum.to_double(), text: "Σ target = D（質量守恆）" }
+    {
+      status: MF_SAT,
+      witness: sum.to_double(),
+      text: "Σ target = D（質量守恆）",
+    }
   } else {
-    { status: MF_UNSAT, witness: sum.to_double(), text: "Σ target ≠ D" }
+    { status: MF_UNSAT, witness: sum.to_double(), text: "Σ target ≠ D", }
   }
 }
 
@@ -180,7 +195,7 @@ pub fn mf_mass_lp_fallback(
 ) -> MfResult {
   let n = cost.length()
   if n == 0 || m_min <= 0.0 || cap < m_min {
-    return { status: MF_ERROR, witness: 0.0, text: "參數不合法" }
+    return { status: MF_ERROR, witness: 0.0, text: "參數不合法", }
   }
   let mut best = 0
   for i = 1; i < n; i = i + 1 {
@@ -190,25 +205,28 @@ pub fn mf_mass_lp_fallback(
   }
   let mut rest = 1.0 - m_min * n.to_double()
   if rest < -1.0e-12 {
-    return { status: MF_UNSAT, witness: 0.0, text: "m_min·n > 1" }
+    return { status: MF_UNSAT, witness: 0.0, text: "m_min·n > 1", }
   }
   if rest < 0.0 {
     rest = 0.0
   }
   let take = if rest < cap - m_min { rest } else { cap - m_min }
   let first = if best == 0 { m_min + take } else { m_min }
-  { status: MF_SAT, witness: first, text: "貪心最優（整數刻度）" }
+  { status: MF_SAT, witness: first, text: "貪心最優（整數刻度）", }
 }
 
 ///|
 /// 後備：`mf_boost_ratings` 的高精度質量和（用整數分之和表示，分母 1000）。
 ///
 /// 回傳 `(分子總和, 分母)`，讓上層可以用整數比較 Σm = 1000，而不是浮點。
-pub fn mf_rating_sum_fallback(parts : Array[Int], denom : Int) -> (Int, Int) {
+pub fn mf_rating_sum_fallback(
+  parts : Array[Int32],
+  denom : Int32,
+) -> (Int32, Int32) {
   if denom <= 0 {
     return (0, 0)
   }
-  let mut sum : Int = 0
+  let mut sum : Int32 = 0
   for x in parts {
     sum = sum + x
   }
@@ -225,25 +243,25 @@ pub fn mf_rating_sum_fallback(parts : Array[Int], denom : Int) -> (Int, Int) {
 ///|
 /// 能力探測結果。
 pub struct MfCaps {
-  mask : Int
+  mask : Int32
 }
 
 ///|
 /// 建構子（由能力位元建出）。
-pub fn mf_caps(mask : Int) -> MfCaps {
-  { mask: mask }
+pub fn mf_caps(mask : Int32) -> MfCaps {
+  { mask, }
 }
 
 ///|
 /// 這個後端是否真的接上了某個求解器。
-pub fn MfCaps::has(self : MfCaps, bit : Int) -> Bool {
+pub fn MfCaps::has(self : MfCaps, bit : Int32) -> Bool {
   (self.mask & bit) != 0
 }
 
 ///|
 /// 能力位元的可讀摘要，例如 `"z3 cvc5 kissat highs symengine boost"`。
 pub fn MfCaps::summary(self : MfCaps) -> String {
-  let names : Array[(Int, String)] = [
+  let names : Array[(Int32, String)] = [
     (MF_CAP_Z3, "z3"),
     (MF_CAP_CVC5, "cvc5"),
     (MF_CAP_KISSAT, "kissat"),
@@ -273,7 +291,11 @@ pub fn MfCaps::summary(self : MfCaps) -> String {
 /// 回傳的 `witness`/`text` 一律是「實際算出來的數字／字串」，且
 /// `status == MF_UNAVAILABLE` 只會出現在**沒有後備**的查詢上（例如符號微分），
 /// 這時上層必須降級而不是補寫敘述。
-pub fn mf_probe_mass_lower(lo : Array[Int], total : Int, p : Int) -> MfResult {
+pub fn mf_probe_mass_lower(
+  lo : Array[Int32],
+  total : Int32,
+  p : Int32,
+) -> MfResult {
   let fb = mf_mass_lower_fallback(lo, total, p)
   match mf_native_mass_lower(lo, total, p) {
     Some(r) => r
@@ -282,7 +304,7 @@ pub fn mf_probe_mass_lower(lo : Array[Int], total : Int, p : Int) -> MfResult {
 }
 
 ///|
-pub fn mf_probe_mass_cap(n : Int, m_min : Double, t : Double) -> MfResult {
+pub fn mf_probe_mass_cap(n : Int32, m_min : Double, t : Double) -> MfResult {
   let fb = mf_mass_cap_fallback(n, m_min, t)
   match mf_native_mass_cap(n, m_min, t) {
     Some(r) => r
@@ -291,7 +313,10 @@ pub fn mf_probe_mass_cap(n : Int, m_min : Double, t : Double) -> MfResult {
 }
 
 ///|
-pub fn mf_probe_kissat_guard(target : Array[Int], unit_mass : Int) -> MfResult {
+pub fn mf_probe_kissat_guard(
+  target : Array[Int32],
+  unit_mass : Int32,
+) -> MfResult {
   let fb = mf_kissat_guard_fallback(target, unit_mass)
   match mf_native_kissat_guard(target, unit_mass) {
     Some(r) => r
@@ -300,7 +325,11 @@ pub fn mf_probe_kissat_guard(target : Array[Int], unit_mass : Int) -> MfResult {
 }
 
 ///|
-pub fn mf_probe_mass_lp(cost : Array[Double], m_min : Double, cap : Double) -> MfResult {
+pub fn mf_probe_mass_lp(
+  cost : Array[Double],
+  m_min : Double,
+  cap : Double,
+) -> MfResult {
   let fb = mf_mass_lp_fallback(cost, m_min, cap)
   match mf_native_mass_lp(cost, m_min, cap) {
     Some(r) => r
@@ -331,48 +360,48 @@ pub fn mf_native_available() -> Bool {
 
 ///|
 #cfg(target="native")
-extern "C" fn mf_stub_capabilities() -> Int = "mf_stub_capabilities"
+extern "C" fn mf_stub_capabilities() -> Int32 = "mf_stub_capabilities"
 
 ///|
 #borrow(lo, out)
 #cfg(target="native")
 extern "C" fn mf_stub_z3_mass_lower_n(
-  n : Int,
+  n : Int32,
   lo : Bytes,
-  total : Int,
-  p : Int,
+  total : Int32,
+  p : Int32,
   out : Bytes,
-) -> Int = "mf_stub_z3_mass_lower_n"
+) -> Int32 = "mf_stub_z3_mass_lower_n"
 
 ///|
 #borrow(out)
 #cfg(target="native")
 extern "C" fn mf_stub_cvc5_cap(
-  n : Int,
+  n : Int32,
   m_min : Double,
   t : Double,
   out : Bytes,
-) -> Int = "mf_stub_cvc5_cap"
+) -> Int32 = "mf_stub_cvc5_cap"
 
 ///|
 #borrow(target)
 #cfg(target="native")
 extern "C" fn mf_stub_kissat_guard(
-  n : Int,
+  n : Int32,
   target : Bytes,
-  unit_mass : Int,
-) -> Int = "mf_stub_kissat_guard"
+  unit_mass : Int32,
+) -> Int32 = "mf_stub_kissat_guard"
 
 ///|
 #borrow(cost, out)
 #cfg(target="native")
 extern "C" fn mf_stub_highs_lp(
-  n : Int,
+  n : Int32,
   cost : Bytes,
   m_min : Double,
   cap : Double,
   out : Bytes,
-) -> Int = "mf_stub_highs_lp"
+) -> Int32 = "mf_stub_highs_lp"
 
 ///|
 /// 讀出 C 寫入的 `double`（小端 8 位元組）。
@@ -384,7 +413,7 @@ fn mf_read_double(buf : Bytes) -> Double {
 ///|
 #cfg(target="native")
 /// 以小端序讀出 `width` 個位元組（C 的 `int32_t` / `double` 都是原生小端）。
-fn mf_read_bits(buf : Bytes, width : Int) -> UInt64 {
+fn mf_read_bits(buf : Bytes, width : Int32) -> UInt64 {
   let mut bits : UInt64 = 0UL
   for k = 0; k < width; k = k + 1 {
     let shift : UInt64 = (k * 8).to_uint64()
@@ -396,7 +425,7 @@ fn mf_read_bits(buf : Bytes, width : Int) -> UInt64 {
 ///|
 #cfg(target="native")
 /// 把 `int` 陣列打包成 C 的 `int32_t[]`（小端 4 位元組）。
-fn mf_pack_ints(xs : Array[Int]) -> Bytes {
+fn mf_pack_ints(xs : Array[Int32]) -> Bytes {
   let mut buf = Bytes::make(xs.length() * 4, b'\x00')
   for i = 0; i < xs.length(); i = i + 1 {
     buf = mf_write_bits(buf, i * 4, xs[i].to_int64().reinterpret_as_uint64(), 4)
@@ -411,7 +440,12 @@ fn mf_pack_ints(xs : Array[Int]) -> Bytes {
 /// → 寫 → 轉回 `Bytes`」，並由呼叫端採用回傳值；一次寫完整批，複製成本對
 /// 「一次求解器調用」可忽略。
 #cfg(target="native")
-fn mf_write_bits(buf : Bytes, off : Int, value : UInt64, width : Int) -> Bytes {
+fn mf_write_bits(
+  buf : Bytes,
+  off : Int32,
+  value : UInt64,
+  width : Int32,
+) -> Bytes {
   let raw = buf.to_fixedarray()
   for k = 0; k < width; k = k + 1 {
     let shift : UInt64 = (k * 8).to_uint64()
@@ -435,18 +469,22 @@ fn mf_pack_doubles(xs : Array[Double]) -> Bytes {
 ///|
 #cfg(target="native")
 fn mf_native_capabilities() -> MfCaps {
-  { mask: mf_stub_capabilities() }
+  { mask: mf_stub_capabilities(), }
 }
 
 ///|
 #cfg(target="wasm")
 fn mf_native_capabilities() -> MfCaps {
-  { mask: 0 }
+  { mask: 0, }
 }
 
 ///|
 #cfg(target="native")
-fn mf_native_mass_lower(lo : Array[Int], total : Int, p : Int) -> MfResult? {
+fn mf_native_mass_lower(
+  lo : Array[Int32],
+  total : Int32,
+  p : Int32,
+) -> MfResult? {
   let out = Bytes::make(4, b'\x00')
   let r = mf_stub_z3_mass_lower_n(lo.length(), mf_pack_ints(lo), total, p, out)
   match r {
@@ -463,13 +501,17 @@ fn mf_native_mass_lower(lo : Array[Int], total : Int, p : Int) -> MfResult? {
         text: "z3 5.5.0",
       })
     MF_UNAVAILABLE => None
-    _ => Some({ status: r, witness: 0.0, text: "z3 5.5.0（參數錯誤）" })
+    _ => Some({ status: r, witness: 0.0, text: "z3 5.5.0（參數錯誤）", })
   }
 }
 
 ///|
 #cfg(target="wasm")
-fn mf_native_mass_lower(lo : Array[Int], total : Int, p : Int) -> MfResult? {
+fn mf_native_mass_lower(
+  lo : Array[Int32],
+  total : Int32,
+  p : Int32,
+) -> MfResult? {
   ignore(lo)
   ignore(total)
   ignore(p)
@@ -479,17 +521,18 @@ fn mf_native_mass_lower(lo : Array[Int], total : Int, p : Int) -> MfResult? {
 ///|
 #cfg(target="native")
 /// 讀出 C 寫入的 `int32_t`（小端 4 位元組；以 32 位元二補數還原符號）。
-fn mf_read_int(buf : Bytes) -> Int {
+fn mf_read_int(buf : Bytes) -> Int32 {
   mf_read_bits(buf, 4).reinterpret_as_int64().to_int().to_int()
 }
 
 ///|
 #cfg(target="native")
-fn mf_native_mass_cap(n : Int, m_min : Double, t : Double) -> MfResult? {
+fn mf_native_mass_cap(n : Int32, m_min : Double, t : Double) -> MfResult? {
   let out = Bytes::make(8, b'\x00')
   let r = mf_stub_cvc5_cap(n, m_min, t, out)
   match r {
-    MF_SAT => Some({ status: r, witness: mf_read_double(out), text: "cvc5 1.4.2" })
+    MF_SAT =>
+      Some({ status: r, witness: mf_read_double(out), text: "cvc5 1.4.2", })
     MF_UNSAT =>
       Some({
         status: r,
@@ -497,13 +540,14 @@ fn mf_native_mass_cap(n : Int, m_min : Double, t : Double) -> MfResult? {
         text: "cvc5 1.4.2（上限見證）",
       })
     MF_UNAVAILABLE => None
-    _ => Some({ status: r, witness: 0.0, text: "cvc5 1.4.2（參數錯誤）" })
+    _ =>
+      Some({ status: r, witness: 0.0, text: "cvc5 1.4.2（參數錯誤）", })
   }
 }
 
 ///|
 #cfg(target="wasm")
-fn mf_native_mass_cap(n : Int, m_min : Double, t : Double) -> MfResult? {
+fn mf_native_mass_cap(n : Int32, m_min : Double, t : Double) -> MfResult? {
   ignore(n)
   ignore(m_min)
   ignore(t)
@@ -512,21 +556,32 @@ fn mf_native_mass_cap(n : Int, m_min : Double, t : Double) -> MfResult? {
 
 ///|
 #cfg(target="native")
-fn mf_native_kissat_guard(target : Array[Int], unit_mass : Int) -> MfResult? {
+fn mf_native_kissat_guard(
+  target : Array[Int32],
+  unit_mass : Int32,
+) -> MfResult? {
   let r = mf_stub_kissat_guard(target.length(), mf_pack_ints(target), unit_mass)
   match r {
     MF_SAT =>
-      Some({ status: r, witness: unit_mass.to_double(), text: "kissat 4.0.4" })
+      Some({ status: r, witness: unit_mass.to_double(), text: "kissat 4.0.4", })
     MF_UNSAT =>
-      Some({ status: r, witness: 0.0, text: "kissat 4.0.4（Σ target ≠ D）" })
+      Some({
+        status: r,
+        witness: 0.0,
+        text: "kissat 4.0.4（Σ target ≠ D）",
+      })
     MF_UNAVAILABLE => None
-    _ => Some({ status: r, witness: 0.0, text: "kissat 4.0.4（參數錯誤）" })
+    _ =>
+      Some({ status: r, witness: 0.0, text: "kissat 4.0.4（參數錯誤）", })
   }
 }
 
 ///|
 #cfg(target="wasm")
-fn mf_native_kissat_guard(target : Array[Int], unit_mass : Int) -> MfResult? {
+fn mf_native_kissat_guard(
+  target : Array[Int32],
+  unit_mass : Int32,
+) -> MfResult? {
   ignore(target)
   ignore(unit_mass)
   None
@@ -534,20 +589,36 @@ fn mf_native_kissat_guard(target : Array[Int], unit_mass : Int) -> MfResult? {
 
 ///|
 #cfg(target="native")
-fn mf_native_mass_lp(cost : Array[Double], m_min : Double, cap : Double) -> MfResult? {
+fn mf_native_mass_lp(
+  cost : Array[Double],
+  m_min : Double,
+  cap : Double,
+) -> MfResult? {
   let out = Bytes::make(8, b'\x00')
-  let r = mf_stub_highs_lp(cost.length(), mf_pack_doubles(cost), m_min, cap, out)
+  let r = mf_stub_highs_lp(
+    cost.length(),
+    mf_pack_doubles(cost),
+    m_min,
+    cap,
+    out,
+  )
   match r {
-    MF_SAT => Some({ status: r, witness: mf_read_double(out), text: "HiGHS 1.16.1" })
-    MF_UNSAT => Some({ status: r, witness: 0.0, text: "HiGHS 1.16.1" })
+    MF_SAT =>
+      Some({ status: r, witness: mf_read_double(out), text: "HiGHS 1.16.1", })
+    MF_UNSAT => Some({ status: r, witness: 0.0, text: "HiGHS 1.16.1", })
     MF_UNAVAILABLE => None
-    _ => Some({ status: r, witness: 0.0, text: "HiGHS 1.16.1（參數錯誤）" })
+    _ =>
+      Some({ status: r, witness: 0.0, text: "HiGHS 1.16.1（參數錯誤）", })
   }
 }
 
 ///|
 #cfg(target="wasm")
-fn mf_native_mass_lp(cost : Array[Double], m_min : Double, cap : Double) -> MfResult? {
+fn mf_native_mass_lp(
+  cost : Array[Double],
+  m_min : Double,
+  cap : Double,
+) -> MfResult? {
   ignore(cost)
   ignore(m_min)
   ignore(cap)
@@ -564,16 +635,16 @@ fn mf_native_mass_lp(cost : Array[Double], m_min : Double, cap : Double) -> MfRe
 ///
 /// 這就是「把質量均攤到最平」的答案：`max(ceil(total/n), max_i lo_i)`。
 /// 它直接給出最小可能的全局 CFL 放大率 `1 + 4·m_max`。
-pub fn mf_mass_max_fallback(lo : Array[Int], total : Int) -> MfResult {
+pub fn mf_mass_max_fallback(lo : Array[Int32], total : Int32) -> MfResult {
   let n = lo.length()
   if n == 0 || total < 0 {
-    return { status: MF_ERROR, witness: 0.0, text: "參數不合法" }
+    return { status: MF_ERROR, witness: 0.0, text: "參數不合法", }
   }
-  let mut lo_sum : Int = 0
-  let mut lo_max : Int = 0
+  let mut lo_sum : Int32 = 0
+  let mut lo_max : Int32 = 0
   for v in lo {
     if v < 0 {
-      return { status: MF_ERROR, witness: 0.0, text: "下界不得為負" }
+      return { status: MF_ERROR, witness: 0.0, text: "下界不得為負", }
     }
     lo_sum = lo_sum + v
     if v > lo_max {
@@ -581,11 +652,15 @@ pub fn mf_mass_max_fallback(lo : Array[Int], total : Int) -> MfResult {
     }
   }
   if lo_sum > total {
-    return { status: MF_UNSAT, witness: lo_sum.to_double(), text: "Σ lo > total" }
+    return {
+      status: MF_UNSAT,
+      witness: lo_sum.to_double(),
+      text: "Σ lo > total",
+    }
   }
   let even = (total + n - 1) / n
   let best = if even > lo_max { even } else { lo_max }
-  { status: MF_SAT, witness: best.to_double(), text: "均攤上界" }
+  { status: MF_SAT, witness: best.to_double(), text: "均攤上界", }
 }
 
 ///|
@@ -604,14 +679,17 @@ pub fn mf_clarabel_qp_fallback(
 ///
 /// 這是 Simplex Invariance 的離散見證：不是「大約 1」，而是
 /// `Σ w_i == total` 的整數等式，可以直接丟給 Z3／Kissat 覆核。
-pub fn mf_quantize_mass(m : Array[Double], total : Int) -> (Array[Int], Int) {
+pub fn mf_quantize_mass(
+  m : Array[Double],
+  total : Int32,
+) -> (Array[Int32], Int32) {
   let n = m.length()
   let w = Array::make(n, 0)
   if n == 0 || total <= 0 {
     return (w, total)
   }
   // 最大餘數法：先取地板，再把餘數按小數部分由大到小補滿（決定性、無隨機）。
-  let mut s : Int = 0
+  let mut s : Int32 = 0
   let frac = Array::make(n, 0.0)
   for i = 0; i < n; i = i + 1 {
     let x = m[i] * total.to_double()
@@ -632,7 +710,7 @@ pub fn mf_quantize_mass(m : Array[Double], total : Int) -> (Array[Int], Int) {
     frac[best] = -1.0
     left = left - 1
   }
-  let mut check : Int = 0
+  let mut check : Int32 = 0
   for v in w {
     check = check + v
   }
@@ -701,26 +779,26 @@ pub fn mf_adaptive_step(
 #borrow(lo, out)
 #cfg(target="native")
 extern "C" fn mf_stub_z3_mass_max(
-  n : Int,
+  n : Int32,
   lo : Bytes,
-  total : Int,
+  total : Int32,
   out : Bytes,
-) -> Int = "mf_stub_z3_mass_max"
+) -> Int32 = "mf_stub_z3_mass_max"
 
 ///|
 #borrow(cost, out)
 #cfg(target="native")
 extern "C" fn mf_stub_clarabel_qp(
-  n : Int,
+  n : Int32,
   cost : Bytes,
   m_min : Double,
   cap : Double,
   out : Bytes,
-) -> Int = "mf_stub_clarabel_qp"
+) -> Int32 = "mf_stub_clarabel_qp"
 
 ///|
 #cfg(target="native")
-fn mf_native_mass_max(lo : Array[Int], total : Int) -> MfResult? {
+fn mf_native_mass_max(lo : Array[Int32], total : Int32) -> MfResult? {
   let out = Bytes::make(4, b'\x00')
   let r = mf_stub_z3_mass_max(lo.length(), mf_pack_ints(lo), total, out)
   match r {
@@ -730,15 +808,15 @@ fn mf_native_mass_max(lo : Array[Int], total : Int) -> MfResult? {
         witness: mf_read_int(out).to_double(),
         text: "z3 5.5.0",
       })
-    MF_UNSAT => Some({ status: r, witness: 0.0, text: "z3 5.5.0" })
+    MF_UNSAT => Some({ status: r, witness: 0.0, text: "z3 5.5.0", })
     MF_UNAVAILABLE => None
-    _ => Some({ status: r, witness: 0.0, text: "z3 5.5.0（參數錯誤）" })
+    _ => Some({ status: r, witness: 0.0, text: "z3 5.5.0（參數錯誤）", })
   }
 }
 
 ///|
 #cfg(target="wasm")
-fn mf_native_mass_max(lo : Array[Int], total : Int) -> MfResult? {
+fn mf_native_mass_max(lo : Array[Int32], total : Int32) -> MfResult? {
   ignore(lo)
   ignore(total)
   None
@@ -752,17 +830,25 @@ fn mf_native_clarabel_qp(
   cap : Double,
 ) -> MfResult? {
   let out = Bytes::make(8, b'\x00')
-  let r = mf_stub_clarabel_qp(cost.length(), mf_pack_doubles(cost), m_min, cap, out)
+  let r = mf_stub_clarabel_qp(
+    cost.length(),
+    mf_pack_doubles(cost),
+    m_min,
+    cap,
+    out,
+  )
   match r {
-    MF_SAT => Some({ status: r, witness: mf_read_double(out), text: "Clarabel 0.11.1" })
+    MF_SAT =>
+      Some({ status: r, witness: mf_read_double(out), text: "Clarabel 0.11.1", })
     MF_UNSAT =>
+      Some({ status: r, witness: mf_read_double(out), text: "Clarabel 0.11.1", })
+    MF_UNAVAILABLE => None
+    _ =>
       Some({
         status: r,
-        witness: mf_read_double(out),
-        text: "Clarabel 0.11.1",
+        witness: 0.0,
+        text: "Clarabel 0.11.1（參數錯誤）",
       })
-    MF_UNAVAILABLE => None
-    _ => Some({ status: r, witness: 0.0, text: "Clarabel 0.11.1（參數錯誤）" })
   }
 }
 
@@ -781,7 +867,7 @@ fn mf_native_clarabel_qp(
 
 ///|
 /// 質量上界探測（Simplex Invariance 的正向目標）。
-pub fn mf_probe_mass_max(lo : Array[Int], total : Int) -> MfResult {
+pub fn mf_probe_mass_max(lo : Array[Int32], total : Int32) -> MfResult {
   let fb = mf_mass_max_fallback(lo, total)
   match mf_native_mass_max(lo, total) {
     Some(r) => r
@@ -815,8 +901,13 @@ pub fn mf_probe_clarabel_qp(
 /// 對帳的範圍，並在 `text` 明說「後備求值器」。真正的符號微分走 native。
 pub fn mf_sym_eval_fallback(expr : String, x : Array[Double]) -> MfResult {
   match mf_eval_poly(expr, x) {
-    Some(v) => { status: MF_SAT, witness: v, text: "後備多項式求值器" }
-    None => { status: MF_ERROR, witness: 0.0, text: "後備求值器不支援此式" }
+    Some(v) => { status: MF_SAT, witness: v, text: "後備多項式求值器", }
+    None =>
+      {
+        status: MF_ERROR,
+        witness: 0.0,
+        text: "後備求值器不支援此式",
+      }
   }
 }
 
@@ -842,7 +933,7 @@ fn mf_eval_poly(expr : String, x : Array[Double]) -> Double? {
       while j < n && ((cs[j] >= '0' && cs[j] <= '9') || cs[j] == '.') {
         j = j + 1
       }
-      let v = try Some(@string.parse_double(expr[i:j].to_owned())) catch {
+      let v = Some(@string.parse_double(expr[i:j].to_owned())) catch {
         _ => None
       }
       match v {
@@ -858,7 +949,7 @@ fn mf_eval_poly(expr : String, x : Array[Double]) -> Double? {
       while j < n && cs[j] >= '0' && cs[j] <= '9' {
         j = j + 1
       }
-      let parsed = try Some(@string.parse_int(expr[i + 1:j].to_owned())) catch {
+      let parsed = Some(@string.parse_int(expr[i + 1:j].to_owned())) catch {
         _ => None
       }
       match parsed {
@@ -883,10 +974,7 @@ fn mf_eval_poly(expr : String, x : Array[Double]) -> Double? {
     if ch == ')' {
       while ops.length() > 0 && ops[ops.length() - 1] != '(' {
         match ops.pop() {
-          Some(op) =>
-            if !mf_apply_op(nums, op) {
-              return None
-            }
+          Some(op) => if !mf_apply_op(nums, op) { return None }
           None => return None
         }
       }
@@ -907,13 +995,10 @@ fn mf_eval_poly(expr : String, x : Array[Double]) -> Double? {
       return None
     }
     while ops.length() > 0 &&
-      mf_prec(ops[ops.length() - 1]) >= prec &&
-      ops[ops.length() - 1] != '(' {
+          mf_prec(ops[ops.length() - 1]) >= prec &&
+          ops[ops.length() - 1] != '(' {
       match ops.pop() {
-        Some(op) =>
-          if !mf_apply_op(nums, op) {
-            return None
-          }
+        Some(op) => if !mf_apply_op(nums, op) { return None }
         None => return None
       }
     }
@@ -923,10 +1008,7 @@ fn mf_eval_poly(expr : String, x : Array[Double]) -> Double? {
   }
   while ops.length() > 0 {
     match ops.pop() {
-      Some(op) =>
-        if op == '(' || !mf_apply_op(nums, op) {
-          return None
-        }
+      Some(op) => if op == '(' || !mf_apply_op(nums, op) { return None }
       None => return None
     }
   }
@@ -938,7 +1020,7 @@ fn mf_eval_poly(expr : String, x : Array[Double]) -> Double? {
 }
 
 ///|
-fn mf_prec(op : Char) -> Int {
+fn mf_prec(op : Char) -> Int32 {
   if op == '+' || op == '-' {
     1
   } else if op == '*' || op == '/' {
@@ -951,7 +1033,6 @@ fn mf_prec(op : Char) -> Int {
     -1
   }
 }
-
 
 ///|
 /// 從後序操作堆疊取出兩個運算元，套用 `mf_prec` 支援的運算子。
@@ -989,7 +1070,11 @@ fn mf_apply_op(nums : Array[Double], op : Char) -> Bool {
 ///|
 /// 整數次方的快速冪（負次方走倒數），避免依賴 `@math` 的浮點 `pow`。
 fn mf_pow(base : Double, exp : Double) -> Double {
-  let r = if exp < 0.0 { -((-exp + 0.5).to_int().to_double()) } else { (exp + 0.5).to_int().to_double() }
+  let r = if exp < 0.0 {
+    -(-exp + 0.5).to_int().to_double()
+  } else {
+    (exp + 0.5).to_int().to_double()
+  }
   if (r - exp).abs() > 1.0e-12 || r.abs() > 64.0 {
     return base
   }
@@ -1018,7 +1103,11 @@ fn mf_pow(base : Double, exp : Double) -> Double {
 pub fn mf_sym_diff_fallback(expr : String, wrt : String) -> MfResult {
   ignore(expr)
   ignore(wrt)
-  { status: MF_UNAVAILABLE, witness: 0.0, text: "符號微分需 SymEngine（native）" }
+  {
+    status: MF_UNAVAILABLE,
+    witness: 0.0,
+    text: "符號微分需 SymEngine（native）",
+  }
 }
 
 ///|
@@ -1028,8 +1117,8 @@ pub fn mf_sym_diff_fallback(expr : String, wrt : String) -> MfResult {
 /// 展開在 3 位小數後全為 0，用整數運算寫出來就是**逐位正確**的（不是近似）。
 /// 與 Boost 的 100 位結果在此類輸入上完全一致；差別只在 Boost 能處理
 /// 需要超過 64 位中間積的和。
-pub fn mf_boost_ratings_fallback(parts : Array[Int]) -> MfResult {
-  let mut s : Int = 0
+pub fn mf_boost_ratings_fallback(parts : Array[Int32]) -> MfResult {
+  let mut s : Int32 = 0
   for v in parts {
     s = s + v
   }
@@ -1048,7 +1137,7 @@ pub fn mf_boost_ratings_fallback(parts : Array[Int]) -> MfResult {
   for _k = 0; _k < 57; _k = _k + 1 {
     txt = txt + "0"
   }
-  { status: MF_SAT, witness: s.to_double() / 1000.0, text: txt }
+  { status: MF_SAT, witness: s.to_double() / 1000.0, text: txt, }
 }
 
 ///|
@@ -1062,7 +1151,11 @@ pub fn mf_symengine_eval(expr : String, x : Array[Double]) -> MfResult {
 
 ///|
 /// SymEngine 精確微分 ＋ 求值。沒有 SymEngine 時回 `UNAVAILABLE`（誠實降級）。
-pub fn mf_symengine_diff(expr : String, wrt : String, x : Array[Double]) -> MfResult {
+pub fn mf_symengine_diff(
+  expr : String,
+  wrt : String,
+  x : Array[Double],
+) -> MfResult {
   match mf_native_sym_diff(expr, wrt, x) {
     Some(r) => r
     None => mf_sym_diff_fallback(expr, wrt)
@@ -1071,7 +1164,7 @@ pub fn mf_symengine_diff(expr : String, wrt : String, x : Array[Double]) -> MfRe
 
 ///|
 /// Boost.Multiprecision 高精度質量和（分母 1000）。
-pub fn mf_boost_ratings(parts : Array[Int]) -> MfResult {
+pub fn mf_boost_ratings(parts : Array[Int32]) -> MfResult {
   match mf_native_boost_sum(parts) {
     Some(r) => r
     None => mf_boost_ratings_fallback(parts)
@@ -1083,36 +1176,36 @@ pub fn mf_boost_ratings(parts : Array[Int]) -> MfResult {
 #cfg(target="native")
 extern "C" fn mf_stub_sym_eval(
   expr : Bytes,
-  expr_len : Int,
-  nvars : Int,
+  expr_len : Int32,
+  nvars : Int32,
   x : Bytes,
   out : Bytes,
-) -> Int = "mf_stub_sym_eval"
+) -> Int32 = "mf_stub_sym_eval"
 
 ///|
 #borrow(expr, wrt, x, dbytes, out)
 #cfg(target="native")
 extern "C" fn mf_stub_sym_diff(
   expr : Bytes,
-  expr_len : Int,
+  expr_len : Int32,
   wrt : Bytes,
-  var_len : Int,
-  nvars : Int,
+  var_len : Int32,
+  nvars : Int32,
   x : Bytes,
   dbytes : Bytes,
-  dlen : Int,
+  dlen : Int32,
   out : Bytes,
-) -> Int = "mf_stub_sym_diff"
+) -> Int32 = "mf_stub_sym_diff"
 
 ///|
 #borrow(xs, text)
 #cfg(target="native")
 extern "C" fn mf_stub_boost_sum(
   xs : Bytes,
-  n : Int,
+  n : Int32,
   text : Bytes,
-  text_len : Int,
-) -> Int = "mf_stub_boost_sum"
+  text_len : Int32,
+) -> Int32 = "mf_stub_boost_sum"
 
 ///|
 #cfg(target="native")
@@ -1145,7 +1238,7 @@ fn mf_utf8(s : String) -> Bytes {
 ///|
 #cfg(target="native")
 /// 純量 → `Char`（取代已棄用的 `Char::from_int`，非法碼點落到 U+FFFD）。
-fn mf_char(cp : Int) -> Char {
+fn mf_char(cp : Int32) -> Char {
   if cp < 0 || cp > 0x10FFFF {
     '\uFFFD'
   } else {
@@ -1157,7 +1250,7 @@ fn mf_char(cp : Int) -> Char {
 #cfg(target="native")
 /// 從 C 回填的 NUL 結尾位元組緩衝區讀回字串（手寫 UTF-8 解碼，零額外依賴）。
 fn mf_read_cstr(buf : Bytes) -> String {
-  let bs : Array[Int] = []
+  let bs : Array[Int32] = []
   let mut i = 0
   while i < buf.length() && buf[i].to_int() != 0 {
     bs.push(buf[i].to_int() & 0xFF)
@@ -1204,13 +1297,7 @@ fn mf_read_cstr(buf : Bytes) -> String {
 fn mf_native_sym_eval(expr : String, x : Array[Double]) -> MfResult? {
   let out = Bytes::make(8, b'\x00')
   let eb = mf_utf8(expr)
-  let r = mf_stub_sym_eval(
-    eb,
-    eb.length(),
-    x.length(),
-    mf_pack_doubles(x),
-    out,
-  )
+  let r = mf_stub_sym_eval(eb, eb.length(), x.length(), mf_pack_doubles(x), out)
   match r {
     MF_SAT =>
       Some({
@@ -1219,7 +1306,12 @@ fn mf_native_sym_eval(expr : String, x : Array[Double]) -> MfResult? {
         text: "SymEngine 0.15.0",
       })
     MF_UNAVAILABLE => None
-    _ => Some({ status: r, witness: 0.0, text: "SymEngine 0.15.0（參數錯誤）" })
+    _ =>
+      Some({
+        status: r,
+        witness: 0.0,
+        text: "SymEngine 0.15.0（參數錯誤）",
+      })
   }
 }
 
@@ -1261,7 +1353,12 @@ fn mf_native_sym_diff(
         text: mf_read_cstr(dtext),
       })
     MF_UNAVAILABLE => None
-    _ => Some({ status: r, witness: 0.0, text: "SymEngine 0.15.0（參數錯誤）" })
+    _ =>
+      Some({
+        status: r,
+        witness: 0.0,
+        text: "SymEngine 0.15.0（參數錯誤）",
+      })
   }
 }
 
@@ -1280,20 +1377,19 @@ fn mf_native_sym_diff(
 
 ///|
 #cfg(target="native")
-fn mf_native_boost_sum(parts : Array[Int]) -> MfResult? {
+fn mf_native_boost_sum(parts : Array[Int32]) -> MfResult? {
   let text = Bytes::make(128, b'\x00')
   let r = mf_stub_boost_sum(mf_pack_ints(parts), parts.length(), text, 128)
   match r {
-    MF_SAT =>
-      Some({ status: r, witness: 0.0, text: mf_read_cstr(text) })
+    MF_SAT => Some({ status: r, witness: 0.0, text: mf_read_cstr(text), })
     MF_UNAVAILABLE => None
-    _ => Some({ status: r, witness: 0.0, text: "Boost（參數錯誤）" })
+    _ => Some({ status: r, witness: 0.0, text: "Boost（參數錯誤）", })
   }
 }
 
 ///|
 #cfg(target="wasm")
-fn mf_native_boost_sum(parts : Array[Int]) -> MfResult? {
+fn mf_native_boost_sum(parts : Array[Int32]) -> MfResult? {
   ignore(parts)
   None
 }

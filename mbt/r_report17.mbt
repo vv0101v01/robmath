@@ -21,9 +21,7 @@ pub fn table_terms17() -> MdTable {
     "`‖F(x)−x*‖ ≤ q‖x−x*‖`（q<1）⇒ E4 半徑球不變；綁定狀態與「是否宣稱 E4」一致；不動點殘差 0",
   ])
   t.add([
-    "155",
-    "變質量場與 CFL 硬契約",
-    "`ct17_m_min17` `ct17_project_simplex17` `ct17_simplex_residual17` `ct17_simplex_cert17` `ct17_global_lambda17` `ct17_cfl_env_cert17` `ct17_sched_loop17` `ct17_adaptive_cfl_cert17` `ct17_cfl_negative_cert17` `ct17_solver_cross_cert17` `ct17_symbolic_cert17`",
+    "155", "變質量場與 CFL 硬契約", "`ct17_m_min17` `ct17_project_simplex17` `ct17_simplex_residual17` `ct17_simplex_cert17` `ct17_global_lambda17` `ct17_cfl_env_cert17` `ct17_sched_loop17` `ct17_adaptive_cfl_cert17` `ct17_cfl_negative_cert17` `ct17_solver_cross_cert17` `ct17_symbolic_cert17`",
     "質量守恆 `Σm=1 ∧ m_i ≥ m_min`（浮點投影 ＋ 整數量化 ＋ Z3／Kissat 覆核）；全局包絡 `λmax=1+4·max m` 隨集中上升、`h_cfl=2/(λmax+g)` 單調收窄；變質量調度 + 單步殘差觀測 + CFL 自適應步長在替代場上收斂且質量零漂移",
   ])
   t

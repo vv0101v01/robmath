@@ -299,7 +299,7 @@ pub fn scan_call_names_mbt(src : String) -> Array[String] {
 /// `(name, callees, qualified_calls, dot_calls, rt_syms)`。
 pub fn scan_fn_at(
   toks : Array[GTok],
-  start : Int,
+  start : Int32,
 ) -> (String, Array[String], Array[String], Array[String], Array[String]) {
   let n = toks.length()
   let mut m = start
@@ -394,7 +394,7 @@ pub fn scan_fn_at(
 
 ///|
 /// 由 `fn name(` 之後找函式 body 的結尾 `}` 的索引；找不到回 `None`。
-pub fn find_body_end(toks : Array[GTok], from : Int) -> Int? {
+pub fn find_body_end(toks : Array[GTok], from : Int32) -> Int32? {
   let n = toks.length()
   let mut b = from
   let mut par = 0
@@ -588,7 +588,8 @@ pub fn build_symbol_table(
   let free : @hashmap.HashMap[String, Array[String]] = @hashmap.HashMap([])
   let methods : @hashmap.HashMap[String, Array[String]] = @hashmap.HashMap([])
   // 方法短名 → 全域 `file::Type::method` id 清單（供 `.method(` 解析）
-  let meth_by_short : @hashmap.HashMap[String, Array[String]] = @hashmap.HashMap([])
+  let meth_by_short : @hashmap.HashMap[String, Array[String]] = @hashmap.HashMap([],
+  )
   let types : Array[String] = []
   for i = 0; i < scans.length(); i = i + 1 {
     let f = files[i]
@@ -738,8 +739,8 @@ pub fn repo_files() -> Array[String] {
     "moon.mod", "moon.pkg", "moon.work", ".gitmodules", ".gitignore", ".gitattributes",
     "LICENSE", "pkg.generated.mbti", "mbt/moon.pkg", "mbt/pkg.generated.mbti",
     // L1
-    "mbt/r_proof13_core.mbtp", "mbt/r_proof13_core_arith.mbt",
-    "mbt/r_proof13_core_numeric.mbt", "mbt/r_proof13_core_search.mbt", "mbt/r_proof13.mbt",
+     "mbt/r_proof13_core.mbtp", "mbt/r_proof13_core_arith.mbt", "mbt/r_proof13_core_numeric.mbt",
+    "mbt/r_proof13_core_search.mbt", "mbt/r_proof13.mbt",
     // L2
      "mbt/r_core.mbt", "mbt/r_rat12.mbt", "mbt/r_iv12.mbt", "mbt/r_linalg10.mbt",
     "mbt/r_resultant14.mbt", "mbt/r_ipm14.mbt", "mbt/r_rho14.mbt", "mbt/r_mdtable.mbt",
@@ -786,8 +787,8 @@ pub fn repo_files() -> Array[String] {
     // L8e（含 Phase 1 新增 gen_agent / agent_model / concepts_data 與 sha256 套件）
      "tools/gen_docs.mbt", "tools/gen_agent.mbt", "tools/agent_model.mbt", "tools/concepts_data.mbt",
     "tools/requirements_data.mbt", "tools/moon.pkg", "tools/pkg.generated.mbti",
-    "tools/gen_weights_core.mbt", "tools/gen_weights_out.mbt", "sha256/sha256.mbt", "sha256/moon.pkg", "toml/toml.mbt",
-    "toml/moon.pkg",
+    "tools/gen_weights_core.mbt", "tools/gen_weights_out.mbt", "sha256/sha256.mbt",
+    "sha256/moon.pkg", "toml/toml.mbt", "toml/moon.pkg",
     // L8f 敘事記憶
      "AGENTS.md", "README.mbt.md", "docs/auto_report.md", "docs/functions.md", "docs/requirements.md",
     "docs/status.md", "docs/plan/robmath_weighted_agent_llm_plan.md", "docs/status.md",
@@ -906,7 +907,9 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
       test_map.set(target, cur)
       // 測試檔本身也要掃描：`tested_by` 邊必須是「真的被這支測試呼叫」，
       // 若只憑檔名對應，同檔 1,600 個函式會被一起標成已測（旗標退化成常數）。
-      test_scans.push(("mbt/" + t, scan_mbt_file(@fs.read_file_to_string("mbt/" + t))))
+      test_scans.push(
+        ("mbt/" + t, scan_mbt_file(@fs.read_file_to_string("mbt/" + t))),
+      )
     }
   }
   let st = build_symbol_table(paths, scans)
@@ -1147,7 +1150,7 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
       let called_by_test = contains_arr(test_callees, _short) ||
         contains_arr(test_callees, name)
       match test_map.get("mbt/" + f) {
-        Some(ts) => {
+        Some(ts) =>
           if called_by_test {
             for tfile in ts {
               if !contains_arr(tested_files, tfile) {
@@ -1155,14 +1158,10 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
               }
             }
           }
-        }
         None => ()
       }
-      match (if tested_files.length() > 0 {
-        Some(tested_files)
-      } else {
-        None
-      }) {
+      match
+        (if tested_files.length() > 0 { Some(tested_files) } else { None }) {
         Some(ts) =>
           for tfile in ts {
             if has_edge {
@@ -1596,7 +1595,8 @@ pub fn agent_kb_check() -> (Bool, String) raise @fs.IOError {
   let mut pub_fns = 0
   for f in dir {
     if f.has_suffix(".mbt") && !f.has_suffix("_wbtest.mbt") {
-      pub_fns = pub_fns + scan_mbt_file(@fs.read_file_to_string("mbt/" + f)).fns.length()
+      pub_fns = pub_fns +
+        scan_mbt_file(@fs.read_file_to_string("mbt/" + f)).fns.length()
     }
   }
   let stats = @fs.read_file_to_string("agent/graph_stats.json")

@@ -10,7 +10,7 @@
 ///|
 /// 讀一個 repo 內的文字檔；讀不到就回空字串（憑證會誠實 FAIL，而不是假裝通過）。
 pub fn read_repo18(path : String) -> String {
-  try @fs.read_file_to_string(path) catch {
+  @fs.read_file_to_string(path) catch {
     _ => ""
   }
 }
@@ -164,9 +164,7 @@ pub fn kb_names18(kb_raw : String) -> (Array[String], Array[String]) {
         }
         pos = end
       }
-      None => {
-        scanning = false
-      }
+      None => scanning = false
     }
   }
   (defined, referenced)
@@ -201,7 +199,7 @@ pub fn learn_observations18(
     if a.kind != Macro && a.domain != "meta" {
       let p = resolve_doc18(doc_ids18(docs), a.fn_name)
       match p {
-        Some(doc_id) => {
+        Some(doc_id) =>
           out.push({
             id: doc_id,
             prop: if z > 0.0 {
@@ -210,9 +208,12 @@ pub fn learn_observations18(
               0.0
             },
             y: node_passes18(kb_raw, doc_id),
-            cost_ms: if a.cost_ms > 0 { a.cost_ms } else { 1 },
+            cost_ms: if a.cost_ms > 0 {
+              a.cost_ms
+            } else {
+              1
+            },
           })
-        }
         None => ()
       }
     }
@@ -360,7 +361,7 @@ pub fn round18_report_examples(
 ///|
 /// 供測試與報告用的統計摘要：
 /// `(語料大小, 觀測數, 死碼候選數, 引用數, 宣稱數)`。
-pub fn round18_sizes() -> (Int, Int, Int, Int, Int) {
+pub fn round18_sizes() -> (Int32, Int32, Int32, Int32, Int32) {
   let kb = read_repo18("agent/kb.json")
   let snap = read_repo18("agent/weights_snapshot.json")
   let acts = read_repo18("agent/actions.json")

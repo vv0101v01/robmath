@@ -196,7 +196,8 @@ async fn main {
         // 的說明）。把它們算成「預期失敗」，其餘任何失敗仍是硬錯。
         let expected : Array[String] = []
         for f in failed {
-          if f.has_prefix("proof.check_gate") || f.has_prefix("proof.verify_goal") {
+          if f.has_prefix("proof.check_gate") ||
+            f.has_prefix("proof.verify_goal") {
             expected.push(f)
           }
         }

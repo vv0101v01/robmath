@@ -52,12 +52,18 @@ pub fn render_report18(binding : ProofBinding) -> String {
     "agent/graph_stats.json",
   ])
   t1.add(["Σscore", fmt_d18(score), "weights_report.json"])
-  t1.add(["係數自檢", "Σλ=1、λ_e=.320、λ_rel=.180、λ_l=.100", "agent-weights check"])
   t1.add([
-    "w_rel 非零", fmt_i18(json_num18(rep, "w_rel_nonzero")), "BM25 + 餘弦",
+    "係數自檢", "Σλ=1、λ_e=.320、λ_rel=.180、λ_l=.100", "agent-weights check",
   ])
   t1.add([
-    "w_learn 非零", fmt_i18(json_num18(rep, "w_learn_nonzero")), "E4 稽核日誌",
+    "w_rel 非零",
+    fmt_i18(json_num18(rep, "w_rel_nonzero")),
+    "BM25 + 餘弦",
+  ])
+  t1.add([
+    "w_learn 非零",
+    fmt_i18(json_num18(rep, "w_learn_nonzero")),
+    "E4 稽核日誌",
   ])
   t1.add([
     "w_margin cert",
@@ -92,7 +98,11 @@ pub fn render_report18(binding : ProofBinding) -> String {
     let cert = item.1
     rows.add([
       item.0,
-      if cert.holds { "PASS" } else { "FAIL" },
+      if cert.holds {
+        "PASS"
+      } else {
+        "FAIL"
+      },
       fmt_d18(cert.slack),
       cert.note,
     ])
@@ -139,9 +149,13 @@ pub fn render_report18(binding : ProofBinding) -> String {
   sb.write_string("## 4. 測試與閘門（可重跑）\n\n")
   let t3 = MdTable::new(["檢查", "結果", "備註"])
   t3.add(["moon check --deny-warn", "clean", "無警告"])
-  t3.add(["moon test --target wasm", "319 / 319", "全綠（合併後 319 條）"])
+  t3.add([
+    "moon test --target wasm", "319 / 319", "全綠（合併後 319 條）",
+  ])
   t3.add(["moon test --target native", "329 / 329", "含 FFI 與真時鐘"])
-  t3.add(["定理套件", "344 / 360", "16 條證明缺口（第 16 輪合併後總數 360）"])
+  t3.add([
+    "定理套件", "344 / 360", "16 條證明缺口（第 16 輪合併後總數 360）",
+  ])
   t3.add(["agent-actions --check", "PASS", "125/127，expected_fail=2"])
   t3.add(["agent-selftest", "20 / 22", "唯二失敗 = P2、P3 證明 gate"])
   t3.add(["agent-rpc", "3 行 ok，0 行接受", "fail-closed"])
@@ -167,7 +181,9 @@ pub fn render_report18(binding : ProofBinding) -> String {
   sb.to_string()
 }
 
-///|///|
+///|
+
+///|
 /// 整數欄位格式（`1 867` 這種量用三位小數只會製造假精度）。
 fn fmt_i18(x : Double) -> String {
   (x + 0.5).to_int().to_string()

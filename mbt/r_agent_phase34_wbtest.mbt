@@ -558,7 +558,7 @@ test "wb3s_selftest_battery_all_pass" {
 /// `moon prove` 仍因 `rob/src/rt` 的 WhyML（裸 `array 'a`）在讀檔階段
 /// 失敗，16 個 goal 一個都跑不到 ⇒ `proof.check_gate`、`meta.proof_submit`
 /// 必須 fail-closed。這是誠實降級，不是回歸；其餘動作不許失敗。
-fn count_unexpected_failures(failed : Array[String]) -> Int {
+fn count_unexpected_failures(failed : Array[String]) -> Int32 {
   let mut c = 0
   for f in failed {
     if !(f.has_prefix("proof.check_gate") ||
@@ -577,7 +577,7 @@ fn count_unexpected_failures(failed : Array[String]) -> Int {
 /// `proof.check_gate` / `proof.verify_goal`）與
 /// `P3.prove_accepted`（雙路徑衝突、正確拒答）會因為證明 gate 未綁定而
 /// 「失敗」；其他項若失敗就是真回歸（以 +1000 灌爆計數讓 assert 抓到）。
-fn selftest_proof_only_failures(results : Array[SelfTestResult]) -> Int {
+fn selftest_proof_only_failures(results : Array[SelfTestResult]) -> Int32 {
   let mut c = 0
   for r in results {
     if !r.ok {

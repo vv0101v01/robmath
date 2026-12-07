@@ -30,21 +30,21 @@
 /// 不做任何縮放或平滑。
 pub fn rw_layer_gain18() -> Array[Double] {
   [
-    0.1484, 0.1472, 0.1363, 0.1302, 0.1441, 0.1477, 0.1507, 0.1591, 0.1532,
-    0.1389, 0.1446, 0.1448, 0.1360, 0.1301, 0.1282, 0.1641, 0.1625, 0.1469,
-    0.1467, 0.1623, 0.1587, 0.1717, 0.1947, 0.1951,
+    0.1484, 0.1472, 0.1363, 0.1302, 0.1441, 0.1477, 0.1507, 0.1591, 0.1532, 0.1389,
+    0.1446, 0.1448, 0.1360, 0.1301, 0.1282, 0.1641, 0.1625, 0.1469, 0.1467, 0.1623,
+    0.1587, 0.1717, 0.1947, 0.1951,
   ]
 }
 
 ///|
 /// 真實權重的層數（Qwen3.5-0.8B：24 層）。
-pub fn rw_layers18() -> Int {
+pub fn rw_layers18() -> Int32 {
   24
 }
 
 ///|
 /// 真實張量總數（manifest 的 tensors 長度）。
-pub fn rw_tensor_count18() -> Int {
+pub fn rw_tensor_count18() -> Int32 {
   488
 }
 
@@ -85,7 +85,11 @@ pub fn rw_flow18(u0 : Double, h : Double) -> Double {
 
 ///|
 /// 走 `rounds` 輪（每輪 24 層）。回傳軌跡（長度 `rounds·24 + 1`）。
-pub fn rw_trajectory18(u0 : Double, h : Double, rounds : Int) -> Array[Double] {
+pub fn rw_trajectory18(
+  u0 : Double,
+  h : Double,
+  rounds : Int32,
+) -> Array[Double] {
   let gs = rw_layer_gain18()
   let out : Array[Double] = [u0]
   let mut u = u0
@@ -123,7 +127,9 @@ pub fn rw_traj_cert18() -> Cert {
   }
   let analytic = 1.0 - prod
   {
-    holds: mono && max_u < 1.0 && (traj[traj.length() - 1] - analytic).abs() <= 1.0e-12,
+    holds: mono &&
+    max_u < 1.0 &&
+    (traj[traj.length() - 1] - analytic).abs() <= 1.0e-12,
     slack: 1.0 - max_u,
     note: "真實權重軌跡：24 層的 g_k ∈ [" +
     fmt_fixed(min_of18(gs), 4) +

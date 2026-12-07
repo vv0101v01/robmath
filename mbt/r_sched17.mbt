@@ -41,7 +41,10 @@ pub fn ct17_m_min17() -> Double {
 ///
 /// 用 softmax 而不是「截斷後重新正規化」，是因為截斷會讓 `Σ = 1` 只在
 /// 迭代收斂時近似成立；這裡是**一次成型**的投影，`Σ P(m) = 1` 到浮點捨入。
-pub fn ct17_project_simplex17(m : Array[Double], beta : Double) -> Array[Double] {
+pub fn ct17_project_simplex17(
+  m : Array[Double],
+  beta : Double,
+) -> Array[Double] {
   let n = m.length()
   let out = Array::make(n, 0.0)
   if n == 0 {
@@ -114,7 +117,7 @@ pub fn ct17_simplex_cert17() -> Cert {
   // Kissat：把 40 個單位質量分配給 4 個工具，計數需與量化權重成比例
   let unit_mass = 40
   let counts = Array::make(n, 0)
-  let mut acc : Int = 0
+  let mut acc : Int32 = 0
   for i = 0; i < n; i = i + 1 {
     counts[i] = (w[i] * unit_mass + total / 2) / total
     acc = acc + counts[i]
@@ -125,11 +128,9 @@ pub fn ct17_simplex_cert17() -> Cert {
     if acc < unit_mass {
       counts[idx % n] = counts[idx % n] + 1
       acc = acc + 1
-    } else {
-      if counts[idx % n] > 0 {
-        counts[idx % n] = counts[idx % n] - 1
-        acc = acc - 1
-      }
+    } else if counts[idx % n] > 0 {
+      counts[idx % n] = counts[idx % n] - 1
+      acc = acc - 1
     }
     idx = idx + 1
   }
@@ -138,9 +139,7 @@ pub fn ct17_simplex_cert17() -> Cert {
     z3_max.status == @massflow.MF_SAT
   let kissat_ok = kissat.status == @massflow.MF_SAT
   {
-    holds: float_ok &&
-    z3_ok &&
-    kissat_ok,
+    holds: float_ok && z3_ok && kissat_ok,
     slack: worst_min - ct17_m_min17(),
     note: "質量守恆：浮點 " +
     steps.to_string() +
@@ -195,7 +194,7 @@ pub fn ct17_mix17(th : Double) -> Array[Double] {
 ///|
 /// 質量守恆探針：回傳 `(是否成立, 守恆殘差最大值, 最小分量, 整數量化誤差)`。
 /// 憑證與測試共用同一支探針，避免「憑證印的數字」與「測試驗的數字」分家。
-pub fn ct17_simplex_probe17() -> (Bool, Double, Double, Int) {
+pub fn ct17_simplex_probe17() -> (Bool, Double, Double, Int32) {
   let ts = ct17_tools17()
   let total = 1000
   let mut worst_dev = 0.0
@@ -338,16 +337,16 @@ pub fn ct17_cfl_env_cert17() -> Cert {
 ///|
 /// 一次自適應調度軌跡的統計。
 pub(all) struct SchedTrace17 {
-  steps : Int
+  steps : Int32
   e_final : Double
   h_min_seen : Double
   h_max_seen : Double
   /// 全程「最嚴」的 CFL 上限（λmax 最大那一步的 2/(λmax+g)）
   h_cfl_worst : Double
   /// 提案步長被 CFL 夾鉗的次數（> 0 代表調度確實收窄了步長窗口）
-  cfl_clamps : Int
+  cfl_clamps : Int32
   /// 夾鉗後仍超出當時 CFL 上限的次數（必須恆為 0）
-  cfl_violations : Int
+  cfl_violations : Int32
   lam_max_seen : Double
   mass_drift : Double
   /// 每一步的 `(h, λmax, e)`，供外部重播與繪圖
@@ -435,7 +434,9 @@ pub fn ct17_sched_loop17(
     let e_next = ct17_dist(u_next, zero)
     u = u_next
     // ④ 步長控制（比例項，可重播）
-    let (h_next, q) = @massflow.mf_adaptive_step(h, e_prev, e_next, target_q, h_min, h_cfl)
+    let (h_next, q) = @massflow.mf_adaptive_step(
+      h, e_prev, e_next, target_q, h_min, h_cfl,
+    )
     h = h_next
     // 記錄的是**實際使用的步長**（CFL 夾鉗之後），不是提案值
     if h > h_max_seen {
@@ -507,7 +508,8 @@ pub fn ct17_adaptive_cfl_cert17() -> Cert {
       1.0e6
     } else {
       fixed_concentrated / 1.0e3 - 1.0
-    }) * (1.0 - trace.cfl_violations.to_double() / (trace.steps.to_double() + 1.0)),
+    }) *
+    (1.0 - trace.cfl_violations.to_double() / (trace.steps.to_double() + 1.0)),
     note: "CFL 自適應：均攤 λmax=" +
     fmt_fixed(lam_u, 4) +
     "（h_cfl=" +
@@ -681,7 +683,7 @@ pub fn ct17_symbolic_cert17() -> Cert {
   let analytic_eval = 0.08
   let analytic_diff = 0.4
   // Boost：量化權重（分母 1000）的 100 位加總，字串必須以 "1.000…" 開頭
-  let parts : Array[Int] = [250, 250, 250, 250]
+  let parts : Array[Int32] = [250, 250, 250, 250]
   let boost = @massflow.mf_boost_ratings(parts)
   let boost_exact = boost.status == @massflow.MF_SAT &&
     boost.text.length() > 3 &&
@@ -699,7 +701,10 @@ pub fn ct17_symbolic_cert17() -> Cert {
     diff.status == @massflow.MF_UNAVAILABLE
   }
   {
-    holds: eval_err <= 1.0e-12 && diff_ok && boost_exact && diff.text.length() > 0,
+    holds: eval_err <= 1.0e-12 &&
+    diff_ok &&
+    boost_exact &&
+    diff.text.length() > 0,
     // slack 只量「已經被證明的部分」：後備路徑不把未證的導數算進誤差，
     // 否則會用一個假的好數字掩蓋 Spearman 式的降級事實。
     slack: if symbolic_backend {
@@ -719,7 +724,9 @@ pub fn ct17_symbolic_cert17() -> Cert {
       fmt_fixed(diff.witness, 12) +
       "（解析 0.4）"
     } else {
-      "：SymEngine 缺席 ⇒ 誠實回報 " + diff.status_label() + "（不宣稱導數已證）"
+      "：SymEngine 缺席 ⇒ 誠實回報 " +
+      diff.status_label() +
+      "（不宣稱導數已證）"
     }) +
     "；Boost 100 位 Σw/1000 = " +
     boost.text +

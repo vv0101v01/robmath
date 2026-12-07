@@ -24,15 +24,15 @@
 /// 一次「生成—投影」迭代的殘差。
 pub(all) struct GenResidual18 {
   /// 本輪迭代序號（0 = 由 KB 直出的初稿）
-  iter : Int
+  iter : Int32
   /// 宣告了但找不到定義的符號數
-  missing : Int
+  missing : Int32
   /// 定義了但沒有任何引用點的符號數
-  unused : Int
+  unused : Int32
   /// 宣稱等級 > 實際憑證等級的動作數
-  tier_gap : Int
+  tier_gap : Int32
   /// 已存在的真實函式數（生成物的「面積」；不得靠刪空來降殘差）
-  defined : Int
+  defined : Int32
 }
 
 ///|
@@ -51,7 +51,7 @@ pub fn GenResidual18::norm(self : GenResidual18) -> Double {
 /// - `unused`：私有死碼候選（定義了但沒有任何 repo 內呼叫點）；
 /// - `tier_gap`：宣稱等級 > 實際憑證等級的動作數。
 pub fn measure_residual18(
-  iter : Int,
+  iter : Int32,
   defined : Array[String],
   referenced : Array[String],
   dead : Array[String],
@@ -83,10 +83,11 @@ pub fn measure_residual18(
       tier_gap = tier_gap + 1
     }
   }
-  { iter, missing, unused, tier_gap, defined: defined.length() }
+  { iter, missing, unused, tier_gap, defined: defined.length(), }
 }
 
 ///|
+
 ///|
 /// 短名 → 定義 id 清單（`::name` 結尾；方法名 `T::m` 用 `::m` 尾比對）。
 pub fn resolve_stub18(defined : Array[String], stub : String) -> Array[String] {
@@ -126,7 +127,12 @@ pub fn project_step18(
   referenced : Array[String],
   stubs : Array[String],
   claims : Array[(String, Double, Double)],
-) -> (Array[String], Array[String], Array[String], Array[(String, Double, Double)]) {
+) -> (
+  Array[String],
+  Array[String],
+  Array[String],
+  Array[(String, Double, Double)],
+) {
   let kept_stubs : Array[String] = []
   for st in stubs {
     if resolve_stub18(defined, st).length() > 0 {
@@ -168,16 +174,22 @@ pub fn codegen_cert18(
   let n0 = stubs.length()
   let mut cur_stubs = stubs
   let mut cur_claims = claims
-  let mut prev = measure_residual18(0, defined, referenced, dead, cur_stubs, cur_claims)
+  let mut prev = measure_residual18(
+    0, defined, referenced, dead, cur_stubs, cur_claims,
+  )
   let traj : Array[Double] = [prev.norm()]
   let mut monotone = true
   let mut strict = false
   let mut iters = 0
   for k = 1; k <= 5; k = k + 1 {
-    let (_d, _r, s2, c2) = project_step18(defined, referenced, cur_stubs, cur_claims)
+    let (_d, _r, s2, c2) = project_step18(
+      defined, referenced, cur_stubs, cur_claims,
+    )
     cur_stubs = s2
     cur_claims = c2
-    let cur = measure_residual18(k, defined, referenced, dead, cur_stubs, cur_claims)
+    let cur = measure_residual18(
+      k, defined, referenced, dead, cur_stubs, cur_claims,
+    )
     traj.push(cur.norm())
     if cur.norm() > prev.norm() + 1.0e-12 {
       monotone = false
@@ -208,8 +220,12 @@ pub fn codegen_cert18(
     }
   }
   {
-    holds: strict && ef <= 1.0e-12 && monotone && iters <= 5 &&
-    dropped == dangling && defined.length() > 0,
+    holds: strict &&
+    ef <= 1.0e-12 &&
+    monotone &&
+    iters <= 5 &&
+    dropped == dangling &&
+    defined.length() > 0,
     slack: 1.0 - dropped_frac,
     note: "Code 生成器 = 不動點修補迴圈：定義 " +
     defined.length().to_string() +
@@ -241,7 +257,7 @@ pub fn codegen_cert18(
 }
 
 ///|
-fn tier_gap_count18(claims : Array[(String, Double, Double)]) -> Int {
+fn tier_gap_count18(claims : Array[(String, Double, Double)]) -> Int32 {
   let mut n = 0
   for (id, claim, actual) in claims {
     ignore(id)

@@ -99,8 +99,8 @@ pub fn doc_tokens18(
 }
 
 ///|
-fn last_slash18(s : String) -> Int? {
-  let mut k : Int? = None
+fn last_slash18(s : String) -> Int32? {
+  let mut k : Int32? = None
   for i = 0; i < s.length(); i = i + 1 {
     if s[i].unsafe_to_char() == '/' {
       k = Some(i)
@@ -115,10 +115,7 @@ fn last_slash18(s : String) -> Int? {
 /// 只認本專案自己產生的壓縮 JSON 形狀（`{"id":"mbt/…
 /// `name`／`file`／`layer`／`callees` 都在同一物件內），與
 /// `r_agent_retrieval::load_functions_from_kb` 同源，但額外帶入層與名詞。
-pub fn build_corpus18(
-  kb_raw : String,
-  weights_raw : String,
-) -> Array[KbDoc18] {
+pub fn build_corpus18(kb_raw : String, weights_raw : String) -> Array[KbDoc18] {
   let scores = load_snapshot18(weights_raw)
   // 入度：先掃出所有 calls 邊的 to，作為結構特徵
   let indeg_map : @hashmap.HashMap[String, Int32] = @hashmap.HashMap([])
@@ -201,9 +198,7 @@ pub fn build_corpus18(
         }
         pos = end
       }
-      None => {
-        scanning = false
-      }
+      None => scanning = false
     }
   }
   out
@@ -218,7 +213,6 @@ pub fn concept_terms18(kb_raw : String) -> Array[(String, String)] {
   let mut pos = 0
   let mut scanning = true
   while scanning {
-
     let rest = kb_raw[pos:].to_owned()
     match rest.find(marker) {
       Some(rel) => {
@@ -361,18 +355,12 @@ pub fn parse_num18_at(raw : String, pat : String) -> Double {
       let mut m = tail.length()
       for stop in [",", "}", "\n", "]"] {
         match tail.find(stop) {
-          Some(e) => {
-            if e < m {
-              m = e
-            }
-          }
+          Some(e) => if e < m { m = e }
           None => ()
         }
       }
       let piece = tail[0:m].to_owned().trim()
-      let v : Double? = try Some(@string.parse_double(piece)) catch {
-        _ => None
-      }
+      let v : Double? = Some(@string.parse_double(piece)) catch { _ => None }
       match v {
         Some(d) => d
         None => 0.0
@@ -461,10 +449,10 @@ pub fn query_tokens18(q : String) -> Array[String] {
 /// BM25 分（`k1=1.2`、`b=0.75`）；same scoring shape as `r_agent_retrieval`。
 pub fn bm25_score18(
   docs : Array[KbDoc18],
-  i : Int,
+  i : Int32,
   q : Array[String],
   avgdl : Double,
-  df : Array[(String, Int)],
+  df : Array[(String, Int32)],
 ) -> Double {
   let d = docs[i]
   let dl = d.tokens.length().to_double()
@@ -522,7 +510,7 @@ fn contains_str18(xs : Array[String], t : String) -> Bool {
 }
 
 ///|
-fn count_token18(xs : Array[String], t : String) -> Int {
+fn count_token18(xs : Array[String], t : String) -> Int32 {
   let mut c = 0
   for x in xs {
     if x == t {
@@ -533,7 +521,7 @@ fn count_token18(xs : Array[String], t : String) -> Int {
 }
 
 ///|
-fn df_lookup18(df : Array[(String, Int)], t : String) -> Int {
+fn df_lookup18(df : Array[(String, Int32)], t : String) -> Int32 {
   for (k, v) in df {
     if k == t {
       return v
@@ -562,13 +550,9 @@ pub fn retrieve18(docs : Array[KbDoc18], query : String) -> Array[Hit18] {
   for d in docs {
     total_len = total_len + d.tokens.length().to_double()
   }
-  let avgdl = if n > 0 {
-    total_len / n.to_double()
-  } else {
-    1.0
-  }
+  let avgdl = if n > 0 { total_len / n.to_double() } else { 1.0 }
   // 文檔頻率
-  let df : Array[(String, Int)] = []
+  let df : Array[(String, Int32)] = []
   for t in q {
     let mut c = 0
     for d in docs {
@@ -604,7 +588,11 @@ pub fn retrieve18(docs : Array[KbDoc18], query : String) -> Array[Hit18] {
       id: docs[i].id,
       bm25: bm[i],
       sig: sg[i],
-      rel: if max_rrf > 0.0 { rrf[i] / max_rrf } else { 0.0 },
+      rel: if max_rrf > 0.0 {
+        rrf[i] / max_rrf
+      } else {
+        0.0
+      },
     })
   }
   sort_hits18(hits)
@@ -612,9 +600,9 @@ pub fn retrieve18(docs : Array[KbDoc18], query : String) -> Array[Hit18] {
 
 ///|
 /// 排名（0-based，1 起算在 RRF 式中補 1）：分數降冪，同分以原序。
-fn ranks_desc18(v : Array[Double]) -> Array[Int] {
+fn ranks_desc18(v : Array[Double]) -> Array[Int32] {
   let n = v.length()
-  let order : Array[Int] = []
+  let order : Array[Int32] = []
   for i = 0; i < n; i = i + 1 {
     order.push(i)
   }
@@ -641,8 +629,11 @@ fn sort_hits18(hits : Array[Hit18]) -> Array[Hit18] {
   for i = 1; i < n; i = i + 1 {
     let cur = hits[i]
     let mut j = i - 1
-    while j >= 0 && (hits[j].rel < cur.rel ||
-      (hits[j].rel == cur.rel && hits[j].id > cur.id)) {
+    while j >= 0 &&
+          (
+            hits[j].rel < cur.rel ||
+            (hits[j].rel == cur.rel && hits[j].id > cur.id)
+          ) {
       hits[j + 1] = hits[j]
       j = j - 1
     }
@@ -692,7 +683,7 @@ pub fn ips_estimate18(obs : Array[Obs18]) -> Double {
 ///|
 /// ECE（期望校準誤差）：把預測機率分成 `bins` 個等寬箱，量
 /// `Σ (n_b/N)·|mean(pred)_b − mean(y)_b|`。
-pub fn ece18(pred : Array[Double], y : Array[Double], bins : Int) -> Double {
+pub fn ece18(pred : Array[Double], y : Array[Double], bins : Int32) -> Double {
   let n = pred.length()
   if n == 0 || bins <= 0 {
     return 0.0
@@ -718,8 +709,7 @@ pub fn ece18(pred : Array[Double], y : Array[Double], bins : Int) -> Double {
       }
     }
     if np > 0.0 {
-      total = total + (np / n.to_double()) *
-        ((sp / np) - (sy / np)).abs()
+      total = total + np / n.to_double() * (sp / np - sy / np).abs()
     }
   }
   total
@@ -778,7 +768,7 @@ pub(all) struct LearnModel18 {
   /// 擬合用的溫度（ECE 最小化）
   temp : Double
   /// 樣本數
-  n : Int
+  n : Int32
 }
 
 ///|
@@ -839,11 +829,10 @@ pub fn fit_learn18(docs : Array[KbDoc18], obs : Array[Obs18]) -> LearnModel18 {
         g[a] = g[a] - 1.0e-3 * beta[a]
       }
       match solve4_18(h, g) {
-        Some(step) => {
+        Some(step) =>
           for a = 0; a < 4; a = a + 1 {
             beta[a] = beta[a] + step[a]
           }
-        }
         None => ()
       }
     }
@@ -1020,11 +1009,12 @@ pub fn rel_cert18(docs : Array[KbDoc18]) -> Cert {
     0.0
   }
   {
-    holds: r5 > b5 + 1.0e-9 &&
-    m > bm + 1.0e-9 &&
-    frac >= 0.30 &&
-    r5 >= 0.75,
-    slack: if r5 < 0.75 { r5 - 0.75 } else { m - bm },
+    holds: r5 > b5 + 1.0e-9 && m > bm + 1.0e-9 && frac >= 0.30 && r5 >= 0.75,
+    slack: if r5 < 0.75 {
+      r5 - 0.75
+    } else {
+      m - bm
+    },
     note: "w_rel 實算：12 條可判定查詢（BM25 k1=1.2 b=0.75 ＋ 簽名召回 ＋ RRF k=60）" +
     " Recall@5=" +
     fmt_fixed(r5, 4) +
@@ -1067,7 +1057,7 @@ pub fn queries18() -> Array[(String, String)] {
 
 ///|
 fn evid_order18(docs : Array[KbDoc18]) -> Array[String] {
-  let idx : Array[Int] = []
+  let idx : Array[Int32] = []
   for i = 0; i < docs.length(); i = i + 1 {
     idx.push(i)
   }
@@ -1209,7 +1199,7 @@ fn naive_rate18(obs : Array[Obs18]) -> Double {
 
 ///|
 /// 確定性切分：FNV-1a over id，`% 5`。
-pub fn split18(id : String) -> Int {
+pub fn split18(id : String) -> Int32 {
   let mut h : UInt32 = 2166136261U
   for i = 0; i < id.length(); i = i + 1 {
     h = (h ^ id[i].to_int().reinterpret_as_uint()) * 16777619U

@@ -43,7 +43,7 @@ pub fn generate_weights() -> (Int32, Double, Bool) raise @fs.IOError {
     }
   }
   for i = 0; i < n; i = i + 1 {
-    fns[i] = { ..fns[i], indeg: indeg[i], xmod_indeg: xmod[i] }
+    fns[i] = { ..fns[i], indeg: indeg[i], xmod_indeg: xmod[i], }
   }
   // ---- 動作種子（給 PPR_seed）---------------------------------------------
   let seeds : Array[String] = []

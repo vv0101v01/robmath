@@ -15,8 +15,12 @@ test "mf_ffi_status_codes_match_c" {
   assert_eq(MF_ERROR, -2)
   // 能力位元互不重疊且覆蓋 6 個工具
   let bits = [
-    MF_CAP_Z3, MF_CAP_CVC5, MF_CAP_KISSAT,
-    MF_CAP_HIGHS, MF_CAP_SYMENGINE, MF_CAP_BOOST,
+    MF_CAP_Z3,
+    MF_CAP_CVC5,
+    MF_CAP_KISSAT,
+    MF_CAP_HIGHS,
+    MF_CAP_SYMENGINE,
+    MF_CAP_BOOST,
   ]
   let mut mask = 0
   for b in bits {
@@ -115,6 +119,7 @@ fn near_d(a : Double, b : Double, tol : Double) -> Bool {
     b - a <= tol
   }
 }
+
 ///|
 test "mf_ffi_symengine_fallback_consistent" {
   let xs = [0.7, 0.3]
@@ -139,7 +144,10 @@ test "mf_ffi_eval_poly_arith" {
   assert_eq(mf_eval_poly("x0", xs), Some(0.7))
   assert_eq(mf_eval_poly("x1^2", xs), Some(0.09))
   // 一元負號與括號
-  assert_true(((mf_eval_poly("-(x0-0.5)", xs).unwrap()) - (-0.19999999999999996)).abs() < 1.0e-15)
+  assert_true(
+    (mf_eval_poly("-(x0-0.5)", xs).unwrap() - -0.19999999999999996).abs() <
+    1.0e-15,
+  )
   // 除零 ⇒ None（不是 inf）
   assert_eq(mf_eval_poly("1/(x1-0.3)", xs), None)
   // 未知變數 ⇒ None

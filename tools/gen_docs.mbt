@@ -644,8 +644,8 @@ fn generate_functions_file() -> Int32 raise @fs.IOError {
 ///|
 /// 形式證明的來源檔案（順序固定：雜湊對順序敏感，必須與 CI 相同）。
 let proof_source_files : Array[String] = [
-  "mbt/r_proof13_core_arith.mbt", "mbt/r_proof13_core_numeric.mbt",
-  "mbt/r_proof13_core_search.mbt", "mbt/r_proof13_core.mbtp",
+  "mbt/r_proof13_core_arith.mbt", "mbt/r_proof13_core_numeric.mbt", "mbt/r_proof13_core_search.mbt",
+  "mbt/r_proof13_core.mbtp",
 ]
 
 ///|

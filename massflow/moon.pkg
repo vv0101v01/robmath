@@ -3,5 +3,5 @@ import {
 }
 
 options(
-  "native-stub": ["moonbit_stub.c"],
+  "native-stub": [ "moonbit_stub.c" ],
 )
