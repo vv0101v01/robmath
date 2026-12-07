@@ -1348,7 +1348,7 @@
 | 1342 | `RouteConfig::validate` | r_weights.mbt (`r_weights.mbt`) | — | 四條硬斷言（§3.5）。回傳 `Some(原因)` 表示違規。 |
 | 1343 | `filter_candidates` | r_weights.mbt (`r_weights.mbt`) | — | 過濾結果：符合最低證據門檻的候選（pinned 節點豁免門檻，永遠保留）。 |
 | 1344 | `candidate_vec` | r_weights.mbt (`r_weights.mbt`) | — | 把候選轉成 4 維最小化向量 `(1−w_evid, 1−w_margin, 1−w_rel, cost_norm)` |
-| 1345 | `route_score` | r_weights.mbt (`r_weights.mbt`) | — | 加權排序分（僅在 Pareto 前緣內部使用；`l_l` 乘 0 直到 Phase 5）。 |
+| 1345 | `route_score` | r_weights.mbt (`r_weights.mbt`) | — | 加權排序分（僅在 Pareto 前緣內部使用；`l_l` 乘 0（原 Phase 5 啟用計劃已永久取消））。 |
 | 1346 | `route_lexicographic` | r_weights.mbt (`r_weights.mbt`) | `filter_candidates`, `candidate_vec`, `pareto_front`, `route_score` | Pareto 詞典序路由（§3.5 四步）： |
 | 1347 | `weakest_link_tier` | r_weights.mbt (`r_weights.mbt`) | `evidence_tier_min` | 多步計畫的證據等級（最弱環節）。 |
 | 1348 | `conformal_threshold` | r_weights.mbt (`r_weights.mbt`) | `selective_risk_bound` | Conformal 棄權閘門（接線 `r_risk3::selective_risk_bound`，規劃書 §6 第 4 道護欄）： |

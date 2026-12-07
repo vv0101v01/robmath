@@ -122,11 +122,11 @@ reach 8、info_causal 10、neural_merge 10、agent_gov 11、meta 6，另加 13 �
   零外部依賴、零學習參數；
 * **單點協定**：`moon run cli -- agent-rpc`，每行一個 JSON 請求 → 一行 JSON 回應。
 
-## 現階段的誠實邊界（Phase 5–7 才會補）
+## 現階段的誠實邊界（⛔ 原 Phase 5–7 補齊計劃已永久取消 2026-12-07）
 
 * `w_rel`（查詢相關性）快照仍為 0：BM25 已於 Phase 4 實作
   （`r_agent_retrieval`），但尚未回填進權重快照；
-* `w_learn` 恆 0：Contextual Bandit 在 Phase 5 之後；
+* `w_learn` 恆 0：原計劃 Phase 5 之後啟用 Contextual Bandit（Phase 5 已永久取消，維持恆 0）；
 * `w_margin` 在權重快照仍為中性值 0.5；Phase 3 執行引擎的 `WeightedCert.w_margin`
   已用實測 `Cert.slack` 計算（`σ(slack)`），但尚未回填權重快照；
 * `w_concept` 的「缺口關聯」項以 U1–U6 誠實標記表的承載函式為代理；
