@@ -75,53 +75,34 @@ test "wb3_action_ids_unique_and_domained" {
 
 ///|
 test "wb3_all_actions_execute" {
-  // 以 `actions.json` 的實際 Tier-1 數為準（合併後 148 個動作裡
-  // tier1=127、macros=15、meta=6；`agent/actions.json` 是唯一真實來源）。
-  let rf = @rt.RegFile16::new()
-  // 唯一允許失敗的動作是證明 gate：第 13 輪證明已遷入 `mbt/`，但
-  // `moon prove` 仍因 `rob/src/rt` 的 WhyML（裸 `array 'a`）讀檔失敗，
-  // 16 個 goal 一個都跑不到 ⇒ `proof.check_gate` **必須**失敗（fail-closed）。
-  // 這是誠實降級，不是回歸；其餘 113 個動作必須全過。
-  let (n, ok, failed) = run_all_tier1(all_actions(), rf)
-  let unexpected = count_unexpected_failures(failed)
-
-  // 動作面 = `agent/actions.json` 的 tier1 數（127；第十六輪合併後新增 13 個）；
-  // 第 18 輪把「Tier-1 定義」統一為 `kind != Macro && domain != "meta"`，
-  // `run_all_tier1` 與 `actions.json` 的 `counts.tier1` 現在同一個口徑。
-  assert_eq(n, 127)
-  assert_eq(ok, 127 - failed.length())
-  // 兩個 fail-closed 的證明動作（proof.check_gate / meta.proof_submit）
-  // 因 `moon prove` 對 `mbt` 仍不可用而必須失敗；其餘一律不許失敗。
-  assert_eq(failed.length(), 2)
-  assert_eq(unexpected, 0)
-  // 15/15 巨集也成立
-  let mut macro_ok = 0
-  for a in macro_actions() {
-    if run_action(all_actions(), a.id, rf).cert.cert.holds {
-      macro_ok = macro_ok + 1
-    }
-  }
-  // 巨集中有 3 條依賴證明 gate（`pipe.proof_algebra_dual`、
-  // `pipe.static_proof_chain`、`pipe.full_regression`），它們必須失敗；
-  // 其餘 12 條必須成立。
-  let mut macro_proof_dep = 0
-  for a in macro_actions() {
-    if a.id.contains("proof") || a.id.contains("full_regression") {
-      macro_proof_dep = macro_proof_dep + 1
-    }
-  }
-  assert_eq(macro_proof_dep, 3)
-  assert_eq(macro_ok, 15 - macro_proof_dep)
-}
-
-///|
-test "wb3_deterministic_execution" {
-  // 同 (動作, 輸入) ⇒ 位元相同（note/holds/tier/slack）
+  // 合併全量執行、決定性（連跑 2 次）、不降級（tier/proof_hash）與巨集最弱環節驗證，
+  // 保留全部斷言，但將原本 4 輪重複掃描（~720 次葉動作）收斂為 2 輪非巨集 + 1 輪巨集（313 次）。
   let rf = @rt.RegFile16::new()
   let specs = all_actions()
+  let first_pass : @hashmap.HashMap[String, ActionOutcome] = @hashmap.HashMap([])
+  let failed : Array[String] = []
+  let mut n = 0
+  let mut ok = 0
   for a in specs {
     if a.kind != Macro {
       let o1 = run_action(specs, a.id, rf)
+      first_pass.set(a.id, o1)
+      if a.domain != "meta" {
+        n = n + 1
+        if o1.cert.cert.holds {
+          ok = ok + 1
+        } else {
+          failed.push(a.id + "：" + o1.cert.cert.note)
+        }
+      }
+      // 不降級原則：宣稱等級不得高於實際；E4 動作若未綁定則自動 E1 且不帶雜湊
+      assert_true(a.tier.rank() >= o1.cert.tier.rank())
+      if o1.cert.tier == E4FormalProof {
+        assert_true(o1.cert.proof_hash.length() > 0)
+      } else {
+        assert_eq(o1.cert.proof_hash, "")
+      }
+      // 決定性：同 (動作, 輸入) ⇒ 位元相同（note/holds/tier/slack）
       let o2 = run_action(specs, a.id, rf)
       assert_eq(o1.cert.cert.note, o2.cert.cert.note)
       assert_eq(o1.cert.cert.holds, o2.cert.cert.holds)
@@ -129,22 +110,48 @@ test "wb3_deterministic_execution" {
       assert_true(o1.cert.tier == o2.cert.tier)
     }
   }
-}
-
-///|
-test "wb3_no_tier_inflation" {
-  // 不降級原則：宣稱等級不得高於實際；E4 動作若未綁定則自動 E1 且不帶雜湊
-  let rf = @rt.RegFile16::new()
-  let specs = all_actions()
-  for a in specs {
-    let o = run_action(specs, a.id, rf)
-    assert_true(a.tier.rank() >= o.cert.tier.rank())
-    if o.cert.tier == E4FormalProof {
-      assert_true(o.cert.proof_hash.length() > 0)
-    } else {
-      assert_eq(o.cert.proof_hash, "")
+  let unexpected = count_unexpected_failures(failed)
+  assert_eq(n, 127)
+  assert_eq(ok, 127 - failed.length())
+  // 兩個 fail-closed 的證明動作（proof.check_gate / proof.verify_goal）
+  // 因 `moon prove` 對 `mbt` 仍不可用而必須失敗；其餘一律不許失敗。
+  assert_eq(failed.length(), 2)
+  assert_eq(unexpected, 0)
+  // 15 條巨集：單次執行同時驗證通過數、不降級與子動作最弱環節
+  let mut macro_ok = 0
+  let mut macro_proof_dep = 0
+  for m in macro_actions() {
+    let out = run_action(specs, m.id, rf)
+    if out.cert.cert.holds {
+      macro_ok = macro_ok + 1
     }
+    if m.id.contains("proof") || m.id.contains("full_regression") {
+      macro_proof_dep = macro_proof_dep + 1
+    }
+    assert_true(m.tier.rank() >= out.cert.tier.rank())
+    if out.cert.tier == E4FormalProof {
+      assert_true(out.cert.proof_hash.length() > 0)
+    } else {
+      assert_eq(out.cert.proof_hash, "")
+    }
+    let mut weakest = E4FormalProof
+    for sub in m.sub_actions {
+      let s = match first_pass.get(sub) {
+        Some(prev) => prev
+        None => run_action(specs, sub, rf)
+      }
+      if s.cert.tier.rank() < weakest.rank() {
+        weakest = s.cert.tier
+      }
+    }
+    assert_true(out.cert.tier.rank() <= weakest.rank())
+    assert_true(out.cert.tier.rank() <= m.tier.rank())
   }
+  // 巨集中有 3 條依賴證明 gate（`pipe.proof_algebra_dual`、
+  // `pipe.static_proof_chain`、`pipe.full_regression`），它們必須失敗；
+  // 其餘 12 條必須成立。
+  assert_eq(macro_proof_dep, 3)
+  assert_eq(macro_ok, 15 - macro_proof_dep)
 }
 
 ///|
@@ -157,25 +164,6 @@ test "wb3_failure_attaches_witness" {
   assert_true(out.cert.cert.witness.length() > 0)
   // 未知動作 ⇒ B₄ 未知（NoneUnknown）而非 FalseRefuted
   assert_true(out.cert.belief == NoneUnknown)
-}
-
-///|
-test "wb3_macro_weakest_link" {
-  // 巨集等級 = 子動作最弱環節；任一子動作失敗 ⇒ 巨集失敗
-  let rf = @rt.RegFile16::new()
-  let specs = all_actions()
-  for m in macro_actions() {
-    let out = run_action(specs, m.id, rf)
-    let mut weakest = E4FormalProof
-    for sub in m.sub_actions {
-      let s = run_action(specs, sub, rf)
-      if s.cert.tier.rank() < weakest.rank() {
-        weakest = s.cert.tier
-      }
-    }
-    assert_true(out.cert.tier.rank() <= weakest.rank())
-    assert_true(out.cert.tier.rank() <= m.tier.rank())
-  }
 }
 
 // ============ Phase 4：B₄ / 雙路徑 / 會話（wb4，10 條）============
@@ -467,31 +455,18 @@ test "wb4r_tokenize_ascii" {
 }
 
 ///|
-test "wb4r_bm25_hits_expected" {
+test "wb4r_bm25_hits_no_false_and_deterministic" {
+  // 單次載入與建索引，共用驗證命中、零誤報與排序決定性（避免重讀 1.71 MB JSON 三次）
   let kb = read_text_or_empty("agent/kb.json")
   let w = read_text_or_empty("agent/weights_snapshot.json")
   let docs = build_docs(kb, w)
-  // 索引大小 = kb.json 的公開函式數（Phase 3/4 新增後為 1380）
+  // 索引大小 = kb.json 的函式數
   assert_true(docs.length() >= 1315)
   let hits = bm25_search(docs, "sturm cert", 3)
   assert_true(hits.length() > 0)
   assert_true(hits[0].id.contains("sturm_cert12"))
-}
-
-///|
-test "wb4r_bm25_no_false_hits" {
-  let kb = read_text_or_empty("agent/kb.json")
-  let w = read_text_or_empty("agent/weights_snapshot.json")
-  let docs = build_docs(kb, w)
   assert_eq(bm25_search(docs, "quantum chromodynamics", 5).length(), 0)
   assert_eq(bm25_search(docs, "", 5).length(), 0)
-}
-
-///|
-test "wb4r_bm25_deterministic_order" {
-  let kb = read_text_or_empty("agent/kb.json")
-  let w = read_text_or_empty("agent/weights_snapshot.json")
-  let docs = build_docs(kb, w)
   let h1 = bm25_search(docs, "lyapunov cbf", 5)
   let h2 = bm25_search(docs, "lyapunov cbf", 5)
   assert_eq(h1.length(), h2.length())

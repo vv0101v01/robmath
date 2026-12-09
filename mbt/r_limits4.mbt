@@ -35,17 +35,35 @@ pub fn knn_entropy_1d(
   if n < 8 || k < 1 || k >= n {
     return Err("kNN 熵估計需要 n≥8 且 1≤k<n")
   }
+  // 一次排序 O(n log n) + 雙指標向外取第 k 近距離 O(n·k)，
+  // 取代舊版每點建立距離陣列並完整 sorted_copy 的 O(n² log n)。
+  let xs = sorted_copy(data)
   let terms : Array[Double] = []
   let mut sum = 0.0
   for i = 0; i < n; i = i + 1 {
-    let ds : Array[Double] = []
-    for j = 0; j < n; j = j + 1 {
-      if i != j {
-        ds.push((data[i] - data[j]).abs())
+    let xi = xs[i]
+    let mut lo = i - 1
+    let mut hi = i + 1
+    let mut r = 0.0
+    for _step = 0; _step < k; _step = _step + 1 {
+      if lo >= 0 && hi < n {
+        let dl = xi - xs[lo]
+        let dr = xs[hi] - xi
+        if dl <= dr {
+          r = dl
+          lo = lo - 1
+        } else {
+          r = dr
+          hi = hi + 1
+        }
+      } else if lo >= 0 {
+        r = xi - xs[lo]
+        lo = lo - 1
+      } else {
+        r = xs[hi] - xi
+        hi = hi + 1
       }
     }
-    let sorted = sorted_copy(ds)
-    let r = sorted[k - 1]
     if r <= 0.0 {
       return Err("kNN 距離為零（資料有原子或大量重複）")
     }
@@ -85,22 +103,41 @@ pub fn knn_entropy(
     }
   }
   let ball_vol = if dim == 1 { 2.0 } else { 3.141592653589793 }
+  // 每點僅維護大小 k 的最小平方距離有序緩衝（O(n²·k)，零距離陣列配置、
+  // 零 sorted_copy，且僅對第 k 近距離開一次根號）。
+  let top = Array::make(k, 0.0)
   let terms : Array[Double] = []
   let mut sum = 0.0
   for i = 0; i < n; i = i + 1 {
-    let ds : Array[Double] = []
+    let mut filled = 0
+    let row_i = data[i]
     for j = 0; j < n; j = j + 1 {
       if i != j {
+        let row_j = data[j]
         let mut d2 = 0.0
         for q = 0; q < dim; q = q + 1 {
-          let d = data[i][q] - data[j][q]
+          let d = row_i[q] - row_j[q]
           d2 = d2 + d * d
         }
-        ds.push(d2.sqrt())
+        if filled < k {
+          let mut p = filled
+          while p > 0 && d2 < top[p - 1] {
+            top[p] = top[p - 1]
+            p = p - 1
+          }
+          top[p] = d2
+          filled = filled + 1
+        } else if d2 < top[k - 1] {
+          let mut p = k - 1
+          while p > 0 && d2 < top[p - 1] {
+            top[p] = top[p - 1]
+            p = p - 1
+          }
+          top[p] = d2
+        }
       }
     }
-    let sorted = sorted_copy(ds)
-    let r = sorted[k - 1]
+    let r = top[k - 1].sqrt()
     if r <= 0.0 {
       return Err("kNN 距離為零（資料有原子或大量重複）")
     }

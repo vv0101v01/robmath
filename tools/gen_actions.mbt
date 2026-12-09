@@ -137,9 +137,35 @@ pub fn actions_gate(specs : Array[@mbt.ActionSpec]) -> (Bool, String) {
   if unc.length() > 0 {
     problems.push("名詞未覆蓋 " + unc.join(","))
   }
-  // 2) 執行成功
-  let (n, ok, failed) = @mbt.run_all_tier1(specs, rf)
-  // 証明 gate 的 fail-closed 失敗是**預期**的（`moon prove` 對 `mbt` 仍不可用），
+  // 2) 執行成功 + 3) 決定性 + 4) 不降級（合併首輪，266 次而非 393 次）
+  let failed : Array[String] = []
+  let mut n = 0
+  let mut ok = 0
+  for a in specs {
+    if a.kind == Macro {
+      continue
+    }
+    let o1 = @mbt.run_action(specs, a.id, rf)
+    if a.domain != "meta" {
+      n = n + 1
+      if o1.cert.cert.holds {
+        ok = ok + 1
+      } else {
+        failed.push(a.id + "：" + o1.cert.cert.note)
+      }
+    }
+    let o2 = @mbt.run_action(specs, a.id, rf)
+    if o1.cert.cert.note != o2.cert.cert.note ||
+      o1.cert.cert.holds != o2.cert.cert.holds {
+      problems.push("非決定性 " + a.id)
+    }
+    // 宣稱等級不得高於實際等級（tier 傳播後只會變弱）
+    if o1.cert.tier.to_label() != a.tier.to_label() &&
+      a.tier.weight() < o1.cert.tier.weight() {
+      problems.push("降級違規 " + a.id)
+    }
+  }
+  // 證明 gate 的 fail-closed 失敗是**預期**的（`moon prove` 對 `mbt` 仍不可用），
   // 其餘動作失敗才是問題；預期失敗數 2 已寫進報告，不靜默吞掉。
   let unexpected : Array[String] = []
   for f in failed {
@@ -157,25 +183,6 @@ pub fn actions_gate(specs : Array[@mbt.ActionSpec]) -> (Bool, String) {
       unexpected[0] +
       "）",
     )
-  }
-  // 3) 決定性 + 4) 不降級
-  let mut idx = 0
-  for a in specs {
-    if a.kind == Macro {
-      continue
-    }
-    idx = idx + 1
-    let o1 = @mbt.run_action(specs, a.id, rf)
-    let o2 = @mbt.run_action(specs, a.id, rf)
-    if o1.cert.cert.note != o2.cert.cert.note ||
-      o1.cert.cert.holds != o2.cert.cert.holds {
-      problems.push("非決定性 " + a.id)
-    }
-    // 宣稱等級不得高於實際等級（tier 傳播後只會變弱）
-    if o1.cert.tier.to_label() != a.tier.to_label() &&
-      a.tier.weight() < o1.cert.tier.weight() {
-      problems.push("降級違規 " + a.id)
-    }
   }
   if problems.length() > 0 {
     return (false, problems.join("；"))

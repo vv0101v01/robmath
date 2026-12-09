@@ -17,15 +17,8 @@ test "第十三輪 16 條可證項清單完整，且未綁定時誠實降級" {
   assert_eq(proved, 0)
   assert_eq(total, 16)
   // 未綁定時 16 條全部列為 missing（誠實），不是靜默略過
+  // （全量 360 條 suite_stats 統一於 suite_wbtest.mbt 對帳 pass = total - 16）
   assert_eq(missing.length(), 16)
-  let rf = RegFile16::new()
-  // 全定理套件的規模（第 18 輪實測 279；第 17 輪的 295 是把已刪的
-  // `proof/` 套件測試也算進去的舊數，這裡改成本輪真實件數）
-  // 第 18 輪：套件總數 295，其中恰有 16 條來自第 13 輪證明項；證明未綁定
-  // 时它們必須是「未通過」而不是消失 —— pass = t − 16 正是這個語義。
-  let (pass, t) = suite_stats(rf, binding)
-  assert_eq(t, 360)
-  assert_eq(pass, t - 16)
 }
 
 ///|

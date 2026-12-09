@@ -117,23 +117,29 @@ fn last_slash18(s : String) -> Int32? {
 /// `r_agent_retrieval::load_functions_from_kb` 同源，但額外帶入層與名詞。
 pub fn build_corpus18(kb_raw : String, weights_raw : String) -> Array[KbDoc18] {
   let scores = load_snapshot18(weights_raw)
-  // 入度：先掃出所有 calls 邊的 to，作為結構特徵
+  let score_map : @hashmap.HashMap[String, (Double, Int32)] = @hashmap.HashMap([])
+  for (rid, ev, cost) in scores {
+    match score_map.get(rid) {
+      None => score_map.set(rid, (ev, cost))
+      Some(_) => ()
+    }
+  }
+  // 入度與 tested_by：單趟掃描所有邊（calls → 入度，tested_by → from 節點集合）
   let indeg_map : @hashmap.HashMap[String, Int32] = @hashmap.HashMap([])
+  let tested_set : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
   let emarker = "{\"from\":\""
   let mut epos = 0
   let mut escan = true
   while escan {
-    let rest = kb_raw[epos:].to_owned()
-    match rest.find(emarker) {
-      Some(rel) => {
-        let start = epos + rel
-        let tail = kb_raw[start:].to_owned()
-        let end = match tail.find("}") {
-          Some(e) => start + e + 1
+    match str_find_from(kb_raw, emarker, epos) {
+      Some(start) => {
+        let end = match str_find_from(kb_raw, "}", start) {
+          Some(e) => e + 1
           None => kb_raw.length()
         }
         let obj = kb_raw[start:end].to_owned()
-        if obj.contains("\"kind\":\"calls\"") {
+        if obj.contains("\"kind\":\"calls\"") ||
+          obj.contains("\"kind\": \"calls\"") {
           let to = json_str18(obj, "to")
           if to.length() > 0 {
             let cur = match indeg_map.get(to) {
@@ -141,6 +147,12 @@ pub fn build_corpus18(kb_raw : String, weights_raw : String) -> Array[KbDoc18] {
               None => 0
             }
             indeg_map.set(to, cur + 1)
+          }
+        } else if obj.contains("\"kind\":\"tested_by\"") ||
+          obj.contains("\"kind\": \"tested_by\"") {
+          let from = json_str18(obj, "from")
+          if from.length() > 0 {
+            tested_set.set(from, true)
           }
         }
         epos = end
@@ -150,18 +162,22 @@ pub fn build_corpus18(kb_raw : String, weights_raw : String) -> Array[KbDoc18] {
   }
   let out : Array[KbDoc18] = []
   // 名詞：impl 檔 → 中文全名（供子串加分）
-  let terms_by_file : Array[(String, String)] = concept_terms18(kb_raw)
+  let terms_by_file : @hashmap.HashMap[String, Array[String]] = @hashmap.HashMap([],
+  )
+  for (f, t) in concept_terms18(kb_raw) {
+    match terms_by_file.get(f) {
+      Some(arr) => arr.push(t)
+      None => terms_by_file.set(f, [t])
+    }
+  }
   let marker = "{\"id\":\"mbt/"
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = kb_raw[pos:].to_owned()
-    match rest.find(marker) {
-      Some(rel) => {
-        let start = pos + rel
-        let tail = kb_raw[start:].to_owned()
-        let end = match tail.find("}") {
-          Some(e) => start + e + 1
+    match str_find_from(kb_raw, marker, pos) {
+      Some(start) => {
+        let end = match str_find_from(kb_raw, "}", start) {
+          Some(e) => e + 1
           None => kb_raw.length()
         }
         let obj = kb_raw[start:end].to_owned()
@@ -169,15 +185,13 @@ pub fn build_corpus18(kb_raw : String, weights_raw : String) -> Array[KbDoc18] {
         let name = json_str18(obj, "name")
         let file = json_str18(obj, "file")
         let layer = json_str18(obj, "layer")
-        let (w_evid, cost_ms) = match score_of18(scores, id) {
+        let (w_evid, cost_ms) = match score_map.get(id) {
           Some((e, c)) => (e, c)
           None => (layer_evid18(layer), 0)
         }
-        let terms : Array[String] = []
-        for (f, t) in terms_by_file {
-          if f == file {
-            terms.push(t)
-          }
+        let terms = match terms_by_file.get(file) {
+          Some(arr) => arr
+          None => []
         }
         if id.length() > 0 {
           out.push({
@@ -189,7 +203,10 @@ pub fn build_corpus18(kb_raw : String, weights_raw : String) -> Array[KbDoc18] {
             terms,
             w_evid,
             cost_ms,
-            tested: tested_from_kb18(kb_raw, id),
+            tested: match tested_set.get(id) {
+              Some(b) => b
+              None => false
+            },
             indeg: match indeg_map.get(id) {
               Some(v) => v
               None => 0
@@ -213,13 +230,10 @@ pub fn concept_terms18(kb_raw : String) -> Array[(String, String)] {
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = kb_raw[pos:].to_owned()
-    match rest.find(marker) {
-      Some(rel) => {
-        let start = pos + rel
-        let tail = kb_raw[start:].to_owned()
-        let end = match tail.find("}") {
-          Some(e) => start + e + 1
+    match str_find_from(kb_raw, marker, pos) {
+      Some(start) => {
+        let end = match str_find_from(kb_raw, "}", start) {
+          Some(e) => e + 1
           None => kb_raw.length()
         }
         let obj = kb_raw[start:end].to_owned()
@@ -238,49 +252,68 @@ pub fn concept_terms18(kb_raw : String) -> Array[(String, String)] {
 }
 
 ///|
-/// 函式是否被某條 `tested_by` 邊指到（地面真值代理：有白箱測試覆蓋）。
-/// 只掃邊的 `to` 欄位，成本 O(邊數)。
-pub fn tested_from_kb18(kb_raw : String, id : String) -> Bool {
-  let pat = "\"kind\":\"tested_by\""
+/// 單趟零後綴複製預建 `tested_by` 被測函式集合。
+/// `kb.json` 的邊格式為 `{"from":"<被測函式id>","to":"<*_wbtest.mbt>","kind":"tested_by",...}`，
+/// 被測函式在 `from` 欄位（修正舊版往後切 320 字元誤讀下一行 `calls` 邊 `to` 的 bug）。
+fn tested_set18(kb_raw : String) -> @hashmap.HashMap[String, Bool] {
+  let out : @hashmap.HashMap[String, Bool] = @hashmap.HashMap([])
+  let marker = "{\"from\":\""
+  let n = kb_raw.length()
   let mut pos = 0
-  while true {
-    let rest = kb_raw[pos:].to_owned()
-    match rest.find(pat) {
-      Some(rel) => {
-        let at = pos + rel
-        let seg_end = if at + 320 < kb_raw.length() {
-          at + 320
-        } else {
-          kb_raw.length()
+  let mut scanning = true
+  while scanning {
+    match str_find_from(kb_raw, marker, pos) {
+      Some(start) => {
+        let end = match str_find_from(kb_raw, "}", start) {
+          Some(e) => e + 1
+          None => n
         }
-        let seg = kb_raw[at:seg_end].to_owned()
-        // 邊物件是 {"from":"…","to":"…"}；to 即被測函式
-        let to = json_str_from18(seg, "\"to\":\"")
-        if to == id {
-          return true
+        let obj = kb_raw[start:end].to_owned()
+        if obj.contains("\"kind\":\"tested_by\"") ||
+          obj.contains("\"kind\": \"tested_by\"") {
+          let from = json_str18(obj, "from")
+          if from.length() > 0 {
+            out.set(from, true)
+          }
         }
-        pos = at + pat.length()
+        pos = end
       }
-      None => return false
+      None => scanning = false
     }
   }
-  false
+  out
 }
 
 ///|
-/// 掃 `"to":"…"` 形式的欄位（kb.json 邊物件裡 `to` 唯一）。
-fn json_str_from18(raw : String, prefix : String) -> String {
-  match raw.find(prefix) {
-    Some(k) => {
-      let start = k + prefix.length()
-      let tail = raw[start:].to_owned()
-      match tail.find("\"") {
-        Some(e) => raw[start:start + e].to_owned()
-        None => ""
+/// 函式是否被某條 `tested_by` 邊涵蓋（地面真值代理：有白箱測試覆蓋）。
+/// 邊格式為 `{"from":"<被測函式id>","to":"<*_wbtest.mbt>","kind":"tested_by"}`，
+/// 核對 `from` 欄位，成本 O(邊數)、零後綴複製。
+pub fn tested_from_kb18(kb_raw : String, id : String) -> Bool {
+  let marker = "{\"from\":\""
+  let n = kb_raw.length()
+  let mut pos = 0
+  let mut scanning = true
+  while scanning {
+    match str_find_from(kb_raw, marker, pos) {
+      Some(start) => {
+        let end = match str_find_from(kb_raw, "}", start) {
+          Some(e) => e + 1
+          None => n
+        }
+        let obj = kb_raw[start:end].to_owned()
+        if (
+            obj.contains("\"kind\":\"tested_by\"") ||
+            obj.contains("\"kind\": \"tested_by\"")
+          ) &&
+          json_str18(obj, "from") == id {
+          return true
+        }
+        pos = end
       }
+      None => scanning = false
     }
-    None => ""
   }
+  false
 }
 
 ///|
@@ -290,9 +323,8 @@ pub fn json_str18(raw : String, key : String) -> String {
     match raw.find(pat) {
       Some(k) => {
         let start = k + pat.length()
-        let tail = raw[start:].to_owned()
-        match tail.find("\"") {
-          Some(e) => return raw[start:start + e].to_owned()
+        match str_find_from(raw, "\"", start) {
+          Some(e) => return raw[start:e].to_owned()
           None => ()
         }
       }
@@ -313,13 +345,10 @@ pub fn load_snapshot18(raw : String) -> Array[(String, Double, Int32)] {
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = raw[pos:].to_owned()
-    match rest.find(pat) {
-      Some(rel) => {
-        let start = pos + rel
-        let tail = raw[start:].to_owned()
-        let end = match tail.find("}") {
-          Some(e) => start + e + 1
+    match str_find_from(raw, pat, pos) {
+      Some(start) => {
+        let end = match str_find_from(raw, "}", start) {
+          Some(e) => e + 1
           None => raw.length()
         }
         let obj = raw[start:end].to_owned()
@@ -351,15 +380,14 @@ pub fn parse_num18_at(raw : String, pat : String) -> Double {
   match raw.find(pat) {
     Some(k) => {
       let start = k + pat.length()
-      let tail = raw[start:].to_owned()
-      let mut m = tail.length()
+      let mut m = raw.length()
       for stop in [",", "}", "\n", "]"] {
-        match tail.find(stop) {
+        match str_find_from(raw, stop, start) {
           Some(e) => if e < m { m = e }
           None => ()
         }
       }
-      let piece = tail[0:m].to_owned().trim()
+      let piece = raw[start:m].to_owned().trim()
       let v : Double? = Some(@string.parse_double(piece)) catch { _ => None }
       match v {
         Some(d) => d
@@ -368,19 +396,6 @@ pub fn parse_num18_at(raw : String, pat : String) -> Double {
     }
     None => 0.0
   }
-}
-
-///|
-fn score_of18(
-  recs : Array[(String, Double, Int32)],
-  id : String,
-) -> (Double, Int32)? {
-  for (rid, ev, cost) in recs {
-    if rid == id {
-      return Some((ev, cost))
-    }
-  }
-  None
 }
 
 ///|
@@ -603,17 +618,47 @@ pub fn retrieve18(docs : Array[KbDoc18], query : String) -> Array[Hit18] {
 fn ranks_desc18(v : Array[Double]) -> Array[Int32] {
   let n = v.length()
   let order : Array[Int32] = []
+  let buf : Array[Int32] = []
   for i = 0; i < n; i = i + 1 {
     order.push(i)
+    buf.push(i)
   }
-  for i = 1; i < n; i = i + 1 {
-    let cur = order[i]
-    let mut j = i - 1
-    while j >= 0 && v[order[j]] < v[cur] {
-      order[j + 1] = order[j]
-      j = j - 1
+  // 穩定由底向上合併排序 O(n log n)：v 降冪，同分維持原索引升冪
+  let mut width = 1
+  while width < n {
+    let mut lo = 0
+    while lo < n {
+      let mid = if lo + width < n { lo + width } else { n }
+      let hi = if lo + width * 2 < n { lo + width * 2 } else { n }
+      let mut i = lo
+      let mut j = mid
+      let mut k = lo
+      while i < mid && j < hi {
+        if v[order[i]] < v[order[j]] {
+          buf[k] = order[j]
+          j = j + 1
+        } else {
+          buf[k] = order[i]
+          i = i + 1
+        }
+        k = k + 1
+      }
+      while i < mid {
+        buf[k] = order[i]
+        i = i + 1
+        k = k + 1
+      }
+      while j < hi {
+        buf[k] = order[j]
+        j = j + 1
+        k = k + 1
+      }
+      for p = lo; p < hi; p = p + 1 {
+        order[p] = buf[p]
+      }
+      lo = lo + width * 2
     }
-    order[j + 1] = cur
+    width = width * 2
   }
   let rank = Array::make(n, 0)
   for r = 0; r < n; r = r + 1 {
@@ -623,21 +668,53 @@ fn ranks_desc18(v : Array[Double]) -> Array[Int32] {
 }
 
 ///|
-/// 插入排序：`rel` 降冪、同分 `id` 升冪（全決定性）。
+/// 穩定合併排序 O(n log n)：`rel` 降冪、同分 `id` 升冪（全決定性）。
 fn sort_hits18(hits : Array[Hit18]) -> Array[Hit18] {
   let n = hits.length()
-  for i = 1; i < n; i = i + 1 {
-    let cur = hits[i]
-    let mut j = i - 1
-    while j >= 0 &&
-          (
-            hits[j].rel < cur.rel ||
-            (hits[j].rel == cur.rel && hits[j].id > cur.id)
-          ) {
-      hits[j + 1] = hits[j]
-      j = j - 1
+  if n <= 1 {
+    return hits
+  }
+  let buf : Array[Hit18] = []
+  for i = 0; i < n; i = i + 1 {
+    buf.push(hits[i])
+  }
+  let mut width = 1
+  while width < n {
+    let mut lo = 0
+    while lo < n {
+      let mid = if lo + width < n { lo + width } else { n }
+      let hi = if lo + width * 2 < n { lo + width * 2 } else { n }
+      let mut i = lo
+      let mut j = mid
+      let mut k = lo
+      while i < mid && j < hi {
+        let a = hits[i]
+        let b = hits[j]
+        if a.rel < b.rel || (a.rel == b.rel && a.id > b.id) {
+          buf[k] = b
+          j = j + 1
+        } else {
+          buf[k] = a
+          i = i + 1
+        }
+        k = k + 1
+      }
+      while i < mid {
+        buf[k] = hits[i]
+        i = i + 1
+        k = k + 1
+      }
+      while j < hi {
+        buf[k] = hits[j]
+        j = j + 1
+        k = k + 1
+      }
+      for p = lo; p < hi; p = p + 1 {
+        hits[p] = buf[p]
+      }
+      lo = lo + width * 2
     }
-    hits[j + 1] = cur
+    width = width * 2
   }
   hits
 }

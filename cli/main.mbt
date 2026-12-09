@@ -190,7 +190,29 @@ async fn main {
       let specs = @mbt.all_actions()
       if sub == "--check" {
         let unc = @mbt.uncovered_concepts(specs)
-        let (n, ok, failed) = @mbt.run_all_tier1(specs, rf)
+        // 合併執行統計與決定性雙跑（266 次而非 393 次，檢查語意完全相同）
+        let failed : Array[String] = []
+        let nondet : Array[String] = []
+        let mut n = 0
+        let mut ok = 0
+        for a in specs {
+          if a.kind != @mbt.ActionKind::Macro {
+            let o1 = @mbt.run_action(specs, a.id, rf)
+            if a.domain != "meta" {
+              n = n + 1
+              if o1.cert.cert.holds {
+                ok = ok + 1
+              } else {
+                failed.push(a.id + "：" + o1.cert.cert.note)
+              }
+            }
+            let o2 = @mbt.run_action(specs, a.id, rf)
+            if o1.cert.cert.note != o2.cert.cert.note ||
+              o1.cert.cert.holds != o2.cert.cert.holds {
+              nondet.push(a.id)
+            }
+          }
+        }
         // `proof.check_gate` / `proof.verify_goal` 在 `moon prove` 對 `mbt`
         // 仍不可用時**必須** fail-closed（第 18 輪已知缺口，見 r_cert_weighted
         // 的說明）。把它們算成「預期失敗」，其餘任何失敗仍是硬錯。
@@ -201,24 +223,10 @@ async fn main {
             expected.push(f)
           }
         }
-        let mut bad = failed.length() == expected.length() &&
+        let bad = failed.length() == expected.length() &&
           unc.length() == 0 &&
-          n - ok == expected.length()
-        // 決定性抽樣：全部 Tier-1 連跑兩次
-        let nondet : Array[String] = []
-        for a in specs {
-          if a.kind != @mbt.ActionKind::Macro {
-            let o1 = @mbt.run_action(specs, a.id, rf)
-            let o2 = @mbt.run_action(specs, a.id, rf)
-            if o1.cert.cert.note != o2.cert.cert.note ||
-              o1.cert.cert.holds != o2.cert.cert.holds {
-              nondet.push(a.id)
-            }
-          }
-        }
-        if nondet.length() > 0 {
-          bad = false
-        }
+          n - ok == expected.length() &&
+          nondet.length() == 0
         let line = "tier1=" +
           @mbt.domain_actions().length().to_string() +
           " macros=" +
@@ -379,8 +387,43 @@ async fn main {
     "report18" => println(@mbt.render_report18(binding))
     "report17" => println(@mbt.render_report17(binding))
     "report16" => println(@mbt.render_report16(binding))
+    "flow-audit" => {
+      // 用法：flow-audit [--json] [probe.json]
+      let mut as_json = false
+      let mut path = ""
+      for i = 2; i < args.length(); i = i + 1 {
+        if args[i] == "--json" {
+          as_json = true
+        } else {
+          path = args[i]
+        }
+      }
+      let raw = if path.length() > 0 {
+        @fs.read_file_to_string(path) catch {
+          _ => {
+            println("flow-audit 錯誤：讀不到探針檔 " + path)
+            @env.exit(1)
+            ""
+          }
+        }
+      } else {
+        @mbt.ruler19_default_probe_json()
+      }
+      match @mbt.ruler19_audit_json(raw) {
+        Ok(rep) =>
+          if as_json {
+            println(@mbt.ruler19_report_to_json(rep))
+          } else {
+            println(@mbt.ruler19_report_to_text(rep))
+          }
+        Err(e) => {
+          println("flow-audit FAIL: " + e)
+          @env.exit(1)
+        }
+      }
+    }
     "sdp-export" => {
-      // 用法：sdp-export <序號>  -> 印出問題 JSON（交 tools/clarabel_solve.py）
+      // 用法：sdp-export <序號>  -> 印出問題 JSON（供外部 SDP 求解器讀取）
       let idx = parse_int_arg(args, 2)
       match @mbt.sdp_problem_at15(idx) {
         Some(problem) => println(@mbt.sdp_export15(problem))

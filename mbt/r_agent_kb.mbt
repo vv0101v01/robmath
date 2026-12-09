@@ -39,15 +39,49 @@ pub(all) struct ConceptRecord {
 }
 
 ///|
+/// 從 `from` 起零配置搜尋子字串 `pat`，回傳絕對 UTF-16 索引；找不到回 `None`。
+/// 避免在掃描迴圈中呼叫 `raw[pos:].to_owned()` 造成 O(N²) 後綴複製。
+fn str_find_from(s : String, pat : String, from : Int32) -> Int32? {
+  let n = s.length()
+  let m = pat.length()
+  let start = if from < 0 { 0 } else { from }
+  if m == 0 {
+    if start <= n {
+      return Some(start)
+    }
+    return None
+  }
+  if start > n - m {
+    return None
+  }
+  let first = pat[0]
+  let limit = n - m
+  for i = start; i <= limit; i = i + 1 {
+    if s[i] == first {
+      let mut ok = true
+      for k = 1; k < m; k = k + 1 {
+        if s[i + k] != pat[k] {
+          ok = false
+          break
+        }
+      }
+      if ok {
+        return Some(i)
+      }
+    }
+  }
+  None
+}
+
+///|
 /// 從扁平 JSON 物件取字串欄位 `"key":"value"`。
 pub fn json_field_str(raw : String, key : String) -> String {
   let pat = "\"" + key + "\":\""
   match raw.find(pat) {
     Some(i) => {
       let start = i + pat.length()
-      let tail = raw[start:].to_owned()
-      match tail.find("\"") {
-        Some(q) => raw[start:start + q].to_owned()
+      match str_find_from(raw, "\"", start) {
+        Some(end) => raw[start:end].to_owned()
         None => ""
       }
     }
@@ -134,22 +168,21 @@ pub fn load_weights_snapshot(raw : String) -> Array[FnRecord] {
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = raw[pos:].to_owned()
-    match rest.find("{\"id\":\"mbt/") {
-      Some(rel) => {
-        let obj_start = pos + rel
-        let obj_rest = raw[obj_start:].to_owned()
-        let obj_end = match obj_rest.find("}") {
-          Some(oe) => obj_start + oe + 1
+    match str_find_from(raw, "{\"id\":\"mbt/", pos) {
+      Some(obj_start) => {
+        let obj_end = match str_find_from(raw, "}", obj_start) {
+          Some(oe) => oe + 1
           None => raw.length()
         }
         let obj = raw[obj_start:obj_end].to_owned()
+        let id = json_field_str(obj, "id")
+        let file_raw = json_field_str(obj, "file")
         out.push({
-          id: json_field_str(obj, "id"),
-          file: if json_field_str(obj, "file").length() > 0 {
-            json_field_str(obj, "file")
+          id,
+          file: if file_raw.length() > 0 {
+            file_raw
           } else {
-            "mbt/" + file_of_id(json_field_str(obj, "id"))
+            "mbt/" + file_of_id(id)
           },
           layer: json_field_str(obj, "layer"),
           tier: json_field_str(obj, "tier"),
@@ -188,13 +221,10 @@ pub fn load_concepts(raw : String) -> Array[ConceptRecord] {
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = raw[pos:].to_owned()
-    match rest.find("{\"id\":\"") {
-      Some(rel) => {
-        let obj_start = pos + rel
-        let obj_rest = raw[obj_start:].to_owned()
-        let obj_end = match obj_rest.find("}") {
-          Some(oe) => obj_start + oe + 1
+    match str_find_from(raw, "{\"id\":\"", pos) {
+      Some(obj_start) => {
+        let obj_end = match str_find_from(raw, "}", obj_start) {
+          Some(oe) => oe + 1
           None => raw.length()
         }
         let obj = raw[obj_start:obj_end].to_owned()

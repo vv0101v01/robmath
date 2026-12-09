@@ -295,16 +295,9 @@ test "深度定理獨立斷言：排列、捲積代數與 MRA 重建" {
 }
 
 ///|
-test "套件統計不受 round16 影響（339/339）" {
-  let rf = RegFile16::new()
-  let (pass, total) = suite_stats(rf, UnverifiedCache)
-  assert_eq(total, 360)
-  assert_eq(pass, total - 16)
-}
-
-///|
 /// 第十六輪白箱測試：名詞 138–151，每個名詞各一個可執行測試。
 /// 本輪證書是有限數值／離散案例；通過不代表對一般連續或無限狀態系統的形式證明。
+/// （全量 360 條 suite_stats 統一於 suite_wbtest.mbt 驗證，避免跨檔重複重跑。）
 
 ///|
 fn round16_failure(certs : Array[Cert]) -> String {
@@ -509,16 +502,13 @@ test "第十六輪 151：隨機熱力學漲落定理" {
 }
 
 ///|
-test "第十六輪案例數與套件統計（295 條）" {
+test "第十六輪 14 條案例全過" {
   let rf = RegFile16::new()
   let ex = round16_examples(rf)
   assert_eq(ex.length(), 14)
   for item in ex {
     assert_true(item.1.holds)
   }
-  let (pass, total) = suite_stats(rf, UnverifiedCache)
-  assert_eq(total, 360)
-  assert_eq(pass, total - 16)
 }
 
 ///|

@@ -24,15 +24,7 @@ test "第十五輪 U1–U6 矩陣誠實標記" {
       partial = partial + 1
     }
   }
-  // 六條都列出未完成的範圍。
+  // 六條都列出未完成的範圍（全量 suite_stats 統一於 suite_wbtest.mbt 驗證）。
   assert_eq(full, 0)
   assert_eq(partial, 6)
-}
-
-///|
-test "套件統計不受 round15 影響（295/295）" {
-  let rf = RegFile16::new()
-  let (pass, total) = suite_stats(rf, UnverifiedCache)
-  assert_eq(total, 360)
-  assert_eq(pass, total - 16)
 }

@@ -3,17 +3,12 @@
 /// 直接斷言（避免「憑證自己說自己過」的循環論證）。
 
 ///|
-test "第十四輪 五條方法憑證全過並納入套件統計" {
+test "第十四輪 五條方法憑證全過" {
   let methods = round14_methods()
   assert_eq(methods.length(), 5)
   for item in methods {
     assert_true(item.1.holds)
   }
-  let rf = RegFile16::new()
-  let (pass, total) = suite_stats(rf, UnverifiedCache)
-  // Phase 0 誠實化：UnverifiedCache ⇒ 16 條 E4 契約不計通過；總數 295
-  assert_eq(total, 360)
-  assert_eq(pass, total - 16)
 }
 
 ///|

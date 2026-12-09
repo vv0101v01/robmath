@@ -354,15 +354,14 @@ moon run cli -- report16 > report16.md
 
 最新增量、局限與驗證結果見 [`report15.md`](report15.md) 及 [`docs/status.md`](docs/status.md)。這一輪提供雙變數 SOS Gram 矩陣的 Clarabel 搜尋和 MoonBit 精確驗證，**不是完整 CAD、dL、IEEE-754 或超實數的形式化**。
 
-安裝 MoonBit 使用 [官方下載頁](https://www.moonbitlang.com/download/)；本輪使用 `moon 0.1.20261126`。初始化子模組後執行：
+安裝 MoonBit 使用 [官方下載頁](https://www.moonbitlang.com/download/)；目前使用最新官方發行版（`moon 0.1.20261207` / `moonc v1.0.0-rc2`）。初始化子模組後執行（原 Python 橋接 `tools/clarabel_solve.py`、`tools/requirements-clarabel.txt`、`scripts/verify_clarabel.sh` 已移除，全 repo 為純 MoonBit）：
 
 ```bash
 git submodule update --init --recursive
 moon update
-python3 -m pip install -r tools/requirements-clarabel.txt
 moon check --deny-warn
 moon test --target wasm
-bash scripts/verify_clarabel.sh
+moon run cli -- round15
 ```
 
 自訂 SOS 問題使用以下 JSON 格式：`basis` 是二變數單項式指數 `[i,j]`；`p` 是各項 `[i,j,分子,分母]`。例子：
@@ -371,9 +370,10 @@ bash scripts/verify_clarabel.sh
 {"basis":[[1,0],[0,1]],"p":[[2,0,1,1],[0,2,1,1]],"objective":"max_t"}
 ```
 
+由任意外部 SDP 求解器輸出 `solution.json` 後，可用純 MoonBit 精確驗證：
+
 ```bash
-python3 tools/clarabel_solve.py problem.json solution.json
 moon run cli -- sdp-verify-file problem.json solution.json
 ```
 
-求解器的浮點結果僅供搜尋；成功時 MoonBit 輸出通過精確有理數驗證的 Gram 矩陣。失敗或求解器判不可行只代表沒有得到證書，不是非 SOS 的證明；重構亦不保證對所有 SOS 問題成功。`moon run cli -- round15` 使用已儲存的候選例子，不會啟動 Clarabel；端到端測試請用上面的腳本。
+求解器的浮點結果僅供搜尋；成功時 MoonBit 輸出通過精確有理數驗證的 Gram 矩陣。失敗或求解器判不可行只代表沒有得到證書，不是非 SOS 的證明；重構亦不保證對所有 SOS 問題成功。`moon run cli -- round15` 使用已儲存的候選例子，完全離線執行。

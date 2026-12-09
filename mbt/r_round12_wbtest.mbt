@@ -1,17 +1,12 @@
 ///|
 /// 第十二輪整體驗收：13 條方法憑證全部成立、與 `suite_stats` 對帳、
 /// 且三張報告表（限制對照／未打通清單／API）皆可由程式產生。
-test "第十二輪 13 條方法憑證全過並納入套件統計" {
+test "第十二輪 13 條方法憑證全過" {
   let methods = round12_methods()
   assert_eq(methods.length(), 13)
   for item in methods {
     assert_true(item.1.holds)
   }
-  let rf = RegFile16::new()
-  let (pass, total) = suite_stats(rf, UnverifiedCache)
-  // Phase 0 誠實化：UnverifiedCache ⇒ 16 條 E4 契約不計通過；總數 295
-  assert_eq(total, 360)
-  assert_eq(pass, total - 16)
 }
 
 ///|
@@ -25,6 +20,8 @@ test "第十二輪報告表格可產生且不含空列" {
   assert_true(api.rows.length() >= 20)
   let rep = render_report12(UnverifiedCache)
   assert_true(rep.has_prefix("# 第十二輪報告"))
+  // render_report12 內部已執行一次 suite_stats，直接對帳 344/360（不重複重跑第二次）
+  assert_true(rep.contains("344/360"))
   // 報告必須明說「未打通」而非宣稱全部解除
   assert_true(rep.contains("仍未打通的事項"))
   assert_true(rep.contains("U1"))

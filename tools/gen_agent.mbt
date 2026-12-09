@@ -212,6 +212,40 @@ fn g_is_keyword(s : String) -> Bool {
 /// 以及每個函式 body 內的呼叫位置識別字。
 
 ///|
+/// 零配置子字串搜尋（避免迴圈內 `src[pos:].to_owned()` 造成 O(N²) 後綴複製）。
+fn tool_a_find_from(s : String, pat : String, from : Int32) -> Int32? {
+  let n = s.length()
+  let m = pat.length()
+  let start = if from < 0 { 0 } else { from }
+  if m == 0 {
+    if start <= n {
+      return Some(start)
+    }
+    return None
+  }
+  if start > n - m {
+    return None
+  }
+  let first = pat[0]
+  let limit = n - m
+  for i = start; i <= limit; i = i + 1 {
+    if s[i] == first {
+      let mut ok = true
+      for k = 1; k < m; k = k + 1 {
+        if s[i + k] != pat[k] {
+          ok = false
+          break
+        }
+      }
+      if ok {
+        return Some(i)
+      }
+    }
+  }
+  None
+}
+
+///|
 /// 從原始碼抽出 `[REQ-xx]`／`[REQ-xx,yy]` 標記（去重、保持出現順序）。
 /// 這是「名詞 → 實作」的**作者標註**證據，用來建立 `proves` 邊。
 pub fn extract_req_tags(src : String) -> Array[String] {
@@ -219,13 +253,11 @@ pub fn extract_req_tags(src : String) -> Array[String] {
   let mut i = 0
   let n = src.length()
   while i < n {
-    let rest = src[i:].to_owned()
-    match rest.find("[REQ-") {
-      Some(rel) => {
-        let start = i + rel + 5
-        let tail = src[start:].to_owned()
-        let end = match tail.find("]") {
-          Some(e) => start + e
+    match tool_a_find_from(src, "[REQ-", i) {
+      Some(hit) => {
+        let start = hit + 5
+        let end = match tool_a_find_from(src, "]", start) {
+          Some(e) => e
           None => n
         }
         let body = src[start:end].to_owned()
@@ -845,11 +877,10 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
     let mut sp = 0
     let mut doc_scan = true
     while doc_scan {
-      let rest = src[sp:].to_owned()
-      match rest.find("pub fn ") {
-        Some(rel) => {
-          fn_pos.push(sp + rel)
-          sp = sp + rel + 6
+      match tool_a_find_from(src, "pub fn ", sp) {
+        Some(at) => {
+          fn_pos.push(at)
+          sp = at + 6
         }
         None => doc_scan = false
       }
@@ -860,10 +891,8 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
       let mut tp = 0
       let mut tag_scan = true
       while tag_scan {
-        let rest = src[tp:].to_owned()
-        match rest.find("[REQ-") {
-          Some(rel) => {
-            let at = tp + rel
+        match tool_a_find_from(src, "[REQ-", tp) {
+          Some(at) => {
             let mut owner = 0
             for j = 0; j < fn_pos.length(); j = j + 1 {
               if fn_pos[j] <= at {
@@ -873,8 +902,8 @@ pub fn generate_kb() -> (Int32, Int32, Int32) raise @fs.IOError {
             if owner < scans[i].fns.length() {
               let row = scans[i].fns[owner]
               let (rn, rs, rl, rc, rq, rd, rr, rtg, rv) = row
-              let end = match src[at + 5:].to_owned().find("]") {
-                Some(e) => at + 5 + e
+              let end = match tool_a_find_from(src, "]", at + 5) {
+                Some(e) => e
                 None => src.length()
               }
               for piece in src[at + 5:end].to_owned().split(",") {
@@ -1570,10 +1599,9 @@ pub fn agent_kb_check() -> (Bool, String) raise @fs.IOError {
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = kb[pos:].to_owned()
-    if rest.find("\"kind\":\"implements\"") is Some(i) {
+    if tool_a_find_from(kb, "\"kind\":\"implements\"", pos) is Some(i) {
       concept_edges = concept_edges + 1
-      pos = pos + i + 20
+      pos = i + 20
     } else {
       scanning = false
     }
@@ -1695,28 +1723,26 @@ pub fn check_layers() -> (Bool, String) raise @fs.IOError {
   let mut pos = 0
   let mut scan = true
   while scan {
-    let rest = kb[pos:].to_owned()
-    match rest.find("{\"id\":\"mbt/") {
-      Some(rel) => {
-        let start = pos + rel + 7
-        let tail = kb[start:].to_owned()
-        let q = match tail.find("\"") {
+    match tool_a_find_from(kb, "{\"id\":\"mbt/", pos) {
+      Some(hit) => {
+        let start = hit + 7
+        let end_q = match tool_a_find_from(kb, "\"", start) {
           Some(q) => q
-          None => 0
+          None => start
         }
-        let id = kb[start:start + q].to_owned()
-        let obj_end = pos + rel + 200
+        let id = kb[start:end_q].to_owned()
+        let obj_end = hit + 200
         let obj = if obj_end < kb.length() {
-          kb[pos + rel:obj_end].to_owned()
+          kb[hit:obj_end].to_owned()
         } else {
-          kb[pos + rel:].to_owned()
+          kb[hit:].to_owned()
         }
         let file = json_str_local(obj, "file")
         fn_file.set(id, file)
         if !contains_arr(files, file) {
           files.push(file)
         }
-        pos = start + q
+        pos = end_q
       }
       None => scan = false
     }
@@ -1760,12 +1786,7 @@ pub fn check_layers() -> (Bool, String) raise @fs.IOError {
     }
   }
   while escan {
-    let rest = kb[epos:].to_owned()
-    if rest.find("{\"calls\"") is Some(_) {
-      ignore(1)
-    }
-    if rest.find("{\"from\":\"") is Some(rel) {
-      let start = epos + rel
+    if tool_a_find_from(kb, "{\"from\":\"", epos) is Some(start) {
       let obj = if start + 260 < kb.length() {
         kb[start:start + 260].to_owned()
       } else {
@@ -1852,9 +1873,8 @@ fn json_str_local(raw : String, key : String) -> String {
   match raw.find(pat) {
     Some(i) => {
       let start = i + pat.length()
-      let tail = raw[start:].to_owned()
-      match tail.find("\"") {
-        Some(q) => raw[start:start + q].to_owned()
+      match tool_a_find_from(raw, "\"", start) {
+        Some(end) => raw[start:end].to_owned()
         None => ""
       }
     }

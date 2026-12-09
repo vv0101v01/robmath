@@ -2184,6 +2184,14 @@ pub fn rq_zero() -> RQ
 
 pub fn rrf_k18() -> Double
 
+pub fn ruler19_audit_json(String) -> Result[RulerReport19, String]
+
+pub fn ruler19_default_probe_json() -> String
+
+pub fn ruler19_report_to_json(RulerReport19) -> String
+
+pub fn ruler19_report_to_text(RulerReport19) -> String
+
 pub fn run_action(Array[ActionSpec], String, @rt.RegFile16) -> ActionOutcome
 
 pub fn run_all_tier1(Array[ActionSpec], @rt.RegFile16) -> (Int32, Int32, Array[String])
@@ -4106,6 +4114,21 @@ pub(all) struct L3TruthTable {
   implies : Array[Array[Double]]
 }
 
+pub(all) struct LayerPlan19 {
+  layer : Int32
+  kind : String
+  gain : Double
+  w2_step : Double
+  cfm_err : Double
+  curvature : Double
+  dissipation : Double
+  spike_amp : Double
+  half_life : Double
+  mass : Double
+  action : String
+  step_h : Double
+}
+
 pub(all) struct LearnModel18 {
   b0 : Double
   b1 : Double
@@ -4471,6 +4494,42 @@ pub(all) struct RouteConfig {
 pub fn RouteConfig::default_() -> Self
 pub fn RouteConfig::from_toml(@hashmap.HashMap[String, String]) -> Result[Self, String]
 pub fn RouteConfig::validate(Self) -> String?
+
+pub(all) struct RulerAxis19 {
+  code : String
+  group : String
+  title : String
+  api_used : String
+  status : String
+  holds : Bool
+  metric : Double
+  norm_score : Double
+  slack : Double
+  summary : String
+  witness : Array[Double]
+}
+
+pub(all) struct RulerReport19 {
+  model : String
+  prompt : String
+  num_layers : Int32
+  official_params : Int64
+  passed_axes : Int32
+  total_axes : Int32
+  global_lambda : Double
+  h_cfl : Double
+  recommended_neff : Int32
+  axes : Array[RulerAxis19]
+  layers : Array[LayerPlan19]
+  seam_obstructions : Array[Double]
+  attn_lambda2 : Array[Double]
+  attn_dirichlet : Array[Double]
+  attn_components : Array[Int32]
+  euler_rk4_diff : Double
+  gdn_half_lives : Array[Double]
+  haar_low_ratio : Double
+  uncertainty_prod : Double
+}
 
 #derive(@debug.Debug)
 pub(all) enum RunVerdict {

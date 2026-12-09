@@ -29,18 +29,43 @@ pub fn action_claims18(
   actions_json : String,
   kb_raw : String,
 ) -> Array[(String, Double, Double)] {
+  // 單趟零後綴複製建立 short_name -> [node_id] 與 tested 集合，
+  // 避免對 126+ 個動作重複掃描整份 kb.json（原本 O(A·N²) 複製 ~915 GB UTF-16）。
+  let by_short : @hashmap.HashMap[String, Array[String]] = @hashmap.HashMap([])
+  let fn_marker = "{\"id\":\"mbt/"
+  let mut kpos = 0
+  let mut kscan = true
+  while kscan {
+    match str_find_from(kb_raw, fn_marker, kpos) {
+      Some(start) => {
+        let end = match str_find_from(kb_raw, "}", start) {
+          Some(e) => e + 1
+          None => kb_raw.length()
+        }
+        let obj = kb_raw[start:end].to_owned()
+        let name = json_str18(obj, "name")
+        let nid = json_str18(obj, "id")
+        if name.length() > 0 {
+          match by_short.get(name) {
+            Some(arr) => arr.push(nid)
+            None => by_short.set(name, [nid])
+          }
+        }
+        kpos = end
+      }
+      None => kscan = false
+    }
+  }
+  let tested_set = tested_set18(kb_raw)
   let out : Array[(String, Double, Double)] = []
   let marker = "{\"id\": \""
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = actions_json[pos:].to_owned()
-    match rest.find(marker) {
-      Some(rel) => {
-        let start = pos + rel
-        let tail = actions_json[start:].to_owned()
-        let end = match tail.find("}") {
-          Some(e) => start + e + 1
+    match str_find_from(actions_json, marker, pos) {
+      Some(start) => {
+        let end = match str_find_from(actions_json, "}", start) {
+          Some(e) => e + 1
           None => actions_json.length()
         }
         let obj = actions_json[start:end].to_owned()
@@ -50,13 +75,17 @@ pub fn action_claims18(
         let actual = if fname.length() == 0 {
           0.0
         } else {
-          let ids = node_ids_by_short18(kb_raw, fname)
+          let ids = match by_short.get(fname) {
+            Some(arr) => arr
+            None => []
+          }
           let mut any_tested = false
           let mut any_exists = false
           for nid in ids {
             any_exists = true
-            if tested_from_kb18(kb_raw, nid) {
-              any_tested = true
+            match tested_set.get(nid) {
+              Some(true) => any_tested = true
+              _ => ()
             }
           }
           if any_tested {
@@ -86,13 +115,10 @@ pub fn node_ids_by_short18(kb_raw : String, short : String) -> Array[String] {
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = kb_raw[pos:].to_owned()
-    match rest.find(marker) {
-      Some(rel) => {
-        let start = pos + rel
-        let tail = kb_raw[start:].to_owned()
-        let end = match tail.find("}") {
-          Some(e) => start + e + 1
+    match str_find_from(kb_raw, marker, pos) {
+      Some(start) => {
+        let end = match str_find_from(kb_raw, "}", start) {
+          Some(e) => e + 1
           None => kb_raw.length()
         }
         let obj = kb_raw[start:end].to_owned()
@@ -117,13 +143,10 @@ pub fn kb_names18(kb_raw : String) -> (Array[String], Array[String]) {
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = kb_raw[pos:].to_owned()
-    match rest.find(marker) {
-      Some(rel) => {
-        let start = pos + rel
-        let tail = kb_raw[start:].to_owned()
-        let end = match tail.find("}") {
-          Some(e) => start + e + 1
+    match str_find_from(kb_raw, marker, pos) {
+      Some(start) => {
+        let end = match str_find_from(kb_raw, "}", start) {
+          Some(e) => e + 1
           None => kb_raw.length()
         }
         let obj = kb_raw[start:end].to_owned()
@@ -134,28 +157,34 @@ pub fn kb_names18(kb_raw : String) -> (Array[String], Array[String]) {
         // callees 段：["a","b",…]
         match obj.find("\"callees\":[") {
           Some(cs) => {
-            let sec = obj[cs + 11:].to_owned()
-            let mut cp = 0
+            let mut cp = cs + 11
             let mut go = true
             while go {
-              let r2 = sec[cp:].to_owned()
-              match r2.find("\"") {
-                Some(q1) => {
-                  let t2 = sec[cp + q1 + 1:].to_owned()
-                  match t2.find("\"") {
+              match str_find_from(obj, "\"", cp) {
+                Some(q1) =>
+                  match str_find_from(obj, "\"", q1 + 1) {
                     Some(q2) => {
-                      let one = t2[0:q2].to_owned()
+                      let one = obj[q1 + 1:q2].to_owned()
                       if one.length() > 0 {
                         referenced.push(one)
                       }
-                      cp = cp + q1 + 1 + q2 + 1
-                      if sec[cp:].to_owned().trim().has_prefix("]") {
+                      cp = q2 + 1
+                      let mut ws = cp
+                      while ws < obj.length() &&
+                            (
+                              obj[ws] == ' ' ||
+                              obj[ws] == '\t' ||
+                              obj[ws] == '\n' ||
+                              obj[ws] == '\r'
+                            ) {
+                        ws = ws + 1
+                      }
+                      if ws < obj.length() && obj[ws] == ']' {
                         go = false
                       }
                     }
                     None => go = false
                   }
-                }
                 None => go = false
               }
             }
@@ -194,10 +223,12 @@ pub fn learn_observations18(
     z = z + @math.exp(2.0 * a.tier.weight())
   }
   let out : Array[Obs18] = []
+  let ids = doc_ids18(docs)
+  let tested_set = tested_set18(kb_raw)
   // 動作指向的節點：prop 依 tier 給定（**選擇偏差**的來源）
   for a in acts {
     if a.kind != Macro && a.domain != "meta" {
-      let p = resolve_doc18(doc_ids18(docs), a.fn_name)
+      let p = resolve_doc18(ids, a.fn_name)
       match p {
         Some(doc_id) =>
           out.push({
@@ -207,7 +238,10 @@ pub fn learn_observations18(
             } else {
               0.0
             },
-            y: node_passes18(kb_raw, doc_id),
+            y: match tested_set.get(doc_id) {
+              Some(true) => 1.0
+              _ => 0.0
+            },
             cost_ms: if a.cost_ms > 0 {
               a.cost_ms
             } else {
@@ -393,13 +427,10 @@ pub fn declared_names18(kb_raw : String) -> Array[String] {
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = kb_raw[pos:].to_owned()
-    match rest.find(marker) {
-      Some(rel) => {
-        let start = pos + rel
-        let tail = kb_raw[start:].to_owned()
-        let end = match tail.find("}") {
-          Some(e) => start + e + 1
+    match str_find_from(kb_raw, marker, pos) {
+      Some(start) => {
+        let end = match str_find_from(kb_raw, "}", start) {
+          Some(e) => e + 1
           None => kb_raw.length()
         }
         let obj = kb_raw[start:end].to_owned()
@@ -425,13 +456,10 @@ pub fn round18_all_names18(kb_raw : String) -> Array[String] {
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = kb_raw[pos:].to_owned()
-    match rest.find(marker) {
-      Some(rel) => {
-        let start = pos + rel
-        let tail = kb_raw[start:].to_owned()
-        let end = match tail.find("}") {
-          Some(e) => start + e + 1
+    match str_find_from(kb_raw, marker, pos) {
+      Some(start) => {
+        let end = match str_find_from(kb_raw, "}", start) {
+          Some(e) => e + 1
           None => kb_raw.length()
         }
         let obj = kb_raw[start:end].to_owned()
@@ -460,13 +488,10 @@ pub fn action_stubs18(actions_json : String, _kb_raw : String) -> Array[String] 
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = actions_json[pos:].to_owned()
-    match rest.find(marker) {
-      Some(rel) => {
-        let start = pos + rel
-        let tail = actions_json[start:].to_owned()
-        let end = match tail.find("}") {
-          Some(e) => start + e + 1
+    match str_find_from(actions_json, marker, pos) {
+      Some(start) => {
+        let end = match str_find_from(actions_json, "}", start) {
+          Some(e) => e + 1
           None => actions_json.length()
         }
         let obj = actions_json[start:end].to_owned()

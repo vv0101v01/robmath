@@ -134,6 +134,40 @@ pub(all) struct KbFn {
 }
 
 ///|
+/// 零配置子字串搜尋（避免迴圈內 `kb[pos:].to_owned()` 造成 O(N²) 後綴複製）。
+fn tool_w_find_from(s : String, pat : String, from : Int32) -> Int32? {
+  let n = s.length()
+  let m = pat.length()
+  let start = if from < 0 { 0 } else { from }
+  if m == 0 {
+    if start <= n {
+      return Some(start)
+    }
+    return None
+  }
+  if start > n - m {
+    return None
+  }
+  let first = pat[0]
+  let limit = n - m
+  for i = start; i <= limit; i = i + 1 {
+    if s[i] == first {
+      let mut ok = true
+      for k = 1; k < m; k = k + 1 {
+        if s[i + k] != pat[k] {
+          ok = false
+          break
+        }
+      }
+      if ok {
+        return Some(i)
+      }
+    }
+  }
+  None
+}
+
+///|
 /// 從 kb.json 抽函式節點。kb.json 是本工具自己產生的固定格式，欄位順序
 /// 穩定，故用最小 JSON 掃描而不是引入完整 parser（CI 上少一個依賴）。
 pub fn load_kb_fns(kb : String) -> Array[KbFn] {
@@ -142,13 +176,10 @@ pub fn load_kb_fns(kb : String) -> Array[KbFn] {
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = kb[pos:].to_owned()
-    match rest.find(marker) {
-      Some(rel) => {
-        let start = pos + rel
-        let tail = kb[start:].to_owned()
-        let end = match tail.find("}") {
-          Some(e) => start + e + 1
+    match tool_w_find_from(kb, marker, pos) {
+      Some(start) => {
+        let end = match tool_w_find_from(kb, "}", start) {
+          Some(e) => e + 1
           None => kb.length()
         }
         let obj = kb[start:end].to_owned()
@@ -180,13 +211,10 @@ pub fn load_tested_ids(kb : String) -> Array[String] {
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = kb[pos:].to_owned()
-    match rest.find(marker) {
-      Some(rel) => {
-        let start = pos + rel
-        let tail = kb[start:].to_owned()
-        let end = match tail.find("}") {
-          Some(e) => start + e + 1
+    match tool_w_find_from(kb, marker, pos) {
+      Some(start) => {
+        let end = match tool_w_find_from(kb, "}", start) {
+          Some(e) => e + 1
           None => kb.length()
         }
         let obj = kb[start:end].to_owned()
@@ -211,9 +239,8 @@ pub fn json_str(raw : String, key : String) -> String {
     match raw.find(pat) {
       Some(k) => {
         let start = k + pat.length()
-        let tail = raw[start:].to_owned()
-        match tail.find("\"") {
-          Some(e) => return raw[start:start + e].to_owned()
+        match tool_w_find_from(raw, "\"", start) {
+          Some(e) => return raw[start:e].to_owned()
           None => ()
         }
       }
@@ -296,11 +323,10 @@ pub fn json_str_array(raw : String, key : String) -> Array[String] {
           go = false
         } else if c == '"' {
           let start = i + 1
-          let tail = raw[start:].to_owned()
-          match tail.find("\"") {
+          match tool_w_find_from(raw, "\"", start) {
             Some(e) => {
-              out.push(raw[start:start + e].to_owned())
-              i = start + e + 1
+              out.push(raw[start:e].to_owned())
+              i = e + 1
             }
             None => go = false
           }
@@ -566,13 +592,10 @@ pub fn load_xref_counts(
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = kb[pos:].to_owned()
-    match rest.find(marker) {
-      Some(rel) => {
-        let start = pos + rel
-        let tail = kb[start:].to_owned()
-        let end = match tail.find("}") {
-          Some(e) => start + e + 1
+    match tool_w_find_from(kb, marker, pos) {
+      Some(start) => {
+        let end = match tool_w_find_from(kb, "}", start) {
+          Some(e) => e + 1
           None => kb.length()
         }
         let obj = kb[start:end].to_owned()
@@ -609,13 +632,10 @@ pub fn load_actions_weights(
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = raw[pos:].to_owned()
-    match rest.find(marker) {
-      Some(rel) => {
-        let start = pos + rel
-        let tail = raw[start:].to_owned()
-        let end = match tail.find("}") {
-          Some(e) => start + e + 1
+    match tool_w_find_from(raw, marker, pos) {
+      Some(start) => {
+        let end = match tool_w_find_from(raw, "}", start) {
+          Some(e) => e + 1
           None => raw.length()
         }
         let obj = raw[start:end].to_owned()

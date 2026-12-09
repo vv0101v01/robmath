@@ -264,18 +264,13 @@ test "報告產生器：所有表格皆可產生且格式正確" {
   assert_true(reach.length() > 100)
   let ths = table_theorems(rf)
   assert_true(ths.length() >= 70)
-  let plain = render_plain(["a", "bb"], [["1", "2"], ["333", "4"]])
-  assert_true(plain.contains("---"))
-}
-
-///|
-test "報告：全部定理在表格中皆為通過" {
-  let rf = RegFile16::new()
-  for r in table_theorems(rf) {
+  for r in ths {
     if r[3] != "✓" {
       fail("表格中出現未通過定理: " + r[1])
     }
   }
+  let plain = render_plain(["a", "bb"], [["1", "2"], ["333", "4"]])
+  assert_true(plain.contains("---"))
 }
 
 ///|
@@ -427,7 +422,6 @@ test "邊界與錯誤路徑（提高覆蓋率、鎖定防禦性分支）" {
 
 ///|
 test "殘餘 API：熵向量內積、憑證建構子、完整報告" {
-  let rf = RegFile16::new()
   // lin_form：以 Ingleton 的線性形式重算 d，驗證「線性資訊不等式 = 熵向量內積」
   let ev = dfz_family(0.15).unwrap()
   // Ingleton 的線性形式：d = +H(AC)+H(BC)+H(AD)+H(BD)+H(AB) −H(ABC)−H(ABD)−H(CD) −H(A)−H(B)
@@ -451,12 +445,9 @@ test "殘餘 API：熵向量內積、憑證建構子、完整報告" {
   assert_true(Cert::ok("x").holds)
   assert_false(Cert::fail("y", [1.0]).holds)
   assert_true(cert_and(Cert::ok("a"), Cert::ok("b")).holds)
-  // 完整報告可產生
+  // 完整報告可產生（全量 360 條 suite_stats 由下方獨立測試統一驗證）
   let rep = render_report()
   assert_true(rep.has_prefix("# RoB-Math 計算報告"))
-  let (pass, total) = suite_stats(rf, UnverifiedCache)
-  assert_eq(total, 360)
-  assert_eq(pass, total - 16)
   // 多目標評估
   let mo : MultiObjective = { obj: [x => x[0] + x[1]], names: ["sum"], }
   assert_eq(mo.eval([1.0, 2.0]), [3.0])

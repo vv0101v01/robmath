@@ -1,4 +1,0 @@
-# Versions used for the round-15 integration tests (Python 3).
-clarabel==0.11.1
-numpy==2.3.5
-scipy==1.17.1

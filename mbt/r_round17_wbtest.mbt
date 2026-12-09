@@ -178,15 +178,6 @@ test "第十七輪：不動點殘差為 0，偏離則非 0（負向）" {
 }
 
 ///|
-test "第十七輪：套件統計納入 round17（274 → 282 → 289 → 295）" {
-  let rf = RegFile16::new()
-  let (pass, total) = suite_stats(rf, UnverifiedCache)
-  // Phase 0 誠實化：未綁定 proof ⇒ 16 條 E4 契約不計通過。
-  assert_eq(total, 360)
-  assert_eq(pass, total - 16)
-}
-
-///|
 test "第十七輪 155：變質量／自適應場的七條憑證" {
   let issue = round17_failure(
     round17_adapt_examples(RegFile16::new(), UnverifiedCache).map(fn(x) { x.1 }),
@@ -245,14 +236,6 @@ test "155：租借讓 CFL 上限變寬（原始分配在 h=1.5 必發散）" {
   }
   assert_true((s - 1.0).abs() <= 1.0e-12)
   assert_true(ct17_lease_lambda17(leased_a) < ct17_lease_lambda17(static_a))
-}
-
-///|
-test "套件統計含 155（295 條）" {
-  let rf = RegFile16::new()
-  let (pass, total) = suite_stats(rf, UnverifiedCache)
-  assert_eq(total, 360)
-  assert_eq(pass, total - 16)
 }
 
 ///|

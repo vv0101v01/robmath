@@ -758,6 +758,7 @@ fn main {
       }
       "agent-actions" => {
         let check_only = args.length() >= 3 && args[2] == "--check"
+        let write_only = args.length() >= 3 && args[2] == "--write-only"
         if check_only {
           let (ok, msg) = actions_gate(@mbt.all_actions())
           if ok {
@@ -781,12 +782,14 @@ fn main {
             @mbt.meta_actions().length().to_string() +
             "）",
           )
-          let (ok, msg) = actions_gate(specs)
-          if ok {
-            println("agent-actions check PASS: " + msg)
-          } else {
-            println("agent-actions check FAIL: " + msg)
-            @env.exit(1)
+          if !write_only {
+            let (ok, msg) = actions_gate(specs)
+            if ok {
+              println("agent-actions check PASS: " + msg)
+            } else {
+              println("agent-actions check FAIL: " + msg)
+              @env.exit(1)
+            }
           }
         }
       }

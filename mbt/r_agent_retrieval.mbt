@@ -84,32 +84,36 @@ fn lower_char(c : Char) -> Char {
 /// 建索引：把 `kb.json` 原文 + 權重快照原文 → 文檔集合。
 pub fn build_docs(kb_raw : String, weights_raw : String) -> Array[Doc] {
   let recs = load_weights_snapshot(weights_raw)
-  let score_of = fn(id : String) -> Double {
-    for r in recs {
-      if r.id == id {
-        return r.score
-      }
+  let score_map : @hashmap.HashMap[String, Double] = @hashmap.HashMap([])
+  for r in recs {
+    match score_map.get(r.id) {
+      None => score_map.set(r.id, r.score)
+      Some(_) => ()
     }
-    0.0
   }
   let concepts = load_concepts(kb_raw)
+  let terms_by_file : @hashmap.HashMap[String, Array[String]] = @hashmap.HashMap([],
+  )
+  for c in concepts {
+    match terms_by_file.get(c.impl_file) {
+      Some(arr) => arr.push(c.term)
+      None => terms_by_file.set(c.impl_file, [c.term])
+    }
+  }
   // 名詞 → 實作檔
   let out : Array[Doc] = []
   let fns = load_functions_from_kb(kb_raw)
   for (fid, _fname, ffile) in fns {
     let toks = kb_tokenize(fid)
-    let terms : Array[String] = []
-    for c in concepts {
-      if c.impl_file == ffile {
-        terms.push(c.term)
-      }
+    let terms = match terms_by_file.get(ffile) {
+      Some(arr) => arr
+      None => []
     }
-    out.push({
-      id: fid,
-      tokens: toks,
-      concept_terms: terms,
-      score: score_of(fid),
-    })
+    let score = match score_map.get(fid) {
+      Some(s) => s
+      None => 0.0
+    }
+    out.push({ id: fid, tokens: toks, concept_terms: terms, score, })
   }
   out
 }
@@ -126,13 +130,10 @@ pub fn load_functions_from_kb(
   let mut pos = 0
   let mut scanning = true
   while scanning {
-    let rest = kb_raw[pos:].to_owned()
-    match rest.find(marker) {
-      Some(rel) => {
-        let start = pos + rel
-        let tail = kb_raw[start:].to_owned()
-        let end = match tail.find("}") {
-          Some(e) => start + e + 1
+    match str_find_from(kb_raw, marker, pos) {
+      Some(start) => {
+        let end = match str_find_from(kb_raw, "}", start) {
+          Some(e) => e + 1
           None => kb_raw.length()
         }
         let obj = kb_raw[start:end].to_owned()
@@ -173,15 +174,20 @@ pub fn bm25_search(
     total_len = total_len + d.tokens.length().to_double()
   }
   let avgdl = total_len / n.to_double()
-  // 文檔頻率
+  // 預先計算各查詢詞的文檔頻率與 IDF（避免在每個 doc 內重掃全語料）
+  let idfs : Array[Double] = []
+  for t in q {
+    let df = doc_frequency(docs, t).to_double()
+    idfs.push(@math.ln((n.to_double() - df + 0.5) / (df + 0.5)))
+  }
   let hits : Array[Hit] = []
   for d in docs {
     let mut s = 0.0
-    for t in q {
+    for qi = 0; qi < q.length(); qi = qi + 1 {
+      let t = q[qi]
       let tf = count_token(d.tokens, t).to_double()
       if tf > 0.0 {
-        let df = doc_frequency(docs, t).to_double()
-        let idf = @math.ln((n.to_double() - df + 0.5) / (df + 0.5))
+        let idf = idfs[qi]
         let dl = d.tokens.length().to_double()
         let denom = tf + 1.2 * (1.0 - 0.75 + 0.75 * dl / avgdl)
         s = s + idf * tf * 2.2 / denom
@@ -209,13 +215,18 @@ pub fn bm25_search(
     }
   }
   // 全決定性排序：score ↓，Phase-2 score ↓，id ↑
-  let score_lookup = fn(id : String) -> Double {
-    for d in docs {
-      if d.id == id {
-        return d.score
-      }
+  let doc_scores : @hashmap.HashMap[String, Double] = @hashmap.HashMap([])
+  for d in docs {
+    match doc_scores.get(d.id) {
+      None => doc_scores.set(d.id, d.score)
+      Some(_) => ()
     }
-    0.0
+  }
+  let score_lookup = fn(id : String) -> Double {
+    match doc_scores.get(id) {
+      Some(v) => v
+      None => 0.0
+    }
   }
   sort_hits(hits, score_lookup)
   let top : Array[Hit] = []
